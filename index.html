@@ -225,6 +225,14 @@ table.cov .muted{color:var(--muted);font-size:.8rem}
 table.cov a{color:var(--accent);text-decoration:none}table.cov a:hover{text-decoration:underline}
 table.cov a.v::after,.vdot::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--green);margin-left:.35em;vertical-align:middle}
 .vdot::before{margin-left:0}
+.lewis-wrap{display:flex;justify-content:center;background:#faf8fd;border-radius:10px;padding:.4rem;margin:.3rem 0 .6rem}
+svg.lewis{width:100%;max-width:340px;height:auto}
+svg.lewis.live [data-lb],svg.lewis.live [data-la]{cursor:pointer}
+svg.lewis.live [data-la]:hover circle:first-child{fill:#e6ddf7}
+svg.lewis.live [data-lb]:hover line{stroke:#2f9a5e}
+svg.lewis.live [data-lb]:hover .hit{fill:rgba(47,154,94,.12)}
+svg.lewis.live :focus{outline:none}svg.lewis.live [data-la]:focus circle:first-child{stroke:#5a3e9e;stroke-width:2}
+.lewis-count{text-align:center;font-size:.9rem;color:var(--muted);margin:.2rem 0 .6rem}
 </style>
 </head>
 <body>
@@ -578,8 +586,9 @@ const CONFIG = {
   TEACHER_PASSWORD: 'really?',                      // unlocks Teacher Tools on this page (visible in page source — not a real lock)
   DEFAULT_TOLERANCE: 0.02,                             // ±2% numerical grading tolerance
   ALLOW_FREE_EXPLORATION: true,                        // students may switch units unless an assignment link uses lock=true
-  EXERCISE_LENGTH: 4,                                  // questions per practice exercise (Khan-style "get 3 of 4 to level up")
-  TEST_MIN_QUESTIONS: 20,
+  EXERCISE_LENGTH: 6,                                  // questions per practice set (all 6 right → Proficient; 5 right → Familiar)
+  TEST_MIN_QUESTIONS: 25,                              // Unit Test length: 25–30 questions
+  TEST_MAX_QUESTIONS: 30,
   VISIBLE_UNITS: 'ALL',                                // units on the home page: 'ALL' or a list like ['S1', 'R1']. If the gradebook is connected, the Settings tab of your Sheet overrides this.                              // a Unit Test has at least this many questions, spread evenly across the skills
   SCHOOL_NAME: '',                                     // optional, shown in the header
   EMAIL_DOMAIN: '',                                    // optional, e.g. 'philasd.org' — students must sign in with an email ending in this domain
@@ -1041,6 +1050,7 @@ const UNITS = {
     blurb: 'Ionic, covalent and metallic bonding, molecular shapes, polarity and intermolecular forces.',
     skills: [
       { id: 's2-ionic', name: 'Ionic bonding & lattices', ref: 'S2.1', desc: 'Formulas, properties and lattice strength' },
+      { id: 's2-lewis', name: 'Building Lewis structures', ref: 'S2.2', desc: 'Bonds, lone pairs, octets and coordination bonds' },
       { id: 's2-shapes', name: 'Molecular shapes (VSEPR)', ref: 'S2.2', desc: 'Shapes and bond angles up to four domains' },
       { id: 's2-polarity', name: 'Bond & molecular polarity', ref: 'S2.2', desc: 'Electronegativity and symmetry' },
       { id: 's2-imf', name: 'Intermolecular forces', ref: 'S2.2', desc: 'London, dipole–dipole, hydrogen bonding' },
@@ -1118,6 +1128,139 @@ function conceptQuestion(t) {
    generate() returns: inputs, html, answerType ('numeric'|'formula'|'choice'),
    answer, answerUnit, sf, hint1, hint2, solution (+ options for choice).
    ===================================================================== */
+/* =====================================================================
+   Lewis structure builder (S2.2, SL): central atom + terminal atoms, skeleton given.
+   Students click a bond to cycle single → double → triple, and click an atom to add a lone pair (cycles 0–4).
+   Graded by rules, so any correct arrangement (e.g. either O in SO2 double-bonded) is accepted:
+   total electrons, octets (H 2, Be 4, B 6, SL: no expanded octets), then "best" structure (formal-charge sum).
+   ===================================================================== */
+const LEWIS_V = { H: 1, Be: 2, B: 3, C: 4, Si: 4, N: 5, P: 5, O: 6, S: 6, F: 7, Cl: 7, Br: 7, I: 7 };
+const LEWIS_TARGET = el => el === 'H' ? 2 : el === 'Be' ? 4 : el === 'B' ? 6 : 8;
+/* [formula, name, centre, centre lone pairs, charge, [terminal, bond order, lone pairs]...] (reference structure) */
+const LEWIS_MOLS = [
+  ['H2O', 'water', 'O', 2, 0, ['H', 1, 0], ['H', 1, 0]],
+  ['NH3', 'ammonia', 'N', 1, 0, ['H', 1, 0], ['H', 1, 0], ['H', 1, 0]],
+  ['CH4', 'methane', 'C', 0, 0, ['H', 1, 0], ['H', 1, 0], ['H', 1, 0], ['H', 1, 0]],
+  ['PH3', 'phosphine', 'P', 1, 0, ['H', 1, 0], ['H', 1, 0], ['H', 1, 0]],
+  ['H2S', 'hydrogen sulfide', 'S', 2, 0, ['H', 1, 0], ['H', 1, 0]],
+  ['HCl', 'hydrogen chloride', 'Cl', 3, 0, ['H', 1, 0]],
+  ['F2', 'fluorine', 'F', 3, 0, ['F', 1, 3]],
+  ['O2', 'oxygen', 'O', 2, 0, ['O', 2, 2]],
+  ['N2', 'nitrogen', 'N', 1, 0, ['N', 3, 1]],
+  ['CO', 'carbon monoxide', 'C', 1, 0, ['O', 3, 1]],
+  ['HCN', 'hydrogen cyanide', 'C', 0, 0, ['H', 1, 0], ['N', 3, 1]],
+  ['CO2', 'carbon dioxide', 'C', 0, 0, ['O', 2, 2], ['O', 2, 2]],
+  ['CS2', 'carbon disulfide', 'C', 0, 0, ['S', 2, 2], ['S', 2, 2]],
+  ['CH2O', 'methanal', 'C', 0, 0, ['H', 1, 0], ['O', 2, 2], ['H', 1, 0]],
+  ['COCl2', 'phosgene', 'C', 0, 0, ['Cl', 1, 3], ['O', 2, 2], ['Cl', 1, 3]],
+  ['CCl4', 'tetrachloromethane', 'C', 0, 0, ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['CHCl3', 'trichloromethane', 'C', 0, 0, ['H', 1, 0], ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['NF3', 'nitrogen trifluoride', 'N', 1, 0, ['F', 1, 3], ['F', 1, 3], ['F', 1, 3]],
+  ['PCl3', 'phosphorus trichloride', 'P', 1, 0, ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['OF2', 'oxygen difluoride', 'O', 2, 0, ['F', 1, 3], ['F', 1, 3]],
+  ['SCl2', 'sulfur dichloride', 'S', 2, 0, ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['HOCl', 'hypochlorous acid', 'O', 2, 0, ['H', 1, 0], ['Cl', 1, 3]],
+  ['NOCl', 'nitrosyl chloride', 'N', 1, 0, ['O', 2, 2], ['Cl', 1, 3]],
+  ['BF3', 'boron trifluoride', 'B', 0, 0, ['F', 1, 3], ['F', 1, 3], ['F', 1, 3]],
+  ['BCl3', 'boron trichloride', 'B', 0, 0, ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['BeCl2', 'beryllium chloride', 'Be', 0, 0, ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['SO2', 'sulfur dioxide', 'S', 1, 0, ['O', 2, 2], ['O', 1, 3]],
+  ['O3', 'ozone', 'O', 1, 0, ['O', 2, 2], ['O', 1, 3]],
+  ['NO2^-', 'nitrite ion', 'N', 1, -1, ['O', 2, 2], ['O', 1, 3]],
+  ['NO3^-', 'nitrate ion', 'N', 0, -1, ['O', 2, 2], ['O', 1, 3], ['O', 1, 3]],
+  ['CO3^2-', 'carbonate ion', 'C', 0, -2, ['O', 2, 2], ['O', 1, 3], ['O', 1, 3]],
+  ['NH4^+', 'ammonium ion', 'N', 0, 1, ['H', 1, 0], ['H', 1, 0], ['H', 1, 0], ['H', 1, 0]],
+  ['H3O^+', 'hydronium ion', 'O', 1, 1, ['H', 1, 0], ['H', 1, 0], ['H', 1, 0]],
+  ['OH^-', 'hydroxide ion', 'O', 3, -1, ['H', 1, 0]],
+  ['CN^-', 'cyanide ion', 'C', 1, -1, ['N', 3, 1]]
+];
+function lewisSpec(row) {
+  const [formula, name, centre, clp, charge, ...terms] = row;
+  const atoms = [centre].concat(terms.map(t => t[0]));
+  const nT = terms.length;
+  /* layout: centre in the middle; terminals at fixed slots (radians, 0 = right) */
+  const slots = { 1: [0], 2: [Math.PI, 0], 3: [Math.PI, -Math.PI / 2, 0], 4: [Math.PI, -Math.PI / 2, 0, Math.PI / 2] }[nT];
+  const total = atoms.reduce((a, el) => a + LEWIS_V[el], 0) - charge;
+  const answer = { bonds: terms.map(t => t[1]), lp: [clp].concat(terms.map(t => t[2])) };
+  return { formula, name, atoms, slots, charge, total, answer };
+}
+function lewisCounts(spec, st) {
+  const around = spec.atoms.map((el, i) => 2 * st.lp[i] + 2 * (i === 0 ? st.bonds.reduce((a, b) => a + b, 0) : st.bonds[i - 1]));
+  const used = 2 * st.bonds.reduce((a, b) => a + b, 0) + 2 * st.lp.reduce((a, b) => a + b, 0);
+  const fc = spec.atoms.map((el, i) => LEWIS_V[el] - 2 * st.lp[i] - (i === 0 ? st.bonds.reduce((a, b) => a + b, 0) : st.bonds[i - 1]));
+  return { around, used, fc, fcSum: fc.reduce((a, b) => a + Math.abs(b), 0) };
+}
+function lewisFormulaHTML(f) { return chem(f); }
+/** SVG drawing. interactive: bonds and atoms get data-lb / data-la for clicking. */
+function lewisSVG(spec, st, interactive) {
+  const W = 320, H = 250, cx = 160, cy = 125, R = 92;
+  const pos = [[cx, cy]].concat(spec.slots.map(a => [cx + R * Math.cos(a), cy + R * Math.sin(a)]));
+  let s = `<svg class="lewis${interactive ? ' live' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Lewis structure of ${esc(spec.formula.replace('^', ''))}">`;
+  spec.slots.forEach((a, k) => {
+    const [x1, y1] = pos[0], [x2, y2] = pos[k + 1], ord = st.bonds[k];
+    const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux, gap = 5.5;
+    const ax = x1 + ux * 17, ay = y1 + uy * 17, bx = x2 - ux * 17, by = y2 - uy * 17;
+    s += `<g ${interactive ? `data-lb="${k}" tabindex="0" role="button" aria-label="bond to ${spec.atoms[k + 1]} ${['', 'single', 'double', 'triple'][ord]}"` : ''}>`;
+    if (interactive) s += `<polygon class="hit" points="${[[ax + px * 12, ay + py * 12], [bx + px * 12, by + py * 12], [bx - px * 12, by - py * 12], [ax - px * 12, ay - py * 12]].map(q => q.join(',')).join(' ')}" fill="transparent"/>`;
+    for (let j = 0; j < ord; j++) {
+      const o = (j - (ord - 1) / 2) * gap * 2 / Math.max(1, ord - 1) * (ord > 1 ? 1 : 0);
+      s += `<line x1="${ax + px * o}" y1="${ay + py * o}" x2="${bx + px * o}" y2="${by + py * o}" stroke="#2b2540" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    s += '</g>';
+  });
+  spec.atoms.forEach((el, i) => {
+    const [x, y] = pos[i];
+    /* free directions for lone pairs: away from bonds */
+    const used = i === 0 ? spec.slots : [spec.slots[i - 1] + Math.PI];
+    const dirs = [0, Math.PI / 2, Math.PI, -Math.PI / 2, Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4, -Math.PI / 4];
+    const near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.3;
+    const free = dirs.filter(d => !used.some(u => near(u, d))).concat(dirs.filter(d => used.some(u => near(u, d))));
+    s += `<g ${interactive ? `data-la="${i}" tabindex="0" role="button" aria-label="${el}, ${st.lp[i]} lone pairs"` : ''}>`;
+    if (interactive) s += `<circle cx="${x}" cy="${y}" r="24" fill="#f3effb" stroke="#c9bde6"/>`;
+    s += `<text x="${x}" y="${y + 7}" text-anchor="middle" font-size="20" font-weight="600" fill="#2b2540">${el}</text>`;
+    for (let k = 0; k < st.lp[i]; k++) {
+      const d = free[k], dx = Math.cos(d), dy = Math.sin(d), qx = -dy * 4.5, qy = dx * 4.5, r0 = 19;
+      s += `<circle cx="${x + dx * r0 + qx}" cy="${y + dy * r0 + qy}" r="2.6" fill="#5a3e9e"/><circle cx="${x + dx * r0 - qx}" cy="${y + dy * r0 - qy}" r="2.6" fill="#5a3e9e"/>`;
+    }
+    s += '</g>';
+  });
+  if (spec.charge) {
+    const ch = (Math.abs(spec.charge) > 1 ? Math.abs(spec.charge) : '') + (spec.charge > 0 ? '+' : '−');
+    s += `<path d="M18 22 h-8 v206 h8 M302 22 h8 v206 h-8" fill="none" stroke="#2b2540" stroke-width="2"/><text x="313" y="24" font-size="22" font-weight="600" fill="#2b2540">${ch}</text>`;
+  }
+  return s + '</svg>';
+}
+function gradeLewis(p, st) {
+  if (!st || !st.bonds) return { status: 'invalid', msg: 'Build the structure first.' };
+  const spec = p.spec, c = lewisCounts(spec, st), ref = lewisCounts(spec, spec.answer);
+  if (c.used !== spec.total) {
+    return { status: 'wrong', near: Math.abs(c.used - spec.total) <= 2, msg: `Your structure uses <b>${c.used}</b> electrons, but ${lewisFormulaHTML(spec.formula)} has <b>${spec.total}</b> valence electrons to place${spec.charge ? ` (remember the ${spec.charge < 0 ? 'extra' : 'missing'} electron${Math.abs(spec.charge) > 1 ? 's' : ''} from the ${spec.charge < 0 ? '−' : '+'} charge)` : ''}. ${c.used > spec.total ? 'Remove some lone pairs or multiple bonds.' : 'Add more lone pairs or multiple bonds.'}` };
+  }
+  for (const pass of ['over', 'under']) for (let i = 0; i < spec.atoms.length; i++) {
+    const el = spec.atoms[i], tg = LEWIS_TARGET(el), n = c.around[i];
+    if (pass === 'over' ? n <= tg : n >= tg) continue;
+    if (el === 'H' && n > 2) return { status: 'wrong', near: true, msg: 'Hydrogen can only hold <b>2</b> electrons — one single bond and no lone pairs.' };
+    if ((el === 'B' || el === 'Be') && n > tg) return { status: 'wrong', near: true, msg: `${el === 'B' ? 'Boron' : 'Beryllium'} is an exception to the octet rule: it is stable with only <b>${tg}</b> electrons, so it does not form a double bond here.` };
+    if (n > tg) return { status: 'wrong', near: true, msg: `${el}${spec.atoms.filter(x => x === el).length > 1 ? ' (one of them)' : ''} has <b>${n}</b> electrons around it. At SL, atoms in period 2 and 3 have no more than an octet (8).` };
+    if (n < tg) return { status: 'wrong', near: true, msg: `${el}${spec.atoms.filter(x => x === el).length > 1 ? ' (one of them)' : ''} has only <b>${n}</b> electrons around it — it needs ${tg}. ${i === 0 && el !== 'B' && el !== 'Be' ? 'Try turning a lone pair on a neighbouring atom into a <b>double bond</b>.' : 'Add a lone pair or another bond.'}` };
+  }
+  if (c.fcSum > ref.fcSum) return { status: 'wrong', near: true, msg: 'Every atom has a full shell, but this is not the best structure. Atoms usually keep their typical number of bonds where possible (H 1, halogens 1, O 2, N 3, C 4) — try moving a multiple bond.' };
+  return { status: 'correct', notes: [] };
+}
+function lewisText(spec, st) {
+  return spec.atoms.slice(1).map((el, k) => spec.atoms[0] + ['', '–', '=', '≡'][st.bonds[k]] + el).join(', ') + ' · lone pairs: ' + spec.atoms.map((el, i) => el + ' ' + st.lp[i]).join(', ');
+}
+function lewisSteps(spec) {
+  const st = spec.answer, nb = st.bonds.length, after = spec.total - 2 * nb;
+  const vb = spec.atoms.map(el => `${el} ${LEWIS_V[el]}`).join(' + ');
+  const multi = st.bonds.some(b => b > 1);
+  return [`Valence electrons: ${vb}${spec.charge ? (spec.charge < 0 ? ' + ' : ' − ') + Math.abs(spec.charge) + ' (charge)' : ''} = <b>${spec.total}</b> (${spec.total / 2} pairs)`,
+    `Single bonds from ${spec.atoms[0]} to each outer atom use ${2 * nb} electrons → ${after} left`,
+    `Give the outer atoms full shells (H needs none), then put any remaining pairs on ${spec.atoms[0]}`,
+    multi ? `${spec.atoms[0]} is still short of an octet, so turn ${st.bonds.reduce((a, b) => a + b - 1, 0) === 1 ? 'one lone pair' : 'lone pairs'} on outer atoms into ${st.bonds.some(b => b === 3) ? 'a triple bond' : 'double bond' + (st.bonds.filter(b => b === 2).length > 1 ? 's' : '')}`
+      : spec.atoms[0] === 'B' || spec.atoms[0] === 'Be' ? `${spec.atoms[0]} is stable with ${LEWIS_TARGET(spec.atoms[0])} electrons (incomplete octet) — no double bond` : `Every atom now has a full shell — no multiple bonds needed`];
+}
+
 const TEMPLATES = [
 /* ---------------------------- STRUCTURE 1 ---------------------------- */
 {
@@ -2543,7 +2686,6 @@ concept('s1-atom-explain', 'S1', 's1-atom', 'Explain: isotopes and relative atom
 concept('s1-mole-explain', 'S1', 's1-amount', 'Explain: the mole and molar mass', 'Explain', [
   ['What does the Avogadro constant represent?', 'The number of particles in one mole of a substance', ['The mass of one mole of a substance', 'The volume occupied by one mole of gas', 'The number of atoms in one gram of any element'], 'N<sub>A</sub> = 6.02 × 10²³ particles per mole.'],
   ['One mole of water and one mole of carbon dioxide are weighed. Explain why their masses differ.', 'They contain the same number of molecules, but each CO<sub>2</sub> molecule has a greater mass', ['They contain different numbers of molecules', 'Water is a liquid and carbon dioxide is a gas', 'The Avogadro constant is different for each compound'], 'Equal amounts (mol) mean equal numbers of particles; mass depends on the molar mass.'],
-  () => { const opts = rnd.shuffle([['CH4', 5], ['NH3', 4], ['CO2', 3], ['Ne', 1], ['C2H6', 8], ['H2O', 3]]).slice(0, 4); const best = opts.slice().sort((a, b) => b[1] - a[1])[0]; if (opts.filter(o => o[1] === best[1]).length > 1) return ['Which sample contains the greatest number of atoms?', '1.0 mol of C<sub>2</sub>H<sub>6</sub>', ['1.0 mol of CH<sub>4</sub>', '1.0 mol of CO<sub>2</sub>', '1.0 mol of Ne'], 'Each C₂H₆ molecule contains 8 atoms, more than any other option.']; return ['Which sample contains the greatest number of atoms?', `1.0 mol of ${chem(best[0])}`, opts.filter(o => o !== best).map(o => `1.0 mol of ${chem(o[0])}`), `All samples contain the same number of molecules; ${chem(best[0])} has the most atoms per molecule (${best[1]}).`]; },
   ['Which quantity has the unit g mol<sup>−1</sup>?', 'Molar mass', ['Amount of substance', 'Relative atomic mass', 'The Avogadro constant'], 'Molar mass is the mass per mole. Relative atomic mass has no unit.'],
   ['Explain why chemists count particles in moles rather than individually.', 'Particles are so small that any measurable sample contains an enormous number of them', ['Particles cannot be counted because they are always moving', 'Moles make masses whole numbers', 'Moles are needed only for gases'], 'The mole links a countable number of particles to a mass we can weigh.']
 ], 'A mole is a number of particles (6.02 × 10²³), just as a dozen is 12. Molar mass converts that number into grams.', 'Equal amounts in mol mean equal numbers of particles — but not equal masses, because molar masses differ.'),
@@ -3410,7 +3552,179 @@ concept('r1-thermochem-explain', 'R1', 'r1-thermochem', 'Explain: what ΔH in a 
   () => { const k = rnd.pick([2, 3, 0.5]); return [`The amount of methane burned is multiplied by ${k === 0.5 ? '½' : k}. What happens to the amount of heat released?`, `It is multiplied by ${k === 0.5 ? '½' : k}`, ['It stays the same', `It is divided by ${k === 0.5 ? '½' : k}`, 'It changes sign'], 'The heat released is directly proportional to the amount that reacts.']; },
   ['Why is ΔH for the combustion of methane given in kJ mol<sup>−1</sup>?', 'It is the enthalpy change per mole of reaction, as written in the equation', ['It is the heat released per gram of methane', 'It is the heat released per mole of oxygen only', 'It is the energy needed to start the reaction'], '“Per mole” refers to one mole of the reaction exactly as the balanced equation is written.'],
   ['A reaction has ΔH = +131 kJ mol<sup>−1</sup>. Which statement is correct?', 'The reaction absorbs 131 kJ of heat for every mole of reaction as written', ['The reaction releases 131 kJ of heat per mole', 'The reaction cannot happen', 'The temperature of the surroundings rises'], 'A positive ΔH means heat is taken in from the surroundings (endothermic).']
-], 'ΔH belongs to the whole equation as written. Scale the equation → scale ΔH; reverse it → change the sign.', 'Heat = (moles of a substance ÷ its coefficient) × |ΔH|.')
+], 'ΔH belongs to the whole equation as written. Scale the equation → scale ΔH; reverse it → change the sign.', 'Heat = (moles of a substance ÷ its coefficient) × |ΔH|.'),
+/* ---------------------------- S1 additions (Dec 22): position in the periodic table, atoms in a mass, most atoms ---------------------------- */
+{
+  id: 's1-config-periodic-table',
+  unit: 'S1', skill: 's1-electrons', title: 'Period, block and group from an electron configuration', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator for S1.3.3/S3.1 links: any element Li–Kr shown by its full or condensed configuration (Cr and Cu exceptions included); student deduces period, block and group (1–18), or picks the configuration for a given position.',
+  generate: function () {
+    const pos = Z => {
+      const period = Z <= 2 ? 1 : Z <= 10 ? 2 : Z <= 18 ? 3 : 4;
+      const start = [0, 1, 3, 11, 19][period], i = Z - start;
+      const group = period === 4 ? i + 1 : (i < 2 ? i + 1 : i + 11);
+      const block = group <= 2 ? 's' : group <= 12 ? 'd' : 'p';
+      return { period, group, block };
+    };
+    const Z = rnd.int(3, 36), P = pos(Z), cfg = electronConfig(Z, 0), condensed = Math.random() < 0.5;
+    const label = p => `Period ${p.period}, ${p.block}-block, group ${p.group}`;
+    const outer = P.block === 'p' ? P.group - 10 : P.group;
+    if (Math.random() < 0.7) {
+      const wrong = [];
+      if (P.block === 'p') wrong.push({ period: P.period, block: 'p', group: outer });                       // group = outer electrons only
+      if (P.block === 'd') wrong.push({ period: 3, block: 'd', group: P.group });                            // 3d → "period 3"
+      if (P.block === 'd') wrong.push({ period: P.period, block: 's', group: 2 });                           // looks at 4s only
+      wrong.push({ period: P.period + (P.period < 4 ? 1 : -1), block: P.block, group: P.group });
+      wrong.push({ period: P.period, block: P.block, group: P.group + (P.group < 18 ? 1 : -1) });
+      if (P.block === 's') wrong.push({ period: P.period, block: 'p', group: P.group + 12 });
+      wrong.push({ period: P.period, block: P.block === 'p' ? 's' : 'p', group: P.group });
+      const seen = new Set([label(P)]), d = [];
+      for (const w of wrong) { const l = label(w); if (!seen.has(l) && w.group >= 1 && w.group <= 18 && d.length < 3) { seen.add(l); d.push(l); } }
+      const c = choiceItem(label(P), d);
+      return {
+        inputs: { Z, configuration: configText(cfg, condensed) },
+        html: `<p>An element has the ground-state electron configuration</p><div class="eq">${configHTML(cfg, condensed)}</div><p>${cmd('Deduce')} the period, block and group of this element in the periodic table.</p>`,
+        answerType: 'choice', options: c.options, answer: c.answer, answerText: label(P),
+        hint1: '<b>Period</b> = highest principal energy level (n) that holds electrons. <b>Block</b> = the type of sub-level the last electron went into (s, p or d). <b>Group</b> (1–18): s-block = number of s electrons in the outer shell; d-block = 2 + number of d electrons; p-block = 12 + number of p electrons.',
+        hint2: `Highest level here is n = ${P.period}, so period ${P.period}. The last sub-level filled is ${P.block === 's' ? P.period + 's' : P.block === 'p' ? P.period + 'p' : '3d'}${P.block === 'd' ? ' (even though it is written after 4s, it is still the 3d sub-level)' : ''}.${P.block === 'p' ? ' Count the outer s and p electrons: ' + outer + ', then add 10 for the group number.' : ''}`,
+        solution: `<p><b>${label(P)}</b> — this is ${ELNAMES[Z - 1]} (${ELEMENTS[Z - 1]}).</p><p>Highest occupied level n = ${P.period}; last sub-level filled is ${P.block}; ${P.block === 'p' ? outer + ' outer-shell electrons → group ' + (outer + 10) : P.block === 'd' ? 'd-block group = 2 + d electrons (count 4s + 3d) = ' + P.group : P.group + ' outer s electron' + (P.group > 1 ? 's' : '') + ' → group ' + P.group}.</p>`
+      };
+    }
+    // reverse: position → configuration
+    const near = [Z - 1, Z + 1, Z + 8 <= 36 && Z >= 3 ? Z + 8 : Z - 8].filter(z => z >= 3 && z <= 36 && z !== Z);
+    const others = Array.from(new Set(near)).map(z => configHTML(electronConfig(z, 0), condensed));
+    if (others.length < 3) others.push(configHTML(electronConfig(Z === 36 ? 20 : 36, 0), condensed));
+    const c = choiceItem(configHTML(cfg, condensed), others.slice(0, 3));
+    return {
+      inputs: { period: P.period, block: P.block, group: P.group },
+      html: `<p>An element is found in <b>period ${P.period}, group ${P.group}</b> of the periodic table.</p><p>${cmd('Identify')} its ground-state electron configuration.</p>`,
+      answerType: 'choice', options: c.options, answer: c.answer, answerText: configText(cfg, condensed),
+      hint1: 'The period tells you the highest occupied energy level. The group tells you how many electrons are beyond the previous noble gas (groups 1–2: s electrons; 3–12: s + d electrons; 13–18: subtract 10).',
+      hint2: `Electrons after the noble-gas core = ${P.period === 4 ? P.group : P.group <= 2 ? P.group : P.group - 10}. Fill them in order ${P.period === 4 ? '4s, 3d, 4p' : P.period + 's, ' + P.period + 'p'}.`,
+      solution: `<p>Period ${P.period}, group ${P.group} is ${ELNAMES[Z - 1]}: <b>${configHTML(cfg, condensed)}</b></p>`
+    };
+  }
+},
+{
+  id: 's1-atoms-in-mass',
+  unit: 'S1', skill: 's1-amount', title: 'Atoms of an element (or total atoms) in a mass of compound', command: 'Calculate',
+  verified: false,
+  originalityNote: 'Original generator for S1.4.1: mass → mol → molecules (formula units) → × atoms per formula, for one element or for all atoms, across 20+ compounds.',
+  generate: function () {
+    const c = rnd.pick(COMPOUNDS.molecular.concat(COMPOUNDS.solids.filter(x => x.formula.indexOf('·') < 0)));
+    const els = Object.keys(c.counts), M = molarMass(c.counts);
+    const total = Math.random() < 0.35, el = total ? null : rnd.pick(els.filter(e => c.counts[e] > 1).length ? els.filter(e => c.counts[e] > 1) : els);
+    const k = total ? els.reduce((a, e) => a + c.counts[e], 0) : c.counts[el];
+    const m = rnd.sig(0.50, 60, 3), n = m / M, N = n * NA * k;
+    const what = total ? 'the total number of atoms' : `the number of ${ELNAMES[ELEMENTS.indexOf(el)] || el} atoms`;
+    const unitWord = COMPOUNDS.molecular.indexOf(c) > -1 ? 'molecules' : 'formula units';
+    const notes = [[NA, 'Did you convert moles to particles? Multiply by the Avogadro constant, 6.02 × 10<sup>23</sup>.']];
+    if (k > 1) notes.unshift([k, `That is the number of ${chem(c.formula)} ${unitWord}. Each one contains ${k} ${total ? 'atoms' : el + ' atoms'}, so multiply by ${k}.`]);
+    return {
+      inputs: { compound: c.formula, mass_g: m, element: el || 'all', atoms_per_formula: k },
+      html: `<p>A sample of ${c.name}, ${chem(c.formula)}, has a mass of ${fmt(m, 3)} g.</p><p>${cmd('Calculate')} ${what} in the sample.</p>
+             <p class="note"><i>N</i><sub>A</sub> = 6.02 × 10<sup>23</sup> ${U.permol}. Type large numbers like 4.33e23 or 4.33 x 10^23.</p>`,
+      answerType: 'numeric', answer: N, answerUnit: 'atoms', sf: 3, factorNotes: notes,
+      hint1: `Three steps: <b>mass → moles</b> (<i>n</i> = <i>m</i>/<i>M</i>), <b>moles → ${unitWord}</b> (× <i>N</i><sub>A</sub>), then <b>${unitWord} → atoms</b> (× the number of ${total ? '' : el + ' '}atoms in one ${chem(c.formula)}).`,
+      hint2: `<i>M</i>(${chem(c.formula)}) = ${M.toFixed(2)} ${U.gmol} → <i>n</i> = ${fmt(m, 3)} ÷ ${M.toFixed(2)} = ${fmt(n, 4)} mol<br>One ${chem(c.formula)} contains <b>${k}</b> ${total ? 'atoms (' + els.map(e => c.counts[e] + ' ' + e).join(' + ') + ')' : el + ' atom' + (k > 1 ? 's' : '')}.<br>Atoms = ${fmt(n, 4)} × 6.02 × 10<sup>23</sup> × ${k} = ?`,
+      solution: steps([`<i>n</i>(${chem(c.formula)}) = ${fmt(m, 3)} g ÷ ${M.toFixed(2)} ${U.gmol} = ${fmt(n, 4)} mol`,
+        `${unitWord[0].toUpperCase() + unitWord.slice(1)} = ${fmt(n, 4)} × 6.02 × 10<sup>23</sup> = ${fmt(n * NA, 4)}`,
+        `${total ? 'Total atoms' : el + ' atoms'} = ${fmt(n * NA, 4)} × ${k} = <b>${fmt(N, 3)}</b>`])
+    };
+  }
+},
+{
+  id: 's1-most-atoms',
+  unit: 'S1', skill: 's1-amount', title: 'Which sample contains the most atoms? (grams, moles and particles)', command: 'Determine',
+  verified: false,
+  originalityNote: 'Original generator for S1.4.1: four samples of different substances given in mixed forms (mass, amount, number of molecules); exactly one has clearly the most atoms (≥10% ahead).',
+  generate: function () {
+    const POOL = COMPOUNDS.molecular.concat([{ formula: 'He', name: 'helium', counts: { He: 1 } }, { formula: 'Ne', name: 'neon', counts: { Ne: 1 } }, { formula: 'Fe', name: 'iron', counts: { Fe: 1 } }, { formula: 'Cu', name: 'copper', counts: { Cu: 1 } }, { formula: 'O2', name: 'oxygen', counts: { O: 2 } }, { formula: 'NaCl', name: 'sodium chloride', counts: { Na: 1, Cl: 1 } }]);
+    for (let tries = 0; tries < 200; tries++) {
+      const subs = rnd.shuffle(POOL.slice()).slice(0, 4);
+      const forms = rnd.shuffle(['g', 'g', 'mol', 'N']);
+      const s = subs.map((c, i) => {
+        const M = molarMass(c.counts), k = Object.keys(c.counts).reduce((a, e) => a + c.counts[e], 0);
+        const mol = rnd.sig(0.10, 2.0, 2), f = forms[i];
+        let shown, n;
+        if (f === 'g') { const sf = mol * M >= 99.5 ? 3 : 2, m = Number((mol * M).toPrecision(sf)); n = m / M; shown = `${fmt(m, sf)} g of ${chem(c.formula)}`; }
+        else if (f === 'mol') { n = mol; shown = `${fmt(mol, 2)} mol of ${chem(c.formula)}`; }
+        else { const N = Number((mol * NA).toPrecision(2)); n = N / NA; shown = `${fmt(N, 2)} ${k === 1 && c.formula.length <= 2 && c.formula !== 'O2' ? 'atoms' : (c.formula === 'NaCl' ? 'formula units' : 'molecules')} of ${chem(c.formula)}`; }
+        return { c, M, k, n, atoms: n * k, shown, f };
+      });
+      const sorted = s.slice().sort((a, b) => b.atoms - a.atoms);
+      if (sorted[0].atoms < sorted[1].atoms * 1.1) continue;
+      if (s.every(x => x.f !== 'g') || s.every(x => x.f === sorted[0].f)) continue;
+      const best = sorted[0];
+      const c = choiceItem(best.shown, s.filter(x => x !== best).map(x => x.shown));
+      const line = x => `${x.shown}: ${x.f === 'g' ? fmt(x.n * x.M, x.n * x.M >= 99.5 ? 3 : 2) + ' ÷ ' + x.M.toFixed(1) + ' = ' : x.f === 'N' ? '÷ N<sub>A</sub> = ' : ''}${fmt(x.n, 3)} mol × ${x.k} atom${x.k > 1 ? 's' : ''} = <b>${fmt(x.atoms, 3)} mol of atoms</b>`;
+      return {
+        inputs: { samples: s.map(x => plain(x.shown)) },
+        html: `<p>${cmd('Determine')} which sample contains the greatest number of <b>atoms</b>.</p>`,
+        answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(best.shown),
+        hint1: 'Put every sample on the same footing: convert each one to <b>moles</b> (grams ÷ <i>M</i>, particles ÷ <i>N</i><sub>A</sub>), then multiply by the number of atoms in one formula. You never need the final number of atoms — "moles of atoms" is enough to compare.',
+        hint2: s.slice(0, 2).map(line).join('<br>') + '<br>Now do the other two the same way.',
+        solution: '<p>' + s.map(line).join('<br>') + `</p><p>The most atoms: <b>${best.shown}</b>.</p>`
+      };
+    }
+    throw new Error('no unique sample set');
+  }
+},
+/* ---------------------------- S2.2: building Lewis structures ---------------------------- */
+{
+  id: 's2-lewis-builder',
+  unit: 'S2', skill: 's2-lewis', title: 'Build the Lewis structure (bonds and lone pairs)', command: 'Draw',
+  verified: false,
+  originalityNote: 'Original interactive builder: 35 SL molecules and ions (octet, incomplete octets of B and Be, multiple bonds, coordination bonds in NH4+ and H3O+). Skeleton given; graded by rules, so any equivalent arrangement is accepted.',
+  generate: function () {
+    const spec = lewisSpec(rnd.pick(LEWIS_MOLS));
+    const steps_ = lewisSteps(spec);
+    return {
+      inputs: { formula: spec.formula.replace('^', ''), valence_electrons: spec.total },
+      spec,
+      html: `<p>${cmd('Draw')} the Lewis structure of ${spec.name}, <b>${lewisFormulaHTML(spec.formula)}</b>.</p>
+             <p class="note">The atoms are already connected. <b>Click a bond</b> to change it: single → double → triple. <b>Click an atom</b> to add a lone pair (click past 4 to clear it).${spec.charge ? ' Square brackets and the charge are drawn for you.' : ''}</p>`,
+      answerType: 'lewis', answer: spec.answer, answerText: lewisText(spec, spec.answer),
+      hint1: '<b>1.</b> Count all valence electrons (add one for each − charge, remove one for each + charge). <b>2.</b> Join the outer atoms to the central atom with single bonds. <b>3.</b> Complete the outer atoms’ shells with lone pairs (H only ever has 2). <b>4.</b> Put any leftover electrons on the central atom. <b>5.</b> If the central atom still lacks an octet, turn an outer lone pair into a double (or triple) bond.',
+      hint2: steps_.slice(0, 2).join('<br>') + '<br>Now complete the outer atoms, then check the central atom.',
+      solution: `<div class="lewis-wrap">${lewisSVG(spec, spec.answer, false)}</div>` + steps(steps_) + (spec.formula === 'NH4^+' || spec.formula === 'H3O^+' ? `<p class="note">One of the bonds is a <b>coordination bond</b>: both of its electrons came from the lone pair on ${spec.atoms[0]} when H<sup>+</sup> attached. Once formed it is identical to the others.</p>` : '') + (spec.formula === 'CO' ? '<p class="note">The triple bond in CO contains a coordination bond: two of its electrons come from oxygen.</p>' : '')
+    };
+  }
+},
+{
+  id: 's2-lewis-count',
+  unit: 'S2', skill: 's2-lewis', title: 'Electron bookkeeping: valence electrons, bonding pairs and lone pairs', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator: for a random SL molecule or ion, asks for total valence electrons, number of lone pairs on the central atom, total lone pairs, or number of bonding pairs.',
+  generate: function () {
+    const spec = lewisSpec(rnd.pick(LEWIS_MOLS)), a = spec.answer;
+    const bp = a.bonds.reduce((x, y) => x + y, 0), lpAll = a.lp.reduce((x, y) => x + y, 0);
+    const ask = rnd.pick(['total', 'total', 'central', 'bonding', 'lone']);
+    const F = `<b>${lewisFormulaHTML(spec.formula)}</b>`;
+    const q = { total: [`How many valence electrons are shown in the Lewis structure of ${F}?`, spec.total, 'electrons'],
+      central: [`How many lone pairs are on the central ${spec.atoms[0]} atom in the Lewis structure of ${F}?`, a.lp[0], 'lone pairs'],
+      bonding: [`How many bonding pairs of electrons (shared pairs) are in the Lewis structure of ${F}? Count a double bond as 2 pairs.`, bp, 'bonding pairs'],
+      lone: [`How many lone pairs are there <b>altogether</b> in the Lewis structure of ${F}?`, lpAll, 'lone pairs'] }[ask];
+    return {
+      inputs: { formula: spec.formula.replace('^', ''), asked: ask },
+      html: `<p>${cmd('Deduce')}: ${q[0]}</p>`,
+      answerType: 'numeric', answer: q[1], answerUnit: q[2], sf: null, absTol: 0.01, tolerance: 0.001,
+      hint1: ask === 'total' ? 'Add the valence electrons of every atom (its group number for groups 1–2, group number − 10 for groups 13–17). For an ion, add one electron per − charge and remove one per + charge.' : 'Draw the full Lewis structure first: count valence electrons, single-bond the outer atoms to the centre, fill outer shells, put leftovers on the centre, then make multiple bonds if the centre lacks an octet.',
+      hint2: lewisSteps(spec).slice(0, ask === 'total' ? 1 : 3).join('<br>'),
+      solution: `<div class="lewis-wrap">${lewisSVG(spec, spec.answer, false)}</div><p>Valence electrons ${spec.total}; bonding pairs ${bp}; lone pairs on ${spec.atoms[0]}: ${a.lp[0]}; total lone pairs ${lpAll}. So the answer is <b>${q[1]}</b>.</p>`
+    };
+  }
+},
+concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and coordination bonds', 'Explain', [
+  ['What is a coordination (dative) bond?', 'A covalent bond in which both shared electrons come from the same atom', ['A bond between two ions', 'A bond in which electrons are transferred from one atom to another', 'A bond formed only between two metal atoms'], 'Example: NH₃ donates its lone pair to H⁺ to form NH₄⁺.'],
+  ['Which species contains a coordination bond?', 'NH<sub>4</sub><sup>+</sup>', ['NH<sub>3</sub>', 'CH<sub>4</sub>', 'H<sub>2</sub>O'], 'In NH₄⁺, the fourth N–H bond forms when NH₃’s lone pair bonds to H⁺.'],
+  ['Explain why boron in BF<sub>3</sub> does not obey the octet rule.', 'Boron has only three valence electrons, so after forming three bonds it has six electrons around it', ['Boron has too many electrons to fit in an octet', 'Fluorine atoms take electrons away from boron', 'BF<sub>3</sub> is an ionic compound'], 'B and Be are stable with incomplete octets (6 and 4 electrons).'],
+  ['Why can hydrogen never have a lone pair in a Lewis structure?', 'Its outer shell is full with only 2 electrons, which it gets from one bond', ['Hydrogen has no electrons', 'Hydrogen always forms ionic bonds', 'Hydrogen atoms are too small to be drawn with lone pairs'], 'The first shell holds a maximum of 2 electrons.'],
+  ['Which molecule contains a triple bond?', 'N<sub>2</sub>', ['O<sub>2</sub>', 'F<sub>2</sub>', 'CO<sub>2</sub>'], 'Each N needs 3 more electrons, so the atoms share three pairs: N≡N.'],
+  ['In CO<sub>2</sub>, why does carbon form double bonds rather than single bonds to oxygen?', 'With single bonds, carbon would have only 4 electrons around it; two double bonds give every atom an octet', ['Oxygen can only form double bonds', 'Single bonds would use too few atoms', 'Double bonds are always more stable than single bonds'], 'O=C=O: carbon shares four pairs, each oxygen shares two and has two lone pairs.'],
+  ['What is a lone pair?', 'A pair of valence electrons on one atom that is not shared in a bond', ['A pair of electrons shared between two atoms', 'An unpaired electron', 'A pair of electrons in an inner shell'], 'Lone pairs count toward an atom’s octet but are not part of any bond.']
+], 'Each atom (except H, Be and B) ends up with 8 electrons around it — bonding pairs plus lone pairs.', 'A coordination bond is still a shared pair; the only difference is where both electrons came from.')
 
 ];
 const TEMPLATES_BY_ID = {};
@@ -3446,6 +3760,7 @@ function skillInfo(skillId) {
    ===================================================================== */
 function grade(p, raw) {
   if (p.answerType === 'coefficients') return gradeCoefficients(p, raw);
+  if (p.answerType === 'lewis') return gradeLewis(p, raw);
   if (p.answerType === 'choice') {
     if (raw === null || raw === undefined || raw === '') return { status: 'invalid', msg: 'Choose an option first.' };
     return Number(raw) === p.answer ? { status: 'correct', notes: [] } : { status: 'wrong', msg: 'Not quite.' };
@@ -3513,7 +3828,7 @@ function gradeFormula(p, raw) {
    Practice exercise (EXERCISE_LENGTH questions; only a correct FIRST try
    without hints counts): 100% → Proficient; 70–99% → Familiar;
    below 70% → Attempted. One miss can be erased by a bonus question.
-   Unit Test (at least TEST_MIN_QUESTIONS, several per skill): all right on a skill → up one level
+   Unit Test (TEST_MIN_QUESTIONS–TEST_MAX_QUESTIONS, 3–4 per skill): all right on a skill → up one level
    (Proficient → Mastered); at least half right → unchanged; fewer than half → down one level.
    Mastered is ONLY reachable on a Unit Test.
    ===================================================================== */
@@ -3781,14 +4096,23 @@ function startPractice(skillId) {
   current = makeQuestion(skillId);
   renderMain(true); window.scrollTo(0, 0);
 }
+/* Unit Test plan: 25–30 questions. Every skill appears; extra questions are spread round-robin so no skill gets
+   more than one extra. If the units have more than 30 skills, 30 skills are chosen at random (one question each). */
+function testPlan(units) {
+  const skills = [];
+  units.forEach(uid => visibleSkills(uid).forEach(s => skills.push({ unitId: uid, skillId: s.id })));
+  const n = skills.length;
+  const total = Math.min(CONFIG.TEST_MAX_QUESTIONS, Math.max(CONFIG.TEST_MIN_QUESTIONS, n * 3));
+  const order = rnd.shuffle(skills.slice()).slice(0, Math.min(n, total));
+  const counts = order.map((_, i) => Math.floor(total / order.length) + (i < total % order.length ? 1 : 0));
+  return order.map((s, i) => Object.assign({ count: counts[i] }, s));
+}
 function startTest(units) {
   const queue = [];
-  const nSkills = units.reduce((a, uid) => a + visibleSkills(uid).length, 0);
-  const per = Math.max(1, Math.ceil(CONFIG.TEST_MIN_QUESTIONS / nSkills));
-  units.forEach(uid => visibleSkills(uid).forEach(s => {
-    const types = rnd.shuffle(templatesFor(s.id).map(t => t.id));
-    for (let i = 0; i < per; i++) queue.push({ unitId: uid, skillId: s.id, templateId: types[i % types.length] });
-  }));
+  testPlan(units).forEach(s => {
+    const types = rnd.shuffle(templatesFor(s.skillId).map(t => t.id));
+    for (let i = 0; i < s.count; i++) queue.push({ unitId: s.unitId, skillId: s.skillId, templateId: types[i % types.length] });
+  });
   activity = { kind: 'test', units, queue: rnd.shuffle(queue), index: 0, log: [], reviewKey: units.join('+') };
   summary = null;
   current = makeQuestion(activity.queue[0].skillId, { templateId: activity.queue[0].templateId });
@@ -3809,10 +4133,11 @@ function checkAnswer(raw) {
   if (!current || current.done) return;
   const r = grade(current.p, raw);
   if (r.status === 'invalid') { current.feedback = { cls: 'info', html: r.msg }; renderMain(); return; }
-  current.answers.push(current.p.answerType === 'choice' ? plain(current.p.options[Number(raw)]) : Array.isArray(raw) ? raw.join(' : ') : String(raw).trim());
+  current.answers.push(current.p.answerType === 'lewis' ? lewisText(current.p.spec, raw) : current.p.answerType === 'choice' ? plain(current.p.options[Number(raw)]) : Array.isArray(raw) ? raw.join(' : ') : String(raw).trim());
   if (current.p.answerType === 'choice') current.picked = Number(raw);
   const isTest = activity.kind === 'test';
   if (r.status === 'correct') {
+    if (current.p.answerType === 'lewis') current.lewisOk = true;
     decideFirstTry(true);
     current.done = true;
     current.feedback = { cls: 'ok', html: `<b>Correct!</b> ${current.firstTry ? (isTest ? '' : 'First try — this one counts.') : 'Nice work getting there. Only first-try answers without hints count toward your level.'}` + (r.notes || []).map(n => `<span class="note">${n}</span>`).join('') };
@@ -3869,7 +4194,7 @@ function nextStep() {
 }
 function testLength(units) {
   const n = units.reduce((a, uid) => a + visibleSkills(uid).length, 0);
-  return n * Math.max(1, Math.ceil(CONFIG.TEST_MIN_QUESTIONS / n));
+  return Math.min(CONFIG.TEST_MAX_QUESTIONS, Math.max(CONFIG.TEST_MIN_QUESTIONS, n * 3));
 }
 function abandonActivity() { activity = null; current = null; summary = null; }
 
@@ -3890,7 +4215,7 @@ function renderBanner() {
   const b = $('#banner');
   if (!session.assigned) { b.classList.add('hidden'); return; }
   b.classList.remove('hidden');
-  if (session.mode === 'review') b.innerHTML = `<span class="tag">Assigned</span> <b>Unit Test:</b> ${session.units.map(u => esc(UNITS[u].code)).join(' + ')} — at least ${CONFIG.TEST_MIN_QUESTIONS} questions covering every skill.`;
+  if (session.mode === 'review') b.innerHTML = `<span class="tag">Assigned</span> <b>Unit Test:</b> ${session.units.map(u => esc(UNITS[u].code)).join(' + ')} — ${CONFIG.TEST_MIN_QUESTIONS}–${CONFIG.TEST_MAX_QUESTIONS} questions covering every skill.`;
   else b.innerHTML = `<span class="tag">Assigned</span> <b>${esc(UNITS[session.activeUnit].code)}:</b> ${esc(UNITS[session.activeUnit].title)}`;
 }
 function segmentsHTML(units) {
@@ -4025,6 +4350,13 @@ function questionHTML() {
       else if (current.picked === i && current.firstTry === false) cls = ' wrongpick';
       return `<label class="choice${cls}"><input type="radio" name="opt" value="${i}" ${current.done ? 'disabled' : ''}><span>${o}</span></label>`;
     }).join('')}</div><div class="answer-row"><button class="btn primary" type="submit" ${current.done ? 'disabled' : ''}>Check</button></div>`;
+  } else if (type === 'lewis') {
+    if (!current.lewisState) current.lewisState = { bonds: p.spec.answer.bonds.map(() => 1), lp: p.spec.answer.lp.map(() => 0) };
+    const show = current.done && !current.lewisOk ? p.spec.answer : current.lewisState;
+    const used = lewisCounts(p.spec, current.lewisState).used;
+    input = `<div class="lewis-wrap">${lewisSVG(p.spec, show, !current.done)}</div>
+      ${current.done ? (current.lewisOk ? '' : '<p class="note" style="text-align:center">A correct structure is shown.</p>') : `<p class="lewis-count">Electrons drawn: <b>${used}</b> &nbsp;·&nbsp; <button type="button" class="btn small" data-act="lewis-reset">Reset</button></p>`}
+      <div class="answer-row"><button class="btn primary" type="submit" ${current.done ? 'disabled' : ''}>Check</button></div>`;
   } else if (type === 'coefficients') {
     const prev = current.lastCoefs || [];
     const box = (f, i) => `<span class="term"><input class="coef" data-i="${i}" inputmode="numeric" maxlength="2" aria-label="coefficient for ${esc(f)}" value="${esc(current.done ? p.answer[i] : (prev[i] || ''))}" ${current.done ? 'disabled' : ''}>${chem(f)}</span>`;
@@ -4076,7 +4408,7 @@ function renderMain(focus) {
 }
 function expectedText(p) {
   if (p.answerType === 'formula' || p.answerType === 'config') return p.answer;
-  if (p.answerType === 'coefficients') return p.answerText;
+  if (p.answerType === 'coefficients' || p.answerType === 'lewis') return p.answerText;
   if (p.answerType === 'choice') return plain(p.options[p.answer]);
   return Number(p.answer.toPrecision(6)) + ' ' + plain(p.answerUnit || '');
 }
@@ -4189,7 +4521,7 @@ function updateLink() {
   if ($('#lb-lock').checked) q += '&lock=true';
   $('#lb-url').value = baseUrl() + q;
   $('#lb-note').textContent = (baseUrl().indexOf('YOUR-USERNAME') > -1 ? 'This copy is not on your GitHub site yet, so the address is a placeholder — open Teacher Tools on your GitHub Pages site to get the real link. ' : '') +
-    (review ? 'Students go straight to a Unit Test (at least ' + CONFIG.TEST_MIN_QUESTIONS + ' questions covering every skill).' : 'Students skip the home page and open straight into this unit.') + ($('#lb-lock').checked ? ' “All units” is hidden, so they stay in the assignment.' : '');
+    (review ? 'Students go straight to a Unit Test (' + CONFIG.TEST_MIN_QUESTIONS + '–' + CONFIG.TEST_MAX_QUESTIONS + ' questions covering every skill).' : 'Students skip the home page and open straight into this unit.') + ($('#lb-lock').checked ? ' “All units” is hidden, so they stay in the assignment.' : '');
 }
 const TOPIC_NAMES = {
   'S1.1': 'Introduction to the particulate nature of matter', 'S1.2': 'The nuclear atom', 'S1.3': 'Electron configurations',
@@ -4281,7 +4613,7 @@ function genCases() {
     let p;
     try { p = t.generate(); } catch (err) { html += `<div class="case"><h4>Case ${i}</h4><b style="color:var(--bad)">Generator error:</b> ${esc(err.message)}</div>`; continue; }
     const tol = p.tolerance || t.tolerance || CONFIG.DEFAULT_TOLERANCE;
-    const ans = p.answerType === 'coefficients' ? balancedHTML(p.species.r, p.species.p, p.answer) : p.answerType === 'formula' ? chem(p.answer) : p.answerType === 'config' ? configHTML(p.answerCounts) : p.answerType === 'choice' ? p.options[p.answer] :
+    const ans = p.answerType === 'lewis' ? `<div class="lewis-wrap">${lewisSVG(p.spec, p.answer, false)}</div>` : p.answerType === 'coefficients' ? balancedHTML(p.species.r, p.species.p, p.answer) : p.answerType === 'formula' ? chem(p.answer) : p.answerType === 'config' ? configHTML(p.answerCounts) : p.answerType === 'choice' ? p.options[p.answer] :
       `${fmt(p.answer, 3)} ${p.answerUnit || ''} <span style="font-weight:400;color:var(--muted)">(raw ${Number(p.answer.toPrecision(6))}, accepts ±${(tol * 100).toFixed(tol < 0.01 ? 2 : 0)}%)</span>`;
     const opts = p.answerType === 'choice' ? '<ol type="A">' + p.options.map(o => '<li>' + o + '</li>').join('') + '</ol>' : '';
     html += `<div class="case"><h4>Case ${i}</h4><pre>${esc(JSON.stringify(p.inputs, null, 1))}</pre>
@@ -4309,7 +4641,19 @@ function templateSource(t) {
 function bindStatic() {
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => closeModal(b.getAttribute('data-close')); });
   const app = $('#app');
+  const lewisClick = e => {
+    const g = e.target.closest('[data-lb],[data-la]');
+    if (!g || !current || current.done || !current.lewisState) return false;
+    const st = current.lewisState;
+    if (g.dataset.lb !== undefined) { const k = Number(g.dataset.lb); st.bonds[k] = st.bonds[k] % 3 + 1; }
+    else { const i = Number(g.dataset.la); st.lp[i] = (st.lp[i] + 1) % 5; }
+    renderMain(); const again = document.querySelector(g.dataset.lb !== undefined ? `[data-lb="${g.dataset.lb}"]` : `[data-la="${g.dataset.la}"]`); if (again) again.focus({ preventScroll: true });
+    return true;
+  };
+  app.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-lb],[data-la]')) { e.preventDefault(); lewisClick(e); } });
   app.addEventListener('click', e => {
+    if (lewisClick(e)) return;
+    if (e.target.closest('[data-act="lewis-reset"]') && current && current.lewisState) { current.lewisState = null; renderMain(); return; }
     const el = e.target.closest('[data-unit],[data-skill],[data-test],[data-act]');
     if (!el) return;
     if (el.dataset.unit) return openUnit(el.dataset.unit);
@@ -4331,6 +4675,7 @@ function bindStatic() {
     if (e.target.id !== 'answer-form') return;
     e.preventDefault();
     if (current && current.p.answerType === 'choice') { const c = document.querySelector('input[name="opt"]:checked'); checkAnswer(c ? c.value : ''); }
+    else if (current && current.p.answerType === 'lewis') checkAnswer({ bonds: current.lewisState.bonds.slice(), lp: current.lewisState.lp.slice() });
     else if (current && current.p.answerType === 'coefficients') { const v = Array.from(document.querySelectorAll('input.coef')).map(x => x.value); current.lastCoefs = v; checkAnswer(v); }
     else checkAnswer($('#answer') ? $('#answer').value : '');
   });
