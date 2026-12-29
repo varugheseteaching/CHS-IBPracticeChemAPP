@@ -655,7 +655,8 @@ const CONFIG = {
   TEACHER_PASSWORD: 'really?',                      // unlocks Teacher Tools on this page (visible in page source — not a real lock)
   DEFAULT_TOLERANCE: 0.02,                             // ±2% numerical grading tolerance
   ALLOW_FREE_EXPLORATION: true,                        // students may switch units unless an assignment link uses lock=true
-  EXERCISE_LENGTH: 6,                                  // questions per practice set (all 6 right → Proficient; 5 right → Familiar)
+  EXERCISE_LENGTH: 6,                                  // questions per practice set (all right → Proficient; 70%+ → Familiar)
+  SKILL_SET_LENGTH: { 's1-atom': 10, 's1-electrons': 8 },   // skills with longer practice sets (S1.2: 10, S1.3 configurations & spectra: 8)
   TEST_MIN_QUESTIONS: 25,                              // Unit Test length: 25–30 questions
   TEST_MAX_QUESTIONS: 30,
   VISIBLE_UNITS: 'ALL',                                // units on the home page: 'ALL' or a list like ['S1', 'R1']. If the gradebook is connected, the Settings tab of your Sheet overrides this.                              // a Unit Test has at least this many questions, spread evenly across the skills
@@ -1155,7 +1156,7 @@ const UNITS = {
       { id: 's1-electrons', name: 'Electron configurations & spectra', ref: 'S1.3', desc: 'Configurations to Z = 36 and emission spectra' },
       { id: 's1-orbitals', name: 'Orbitals & orbital diagrams', ref: 'S1.3', desc: '2n², sub-levels, Hund’s rule and the Pauli principle' },
       { id: 's1-amount', name: 'Amount of substance', ref: 'S1.4', desc: 'n = m/M and the Avogadro constant' },
-      { id: 's1-solutions', name: 'Solutions, dilution & titration', ref: 'S1.4', desc: 'n = cV, c₁V₁ = c₂V₂, cm³ → dm³' },
+      { id: 's1-solutions', name: 'Solutions & dilution', ref: 'S1.4', desc: 'n = cV, c₁V₁ = c₂V₂, ion concentrations, cm³ → dm³' },
       { id: 's1-formula', name: 'Formulas & composition', ref: 'S1.4', desc: 'Empirical/molecular formulas and % by mass' },
       { id: 's1-gases', name: 'Ideal gases', ref: 'S1.5', desc: 'pV = nRT, gas laws and molar volume' }
     ]
@@ -1703,8 +1704,8 @@ const TEMPLATES = [
   }
 },
 {
-  id: 's1-titration-unknown',
-  unit: 'S1', skill: 's1-solutions', title: 'Titration: unknown concentration', command: 'Determine',
+  id: 'r3-titration-unknown',
+  unit: 'R3', skill: 'r3-neutralisation', title: 'Titration: unknown concentration (aliquot and mean titre)', command: 'Determine',
   verified: false,
   originalityNote: 'Original generator: six acid–base pairs with varied mole ratios; random known concentration, aliquot and mean titre; unknown may be the acid or the base.',
   generate: function () {
@@ -2554,10 +2555,81 @@ const TEMPLATES = [
   }
 },
 {
+  id: 's1-transition-compare',
+  unit: 'S1', skill: 's1-electrons', title: 'Comparing electron transitions (energy-level diagram)', command: 'Identify',
+  verified: false,
+  originalityNote: 'Original generator: random hydrogen energy-level diagrams (n = 1–4, drawn to scale) with four labelled transitions (emission and absorption) to compare.',
+  generate: function () {
+    const E = n => -1 / (n * n);                       // hydrogen levels, in units of 13.6 eV
+    const gap = t => Math.abs(E(t[0]) - E(t[1]));
+    const kinds = [
+      { k: 'emitMax', q: 'releases the <b>most</b> energy', nEmit: 3, pool: 'emit', best: 'max' },
+      { k: 'absMax', q: 'absorbs the <b>most</b> energy', nEmit: 1, pool: 'abs', best: 'max' },
+      { k: 'absMin', q: 'absorbs the <b>least</b> energy', nEmit: 1, pool: 'abs', best: 'min' },
+      { k: 'shortest', q: 'emits the photon with the <b>shortest wavelength</b>', nEmit: 4, pool: 'emit', best: 'max' },
+      { k: 'longest', q: 'emits the photon with the <b>longest wavelength</b>', nEmit: 4, pool: 'emit', best: 'min' },
+      { k: 'lowF', q: 'emits the photon with the <b>lowest frequency</b>', nEmit: 4, pool: 'emit', best: 'min' },
+      { k: 'highF', q: 'emits the photon with the <b>highest frequency</b>', nEmit: 3, pool: 'emit', best: 'max' }
+    ];
+    const K = rnd.pick(kinds);
+    let T, ans;
+    for (let tries = 0; tries < 400; tries++) {
+      T = [];
+      while (T.length < 4) {
+        const a = rnd.int(1, 4), b = rnd.int(1, 4);
+        if (a === b) continue;
+        const hi = Math.max(a, b), lo = Math.min(a, b);
+        if (T.some(t => Math.max(t[0], t[1]) === hi && Math.min(t[0], t[1]) === lo)) continue;
+        const emit = T.filter(t => t[0] > t[1]).length < K.nEmit;
+        T.push(emit ? [hi, lo] : [lo, hi]);           // [from, to]
+      }
+      T = rnd.shuffle(T);
+      const cand = T.filter(t => K.pool === 'emit' ? t[0] > t[1] : t[0] < t[1]).sort((x, y) => gap(y) - gap(x));
+      const pick = K.best === 'max' ? cand[0] : cand[cand.length - 1];
+      const next = K.best === 'max' ? cand[1] : cand[cand.length - 2];
+      if (cand.length < 2 || Math.abs(gap(pick) - gap(next)) < 0.01) continue;
+      // make the trap real: the opposite-direction arrow is the biggest gap for "most" questions
+      if (K.nEmit !== 4 && K.best === 'max' && tries < 300) {
+        const other = T.find(t => !cand.includes(t));
+        if (gap(other) < gap(pick)) continue;
+      }
+      ans = pick; break;
+    }
+    const L = ['A', 'B', 'C', 'D'], ai = T.indexOf(ans);
+    // diagram
+    const W = 380, H = 420, y = n => 395 - (1 - 1 / (n * n)) * 360, x0 = 70, x1 = 360;
+    let g = '';
+    for (let n = 1; n <= 4; n++) g += `<line x1="${x0}" y1="${y(n)}" x2="${x1}" y2="${y(n)}" stroke="currentColor" stroke-width="1.4"/><text x="${x0 - 8}" y="${y(n) + 4}" text-anchor="end" font-size="12" fill="currentColor">n = ${n}</text>`;
+    g += `<line x1="${x0}" y1="${y(1e9)}" x2="${x1}" y2="${y(1e9)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".6"/><text x="${x0 - 8}" y="${y(1e9) + 4}" text-anchor="end" font-size="12" fill="currentColor">n = ∞</text>`;
+    T.forEach((t, i) => {
+      const xx = 120 + i * 65, ya = y(t[0]), yb = y(t[1]), down = t[0] > t[1];
+      const col = down ? '#d0453f' : '#2463b8';
+      const tip = down ? yb - 2 : yb + 2;
+      g += `<line x1="${xx}" y1="${ya}" x2="${xx}" y2="${down ? tip - 8 : tip + 8}" stroke="${col}" stroke-width="2.4"/>`;
+      g += `<polygon points="${xx - 6},${down ? tip - 9 : tip + 9} ${xx + 6},${down ? tip - 9 : tip + 9} ${xx},${tip}" fill="${col}"/>`;
+      g += `<text x="${xx + 9}" y="${(ya + yb) / 2 + 5}" font-size="15" font-weight="700" fill="${col}">${L[i]}</text>`;
+    });
+    const svg = `<div class="pdiag-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Energy-level diagram with transitions ${T.map((t, i) => L[i] + ': n = ' + t[0] + ' to n = ' + t[1]).join('; ')}" style="max-width:420px;width:100%;color:var(--ink)">${g}</svg></div>`;
+    const desc = t => `n = ${t[0]} → n = ${t[1]}`;
+    const opts = T.map((t, i) => `${L[i]} (${desc(t)})`);
+    const rows = T.map((t, i) => `<tr><td>${L[i]}</td><td>${desc(t)}</td><td>${t[0] > t[1] ? 'emission (falls)' : 'absorption (rises)'}</td><td>${(gap(t) * 13.6).toFixed(2)} eV</td></tr>`).join('');
+    const why = { max: 'the largest energy gap', min: 'the smallest energy gap' }[K.best];
+    const link = /wavelength|frequency/.test(K.q) ? ' Photon energy E = hf, so a bigger energy gap means a higher frequency and a shorter wavelength.' : '';
+    return {
+      inputs: { transitions: T.map(desc), kind: K.k },
+      html: `<p>The diagram shows some energy levels of a hydrogen atom and four electron transitions, labelled A–D. Downward arrows (red) are electrons falling; upward arrows (blue) are electrons being excited.</p>${svg}<p>${cmd('Identify')} the transition that ${K.q}.</p>`,
+      answerType: 'choice', options: opts, answer: ai, answerText: opts[ai],
+      hint1: K.pool === 'emit' ? 'Only an electron <b>falling</b> to a lower level releases energy as a photon. Ignore any arrow pointing up.' : 'Only an electron moving <b>up</b> to a higher level absorbs energy. Ignore any arrow pointing down.',
+      hint2: 'The levels get closer together as n increases, so the size of the jump matters more near n = 1. Compare the vertical length of each arrow on the diagram.' + link,
+      solution: `<p><b>${opts[ai]}</b> has ${why} among the ${K.pool === 'emit' ? 'emission' : 'absorption'} transitions.${link}</p><table><tr><th></th><th>Transition</th><th>Type</th><th>Energy change</th></tr>${rows}</table><p class="muted">The diagram is drawn to scale. Energies use E<sub>n</sub> = −13.6 eV / n² for hydrogen.</p>`
+    };
+  }
+},
+{
   id: 's1-emission-spectra',
   unit: 'S1', skill: 's1-electrons', title: 'Emission spectra and energy levels', command: 'Identify',
   verified: false,
-  originalityNote: 'Original concept items written for this app: 9 stems, including randomly generated transitions to compare, with shuffled options.',
+  originalityNote: 'Original concept items written for this app: 8 stems, including randomly generated transitions to compare, with shuffled options.',
   generate: function () {
     const pairs = [];
     for (let i = 0; i < 4; i++) { const lo = rnd.int(1, 3), hi = lo + rnd.int(1, 4); pairs.push([hi, lo]); }
@@ -2566,7 +2638,6 @@ const TEMPLATES = [
     while (uniq.length < 4) { const lo = rnd.int(1, 3), hi = lo + rnd.int(1, 5); if (!uniq.some(p => p[0] === hi && p[1] === lo)) uniq.push([hi, lo]); }
     const best = uniq.slice().sort((a, b) => (E(b[0]) - E(b[1])) - (E(a[0]) - E(a[1])))[0];
     const items = [
-      { s:'In the hydrogen emission spectrum, the lines in the visible region are produced when electrons fall to which energy level?', c:'n = 2', d:['n = 1', 'n = 3', 'n = ∞'], why:'Transitions ending at n = 2 emit visible light; those ending at n = 1 emit ultraviolet.' },
       { s:'Why do the lines in an emission spectrum converge (get closer together)?', c:'The energy levels get closer together at higher energy', d:['Electrons move more slowly at higher energy levels', 'Higher energy levels hold fewer electrons', 'The wavelength of light increases at higher energy'], why:'Energy levels converge as n increases, so the energy differences between neighbouring transitions get smaller.' },
       { s:'What causes the lines in an atomic emission spectrum?', c:'Electrons falling from higher to lower energy levels, emitting photons of specific energies', d:['Electrons absorbing energy and moving to higher energy levels', 'Protons moving between energy levels in the nucleus', 'Atoms losing electrons completely'], why:'Each line corresponds to a photon released when an excited electron drops to a lower, fixed energy level.' },
       { s:'How does a line spectrum provide evidence for the structure of the atom?', c:'Only specific frequencies are emitted, so electrons occupy fixed (quantized) energy levels', d:['All frequencies are emitted, so electrons can have any energy', 'The nucleus emits light of a single wavelength', 'It shows that atoms are mostly empty space'], why:'Discrete lines mean only discrete energy differences exist, so energy levels are quantized.' },
@@ -3044,6 +3115,16 @@ concept('s1-gas-explain', 'S1', 's1-gases', 'Explain: gas behaviour, the ideal g
   () => { const T1 = rnd.int(25, 35) * 10, f = rnd.pick([1.5, 2, 3]); return [`A sealed, rigid steel cylinder of gas is heated from ${T1} K to ${T1 * f} K. Deduce the effect on the pressure.`, `It increases by a factor of ${f}`, [`It decreases by a factor of ${f}`, 'It stays the same because the volume cannot change', `It increases by a factor of ${f * f}`], 'At constant volume, pressure is proportional to absolute temperature: faster particles hit the walls harder and more often.']; }
 ], 'Picture the particles: how fast they move (temperature), how much space they have (volume), and how often and how hard they hit the walls (pressure).', 'Ideal gas model: negligible particle volume, no intermolecular forces, elastic collisions. Real gases deviate when particles are close together (high p) or slow (low T).'),
 
+concept('s1-chromium-explain', 'S1', 's1-electrons', 'Explain: why chromium’s electron configuration is unusual', 'Explain', [
+  ['Explain why the electron configuration of chromium is [Ar] 3d⁵ 4s¹ rather than [Ar] 3d⁴ 4s².', 'A half-filled 3d sub-level, with one electron in each of the five 3d orbitals, is more stable (lower in energy)', ['In transition metals the 4s sub-level can only hold one electron', '3d orbitals are always lower in energy than the 4s orbital', 'A chromium atom loses one 4s electron so that it becomes stable'], 'The 4s and 3d sub-levels are very close in energy. Moving one electron from 4s into 3d gives five singly occupied 3d orbitals, which avoids electron pairing and lowers the energy of the atom.'],
+  ['Identify the correct ground-state electron configuration of chromium (Z = 24).', '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁵ 4s¹', ['1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁴ 4s²', '1s² 2s² 2p⁶ 3s² 3p⁶ 3d⁶', '1s² 2s² 2p⁶ 3s² 3p⁶ 3d³ 4s² 4p¹'], 'Chromium is an exception to the Aufbau order: one 4s electron moves into 3d to make a half-filled 3d sub-level.'],
+  ['Explain why moving one electron from 4s to 3d lowers the energy of a chromium atom.', 'The 4s and 3d sub-levels are close in energy, and spreading the electrons singly across the 3d orbitals reduces repulsion between paired electrons', ['Paired electrons in the same orbital attract each other, so pairing raises stability', 'The 3d orbitals are further from the nucleus, so electrons there are held more strongly', 'The 4s electron is emitted as light, which releases energy'], 'Electrons in the same orbital repel each other. The small energy cost of promoting one electron from 4s to 3d is outweighed by having no paired electrons in 3d.'],
+  ['Deduce the number of unpaired electrons in a chromium atom in its ground state.', '6', ['4', '5', '2'], 'In 3d⁵ 4s¹ each of the five 3d orbitals holds one electron, and so does the 4s orbital: 5 + 1 = 6 unpaired electrons.'],
+  ['Which other element in the first row of the d-block is also an exception, for a similar reason?', 'Copper, [Ar] 3d¹⁰ 4s¹', ['Manganese, [Ar] 3d⁶ 4s¹', 'Iron, [Ar] 3d⁷ 4s¹', 'Zinc, [Ar] 3d⁹ 4s²'], 'Copper moves one 4s electron into 3d to give a full 3d sub-level (3d¹⁰), just as chromium does to give a half-filled one (3d⁵).'],
+  ['What do the ground-state electron configurations of chromium and copper have in common?', 'Each has only one 4s electron, which gives a half-filled (Cr) or full (Cu) 3d sub-level', ['Each has a full 4s sub-level', 'Each has five unpaired electrons', 'Each has an empty 3d sub-level'], 'Cr is [Ar] 3d⁵ 4s¹ and Cu is [Ar] 3d¹⁰ 4s¹. Half-filled and full sub-levels are especially stable.'],
+  ['Deduce the electron configuration of the Cr³⁺ ion.', '[Ar] 3d³', ['[Ar] 3d¹ 4s²', '[Ar] 3d⁵ 4s¹', '[Ar] 3d⁴'], 'Start from Cr, [Ar] 3d⁵ 4s¹, and remove three electrons. The 4s electron goes first, then two 3d electrons: [Ar] 3d³.'],
+  ['Identify the arrangement of the 3d and 4s electrons in a chromium atom in its ground state.', '3d: [↑] [↑] [↑] [↑] [↑]   4s: [↑]', ['3d: [↑] [↑] [↑] [↑] [ ]   4s: [↑↓]', '3d: [↑↓] [↑↓] [↑] [ ] [ ]   4s: [↑]', '3d: [↑] [↑] [↑] [↑] [↑]   4s: [ ]'], 'Six electrons beyond [Ar] go one into each 3d orbital and one into 4s, all with parallel spins: the half-filled 3d sub-level that makes chromium an exception.']
+], 'Write the configuration you would expect from the Aufbau order first ([Ar] 3d⁴ 4s²), then think about what makes the real one more stable.', 'Half-filled (d⁵) and full (d¹⁰) sub-levels are especially stable. The 4s and 3d sub-levels are close in energy, so one electron can move from 4s to 3d.'),
 concept('s1-atom-explain', 'S1', 's1-atom', 'Explain: isotopes and relative atomic mass', 'Explain', [
   ['Explain why isotopes of the same element have the same chemical properties.', 'They have the same number of electrons and the same electron configuration', ['They have the same number of neutrons', 'They have the same mass number', 'They have the same mass'], 'Chemical reactions involve electrons, and isotopes differ only in their number of neutrons.'],
   ['Which property differs between isotopes of the same element?', 'Their mass, and so physical properties such as density and rate of diffusion', ['Their number of protons', 'The way they form bonds', 'Their electron configuration'], 'Different numbers of neutrons change the mass but not the electron arrangement.'],
@@ -3064,14 +3145,14 @@ concept('s1-mole-explain', 'S1', 's1-amount', 'Explain: the mole and molar mass'
   ['Explain why chemists count particles in moles rather than individually.', 'Particles are so small that any measurable sample contains an enormous number of them', ['Particles cannot be counted because they are always moving', 'Moles make masses whole numbers', 'Moles are needed only for gases'], 'The mole links a countable number of particles to a mass we can weigh.']
 ], 'A mole is a number of particles (6.02 × 10²³), just as a dozen is 12. Molar mass converts that number into grams.', 'Equal amounts in mol mean equal numbers of particles — but not equal masses, because molar masses differ.'),
 
-concept('s1-solution-explain', 'S1', 's1-solutions', 'Explain: concentration, standard solutions and titration technique', 'Explain', [
+concept('s1-solution-explain', 'S1', 's1-solutions', 'Explain: concentration, standard solutions and dilution', 'Explain', [
   ['Explain why volumes in cm<sup>3</sup> are divided by 1000 when using <i>n</i> = <i>cV</i>.', 'Concentration is measured in mol dm<sup>−3</sup>, so the volume must be in dm<sup>3</sup> for the units to cancel', ['1000 is the density of water', 'It converts the amount from mmol to mol', 'Volumes in cm<sup>3</sup> are always too large to use'], '1 dm³ = 1000 cm³.'],
   ['After a solution is made up to the mark in a volumetric flask, the flask is stoppered and inverted several times. Outline why.', 'To make sure the solution has a uniform concentration throughout', ['To dissolve any air in the solution', 'To check the flask is not leaking', 'To cool the solution down to room temperature'], 'Without mixing, the solution near the top would be more dilute than near the bottom.'],
-  ['Explain why a burette is rinsed with the solution it will contain rather than with distilled water.', 'Water left in the burette would dilute the solution and change its concentration', ['The solution cleans the glass better than water', 'Water would react with the solution', 'It removes air bubbles from the tip'], 'Any water droplets would lower the concentration of the titrant, giving a larger titre.'],
-  ['Explain why it does not matter if the conical flask is wet with distilled water before an aliquot is added.', 'Extra water does not change the amount (mol) of substance in the aliquot', ['The water evaporates before the titration', 'Water is neutral, so it cannot affect the end point', 'The indicator corrects for the extra water'], 'The titration depends on moles reacting, not on the concentration in the flask.'],
   ['When a solution is diluted with water, which quantity stays the same?', 'The amount (mol) of solute', ['The concentration of the solute', 'The volume of the solution', 'The mass of the solution'], 'Dilution adds solvent only: c₁V₁ = c₂V₂ because n is unchanged.'],
-  ['Explain why titrations are repeated until concordant titres are obtained.', 'To reduce the effect of random errors by averaging consistent results', ['To remove systematic errors from the burette', 'To use up all of the solution', 'To make the end point colour stronger'], 'Concordant titres (within about 0.10 cm³) show the readings are reliable before averaging.']
-], 'Think about which quantity really matters: the number of moles of solute. What does each step change, or not change?', 'n = cV with V in dm³. Water in a conical flask does not change n; water in a burette or pipette does change c.'),
+  ['When making a standard solution, the beaker used to dissolve the solid is rinsed with distilled water and the rinsings are added to the volumetric flask. Explain why.', 'So that all of the weighed solute ends up in the flask and the concentration is correct', ['To cool the solution before it is made up to the mark', 'To dilute the solution to the correct concentration in the beaker', 'To remove any impurities from the solid'], 'Any solute left behind in the beaker would make the solution less concentrated than calculated.'],
+  ['Which piece of glassware should be used to make up exactly 250.0 cm<sup>3</sup> of a standard solution?', 'A volumetric flask', ['A beaker', 'A measuring cylinder', 'A conical flask'], 'A volumetric (graduated) flask is calibrated to contain one precise volume when filled to the mark.'],
+  ['A 25.0 cm<sup>3</sup> sample of solution is diluted with water to 100.0 cm<sup>3</sup>. How does the concentration change?', 'It becomes one quarter of the original concentration', ['It becomes four times the original concentration', 'It stays the same, because the amount of solute is unchanged', 'It becomes three quarters of the original concentration'], 'The volume increases by a factor of 4 while the amount (mol) of solute stays the same, so c falls to ¼ of its value (c₁V₁ = c₂V₂).'],
+], 'Think about which quantity really matters: the number of moles of solute. What does each step change, or not change?', 'n = cV with V in dm³. Adding water (dilution) changes the concentration but not the amount of solute; losing solute changes both.'),
 
 concept('s1-formula-explain', 'S1', 's1-formula', 'Explain: empirical and molecular formulas', 'Explain', [
   ['What does an empirical formula show?', 'The simplest whole-number ratio of atoms of each element in a compound', ['The actual number of atoms of each element in a molecule', 'The arrangement of atoms in a molecule', 'The mass of each element in one mole'], 'For example, glucose (C₆H₁₂O₆) has the empirical formula CH₂O.'],
@@ -3771,12 +3852,15 @@ concept('r3-strength', 'R3', 'r3-strength', 'Strong and weak acids and bases', '
       solution: steps([`<i>n</i>(base) = ${fmt(cb * Vt / 1000, 3)} mol`, `<i>n</i>(acid) = ${fmt(cb * Vt / 1000 * P.ka / P.kb, 3)} mol`, `<i>c</i>(acid) = <b>${fmt(caCalc, 2)} ${U.moldm3}</b>`]) };
   }
 },
-concept('r3-ph-curves', 'R3', 'r3-neutralisation', 'Explain: neutralisation and pH curves', 'Identify', [
+concept('r3-ph-curves', 'R3', 'r3-neutralisation', 'Explain: neutralisation, titration technique and pH curves', 'Identify', [
   ['Which statement is true at the equivalence point of a titration of HA with NaOH?', 'The amount of OH<sup>−</sup> added equals the initial amount of HA', ['The concentrations of HA and A<sup>−</sup> are equal', 'Excess OH<sup>−</sup> is present', 'No ions are present in the solution'], 'Equivalence: stoichiometric amounts have reacted.'],
   ['What is the pH at the equivalence point when a strong acid is titrated with a strong base at 298 K?', '7', ['Below 7', 'Above 7', 'It depends on the indicator'], 'The salt formed (e.g. NaCl) does not react with water.'],
   ['Describe the shape of the pH curve when NaOH is added to HCl.', 'It starts at low pH, rises slowly, then rises very steeply near the equivalence point before levelling off at high pH', ['It starts at high pH and falls steadily', 'It is a straight line from pH 1 to pH 13', 'It stays at pH 7 throughout'], 'A small volume of base near equivalence causes a large pH jump.'],
   () => { const v = rnd.pick([[49.0, 'still acidic (pH about 3)'], [51.0, 'already basic (pH about 11)'], [70.0, 'strongly basic (pH above 12)'], [25.0, 'acidic (pH about 1.5)']]); return [`50.0 cm<sup>3</sup> of 0.100 mol dm<sup>−3</sup> HCl is titrated with 0.100 mol dm<sup>−3</sup> NaOH. After ${v[0].toFixed(1)} cm<sup>3</sup> of NaOH has been added, the mixture is…`, v[1], ['exactly neutral (pH 7)', ...['still acidic (pH about 3)', 'already basic (pH about 11)', 'strongly basic (pH above 12)', 'acidic (pH about 1.5)'].filter(x => x !== v[1]).slice(0, 2)], `Compare ${v[0].toFixed(1)} cm³ with the 50.0 cm³ needed for equivalence to see which reactant is in excess.`]; },
-  ['Which type of reaction is CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O?', 'Acid–base (neutralisation)', ['Redox', 'Precipitation', 'Combustion'], 'A proton is transferred from the acid to OH⁻.']
+  ['Which type of reaction is CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O?', 'Acid–base (neutralisation)', ['Redox', 'Precipitation', 'Combustion'], 'A proton is transferred from the acid to OH⁻.'],
+  ['Explain why a burette is rinsed with the solution it will contain rather than with distilled water.', 'Water left in the burette would dilute the solution and change its concentration', ['The solution cleans the glass better than water', 'Water would react with the solution', 'It removes air bubbles from the tip'], 'Any water droplets would lower the concentration of the titrant, giving a larger titre.'],
+  ['Explain why it does not matter if the conical flask is wet with distilled water before an aliquot is added.', 'Extra water does not change the amount (mol) of substance in the aliquot', ['The water evaporates before the titration', 'Water is neutral, so it cannot affect the end point', 'The indicator corrects for the extra water'], 'The titration depends on moles reacting, not on the concentration in the flask.'],
+  ['Explain why titrations are repeated until concordant titres are obtained.', 'To reduce the effect of random errors by averaging consistent results', ['To remove systematic errors from the burette', 'To use up all of the solution', 'To make the end point colour stronger'], 'Concordant titres (within about 0.10 cm³) show the readings are reliable before averaging.']
 ], 'Neutralisation: H⁺ + OH⁻ → H₂O. At equivalence, amounts match the equation.', 'Strong acid + strong base: equivalence at pH 7 with a steep jump around it.'),
 {
   id: 'r3-oxidation-state',
@@ -5983,10 +6067,16 @@ function applyTestResult(unitId, skillId, right, total) {
   saveProgress();
   return { before, after: t };
 }
-function unitPercent(unitId) {
-  const u = unitState(unitId), sk = visibleSkills(unitId);
-  return sk.length ? Math.round(100 * sk.filter(s => u.skills[s.id].tier >= 3).length / sk.length) : 0;
+/* Percent mastery: each skill earns points for its level, and the unit % is the average.
+   Practice sets can take a skill to Proficient at most (85), so a unit can only reach 100% through the Unit Test. */
+const TIER_POINTS = [0, 15, 50, 85, 100];   // Not started, Need More Practice, Familiar, Proficient, Mastered
+function skillsPercent(pairs) {
+  if (!pairs.length) return 0;
+  const pts = pairs.reduce((a, [uid, sid]) => a + TIER_POINTS[unitState(uid).skills[sid].tier || 0], 0) / pairs.length;
+  const pct = Math.round(pts);
+  return pct === 100 && !pairs.every(([uid, sid]) => unitState(uid).skills[sid].tier === 4) ? 99 : pct;
 }
+function unitPercent(unitId) { return skillsPercent(visibleSkills(unitId).map(s => [unitId, s.id])); }
 function masteryStatus(unitId) {
   const u = unitState(unitId), sk = visibleSkills(unitId);
   const tiers = sk.map(s => u.skills[s.id].tier);
@@ -6206,11 +6296,27 @@ function makeQuestion(skillId, extra) {
   if (t.tolerance && !p.tolerance) p.tolerance = t.tolerance;
   return Object.assign({ template: t, p, unitId: t.unit, skillId: t.skill, firstTry: null, wrong: 0, hintLevel: 0, done: false, answers: [], generatedAt: new Date().toISOString(), isBonus: false, picked: null, feedback: null }, extra || {});
 }
+function setLength(skillId) { return (CONFIG.SKILL_SET_LENGTH && CONFIG.SKILL_SET_LENGTH[skillId]) || CONFIG.EXERCISE_LENGTH; }
+/* The order of question types in a practice set: every type of the skill appears once (when the set is long
+   enough) before any type repeats, so a set assesses the whole skill. Extra slots are weighted picks. */
+function practiceDeck(skillId, n) {
+  const pool = templatesFor(skillId);
+  const weighted = () => { let r = Math.random() * pool.reduce((a, x) => a + (x.weight || 1), 0); for (const x of pool) { r -= (x.weight || 1); if (r < 0) return x.id; } return pool[pool.length - 1].id; };
+  let deck = rnd.shuffle(pool.map(t => t.id));
+  if (deck.length > n) {                                  // more types than questions: choose n different types, weighted
+    const pick = [];
+    while (pick.length < n) { const id = weighted(); if (pick.indexOf(id) < 0) pick.push(id); }
+    deck = pick;
+  }
+  while (deck.length < n) deck.push(weighted());
+  return rnd.shuffle(deck);
+}
 function startPractice(skillId) {
   const info = skillInfo(skillId);
-  activity = { kind: 'practice', unitId: info.unit.id, skillId, results: [], bonusOffered: false, bonusResult: null, seen: [] };
+  const n = setLength(skillId);
+  activity = { kind: 'practice', unitId: info.unit.id, skillId, results: [], bonusOffered: false, bonusResult: null, seen: [], deck: practiceDeck(skillId, n) };
   summary = null;
-  current = makeQuestion(skillId);
+  current = makeQuestion(skillId, { templateId: activity.deck[0] });
   renderMain(true); window.scrollTo(0, 0);
 }
 /* Unit Test plan: 25–30 questions. Every skill appears; extra questions are spread round-robin so no skill gets
@@ -6257,7 +6363,7 @@ function checkAnswer(raw) {
     if (current.p.answerType === 'lewis') current.lewisOk = true;
     decideFirstTry(true);
     current.done = true;
-    current.feedback = { cls: 'ok', html: `<b>Correct!</b> ${current.firstTry ? (isTest ? '' : 'First try — this one counts.') : 'Nice work getting there. Only first-try answers without hints count toward your level.'}` + (r.notes || []).map(n => `<span class="note">${n}</span>`).join('') };
+    current.feedback = { cls: 'ok', html: current.firstTry ? '<b>Great Job!</b>' : '<b>Nice Job!</b> Getting it right the first time without hints will progress towards mastery.' + (r.notes || []).map(n => `<span class="note">${n}</span>`).join('') };
     renderMain(); return;
   }
   decideFirstTry(false);
@@ -6293,8 +6399,8 @@ function nextStep() {
     summary = { kind: 'test', log: activity.log.slice(), results, units: activity.units.slice() };
     activity = null; current = null; renderMain(); window.scrollTo(0, 0); return;
   }
-  const n = CONFIG.EXERCISE_LENGTH;
-  if (!current.isBonus && activity.results.length < n) { current = makeQuestion(activity.skillId); renderMain(true); return; }
+  const n = setLength(activity.skillId);
+  if (!current.isBonus && activity.results.length < n) { current = makeQuestion(activity.skillId, { templateId: (activity.deck || [])[activity.results.length] }); renderMain(true); return; }
   if (!current.isBonus && activity.results.filter(x => !x).length === 1 && !activity.bonusOffered) {
     activity.bonusOffered = true;
     current = makeQuestion(activity.skillId, { isBonus: true }); renderMain(true); return;
@@ -6377,12 +6483,12 @@ function masteryBand(pct) { return MASTERY_BANDS.find(b => pct >= b[0]); }
 function renderHome() {
   const first = student ? esc(student.name.split(' ')[0]) : '';
   const ids = visibleUnitIds();
-  let tot = 0, prof = 0;
-  ids.forEach(uid => { const sk = visibleSkills(uid), st = unitState(uid); tot += sk.length; prof += sk.filter(x => st.skills[x.id].tier >= 3).length; });
-  const overall = tot ? Math.round(100 * prof / tot) : 0, ob = masteryBand(overall);
+  const pairs = [];
+  ids.forEach(uid => visibleSkills(uid).forEach(x => pairs.push([uid, x.id])));
+  const overall = skillsPercent(pairs), ob = masteryBand(overall);
   return `<section class="oc-hero"><div><h1>${first ? 'Pick a unit, ' + first + '.' : 'Pick a unit.'}</h1>
       <p>Practice each skill to level it up, then take the Unit Test to reach Mastered.</p></div>
-      ${ids.length ? `<div class="oc-overall" title="Skills at Proficient or Mastered across all open units"><div class="oc-ring" style="--p:${overall}"><i>${overall}%</i></div><div><span>Overall</span><b>${ob[1]}</b></div></div>` : ''}</section>
+      ${ids.length ? `<div class="oc-overall" title="Average mastery across all open units (Proficient = 85%, Mastered = 100%)"><div class="oc-ring" style="--p:${overall}"><i>${overall}%</i></div><div><span>Overall</span><b>${ob[1]}</b></div></div>` : ''}</section>
     ${ids.length ? '' : '<div class="card"><p style="margin:0">No units are open yet — your teacher will make them available soon, or use the assignment link you were given.</p></div>'}
     <div class="oc-list">${ids.map(uid => {
       const U2 = UNITS[uid], pct = unitPercent(uid), sk = visibleSkills(uid), st = unitState(uid);
@@ -6401,7 +6507,7 @@ function unitHeaderHTML() {
   const uid = units[0];
   const count = units.reduce((s, u) => s + visibleSkills(u).length, 0);
   const prof = units.reduce((s, u) => s + visibleSkills(u).filter(sk => unitState(u).skills[sk.id].tier >= 3).length, 0);
-  const pct = count ? Math.round(100 * prof / count) : 0;
+  const pct = skillsPercent(units.reduce((a, u) => a.concat(visibleSkills(u).map(sk => [u, sk.id])), []));
   const code = session.mode === 'review' ? 'Unit Test' : UNITS[uid].code;
   const title = session.mode === 'review' ? units.map(u => UNITS[u].code).join(' + ') : UNITS[uid].title;
   return `${session.lock ? '' : '<button type="button" class="back" data-act="home">← All units</button>'}
@@ -6423,7 +6529,7 @@ function skillGridHTML(uid) {
   <div class="section-title">Check your mastery</div>
   <div class="skill-grid"><button type="button" class="skill-card test" data-test="1"><div class="top"><span class="ref">Unit Test</span><span class="tier t0">${testLength([uid])} questions</span></div>
     <h3>📝 Take the Unit Test</h3><p>${testLength([uid])} questions across every skill, no hints. Get every question on a skill right to move it up a level — the only way to reach <b>Mastered</b>.</p></button></div>
-  <p style="color:var(--muted);font-size:.85rem;margin-top:1.2rem">How levelling works: each practice round has ${CONFIG.EXERCISE_LENGTH} questions and only first-try answers without hints count. ${Math.ceil(CONFIG.EXERCISE_LENGTH * 0.7)} right → Familiar · all right → Proficient (miss one and you get a bonus question) · every question on that skill right in the Unit Test while Proficient → Mastered.</p>`;
+  <p style="color:var(--muted);font-size:.85rem;margin-top:1.2rem">How levelling works: each practice round has ${(() => { const L = [...new Set(visibleSkills(uid).map(s => setLength(s.id)))].sort((a, b) => a - b); return L.length > 1 ? L.slice(0, -1).join(', ') + ' or ' + L[L.length - 1] : String(L[0]); })()} questions and only first-try answers without hints count. 70% right → Familiar · all right → Proficient (miss one and you get a bonus question) · every question on that skill right in the Unit Test while Proficient → Mastered.<br>Unit %: each skill counts Need More Practice 15% · Familiar 50% · Proficient 85% · Mastered 100%, so 100% is only possible through the Unit Test.</p>`;
 }
 function testIntroHTML() {
   return `<div class="card"><h2 style="margin-top:0">Ready for the Unit Test?</h2><p>You’ll answer ${testLength(session.units)} questions covering every skill in ${session.units.map(u => esc(UNITS[u].code)).join(' and ')}. There are no hints and each question gets one try. Your levels update at the end: all right on a skill → up one level; at least half right → unchanged; fewer than half → down one.</p>
@@ -6460,7 +6566,7 @@ function questionHTML() {
     dots = activity.queue.map((q, i) => { const l = activity.log[i]; return `<span class="dot ${l ? (l.ok ? 'y' : 'n') : i === activity.index ? 'cur' : ''}"></span>`; }).join('');
     label = `Unit Test · question ${activity.index + 1} of ${activity.queue.length} · one try, no hints`;
   } else {
-    const n = CONFIG.EXERCISE_LENGTH;
+    const n = setLength(activity.skillId);
     for (let i = 0; i < n; i++) { const r = activity.results[i]; dots += `<span class="dot ${r === true ? 'y' : r === false ? 'n' : (i === activity.results.length && !current.isBonus) ? 'cur' : ''}"></span>`; }
     label = current.isBonus ? '🎯 Bonus question — get it right to erase your mistake' : `${esc(info.skill.name)} · question ${Math.min(activity.results.length + (current.firstTry === null ? 1 : 0), n)} of ${n}`;
   }
@@ -6517,7 +6623,7 @@ function questionHTML() {
       <button class="btn primary" type="submit" ${current.done ? 'disabled' : ''}>Check</button></div><div class="preview" id="preview"></div>`;
   }
   const canNext = current.firstTry !== null;
-  const lastStep = isTest ? activity.index === activity.queue.length - 1 : (current.isBonus || (activity.results.length >= CONFIG.EXERCISE_LENGTH && !(activity.results.filter(x => !x).length === 1 && !activity.bonusOffered)));
+  const lastStep = isTest ? activity.index === activity.queue.length - 1 : (current.isBonus || (activity.results.length >= setLength(activity.skillId) && !(activity.results.filter(x => !x).length === 1 && !activity.bonusOffered)));
   return `<button type="button" class="back" data-act="${session.mode === 'review' ? 'quit-test' : 'skills'}">← ${session.mode === 'review' ? 'Leave test' : 'Back to skills'}</button>
   <div class="card">
     <div class="progressrow"><div class="dots">${dots}</div><span>${label}</span></div>
@@ -6623,7 +6729,7 @@ function openTeacher() {
 function showTeacher() {
   $('#teacher').classList.remove('hidden');
   buildLinkBuilder(); buildVerifier(); buildVisibility(); showKeyStatus(); $('#as-code').textContent = $('#apps-script-source').textContent.trim();
-  $('#td-info').innerHTML = `Gradebook: <b>${LOCAL_MODE ? 'Local Demo Mode (no URL set)' : 'connected'}</b> · Tolerance: <b>±${(CONFIG.DEFAULT_TOLERANCE * 100).toFixed(1)}%</b> · Practice length: <b>${CONFIG.EXERCISE_LENGTH}</b> · Templates: <b>${TEMPLATES.length}</b> (${TEMPLATES.filter(verifiedStatus).length} verified) · Pending syncs: <b>${Object.keys(sync.queue).length}</b>`;
+  $('#td-info').innerHTML = `Gradebook: <b>${LOCAL_MODE ? 'Local Demo Mode (no URL set)' : 'connected'}</b> · Tolerance: <b>±${(CONFIG.DEFAULT_TOLERANCE * 100).toFixed(1)}%</b> · Practice length: <b>${CONFIG.EXERCISE_LENGTH}</b>${Object.keys(CONFIG.SKILL_SET_LENGTH || {}).map(k => ' (' + k + ': ' + CONFIG.SKILL_SET_LENGTH[k] + ')').join('')} · Templates: <b>${TEMPLATES.length}</b> (${TEMPLATES.filter(verifiedStatus).length} verified) · Pending syncs: <b>${Object.keys(sync.queue).length}</b>`;
 }
 function baseUrl() { return /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : 'https://YOUR-USERNAME.github.io/YOUR-REPO/'; }
 function buildVisibility() {
