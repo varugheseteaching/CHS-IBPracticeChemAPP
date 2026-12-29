@@ -302,6 +302,16 @@ body[data-theme="x"] .skill-card.mastered{--m1:#c2410c;--m2:#7c2d12;--mbar:#fdba
 .skill-card.mastered .tier::before{content:'✓ '}
 .skill-card.mastered .bar{background:rgba(255,255,255,.22)}.skill-card.mastered .bar div{background:var(--mbar)!important}
 body[data-theme="r"] .tier.t4{background:#047857}body[data-theme="x"] .tier.t4{background:#c2410c}
+.geo-ref{margin:.9rem 0 .2rem;border:1px solid var(--line);border-radius:12px;background:#f7fbfe;padding:.5rem .7rem}
+.geo-ref summary{cursor:pointer;font-weight:700;font-size:.86rem;color:var(--accent)}
+.geo-scroll{overflow-x:auto}
+.geo-table{border-collapse:collapse;width:100%;margin-top:.5rem;font-size:.8rem;min-width:480px}
+.geo-table th{background:#e6f3fa;color:var(--ink);text-align:left;padding:.35rem .4rem;font-size:.76rem;line-height:1.25}
+.geo-table th span{font-weight:400;color:var(--muted)}
+.geo-table td{border-top:1px solid var(--line);padding:.15rem .4rem;vertical-align:middle}.geo-table td:last-child,.geo-table th:last-child{white-space:nowrap}
+.geo-table td.gd{font-weight:700;text-align:center;font-size:1rem}
+.gcell{display:flex;align-items:center;gap:.4rem}.gcell b{font-weight:600}
+.geo-key{font-size:.78rem;color:var(--muted);margin:.4rem 0 .1rem}
 </style>
 </head>
 <body>
@@ -669,7 +679,7 @@ const CONFIG = {
   DEFAULT_TOLERANCE: 0.02,                             // ±2% numerical grading tolerance
   ALLOW_FREE_EXPLORATION: true,                        // students may switch units unless an assignment link uses lock=true
   EXERCISE_LENGTH: 6,                                  // questions per practice set (all right → Proficient; 70%+ → Familiar)
-  SKILL_SET_LENGTH: { 's1-atom': 10, 's1-electrons': 8, 's1-gases': 8, 's2-lewis': 10 },   // skills with longer practice sets (S1.2: 10, S1.3 configurations & spectra: 8, S1.5 ideal gases: 8, S2.2 Lewis structures: 10)
+  SKILL_SET_LENGTH: { 's1-atom': 10, 's1-electrons': 8, 's1-gases': 8, 's2-lewis': 10, 's2-shapes': 10 },   // skills with longer practice sets (S1.2: 10, S1.3 configurations & spectra: 8, S1.5 ideal gases: 8, S2.2 Lewis structures: 10, S2.2 VSEPR shapes: 10)
   TEST_MIN_QUESTIONS: 25,                              // Unit Test length: 25–30 questions
   TEST_MAX_QUESTIONS: 30,
   VISIBLE_UNITS: 'ALL',                                // units on the home page: 'ALL' or a list like ['S1', 'R1']. If the gradebook is connected, the Settings tab of your Sheet overrides this.                              // a Unit Test has at least this many questions, spread evenly across the skills
@@ -1186,7 +1196,8 @@ const UNITS = {
       { id: 's2-polarity', name: 'Bond & molecular polarity', ref: 'S2.2', desc: 'Electronegativity and symmetry' },
       { id: 's2-imf', name: 'Intermolecular forces', ref: 'S2.2', desc: 'London, dipole–dipole, hydrogen bonding' },
       { id: 's2-chromatography', name: 'Chromatography', ref: 'S2.2', desc: 'Rf values, polarity and affinity for the stationary and mobile phases' },
-      { id: 's2-metallic', name: 'Metallic bonding & alloys', ref: 'S2.3–2.4', desc: 'Delocalised electrons, malleability, alloys' }
+      { id: 's2-metallic', name: 'Metallic bonding', ref: 'S2.3', desc: 'Cations and delocalized electrons; charge and radius set bond strength' },
+      { id: 's2-materials', name: 'Bonding triangle, alloys & polymers', ref: 'S2.4', desc: 'Bonding continuum, alloys, addition polymers, structure from properties' }
     ]
   },
   R1: {
@@ -1297,7 +1308,7 @@ const LEWIS_MOLS = [
   ['NOCl', 'nitrosyl chloride', 'N', 1, 0, ['O', 2, 2], ['Cl', 1, 3]],
   ['BF3', 'boron trifluoride', 'B', 0, 0, ['F', 1, 3], ['F', 1, 3], ['F', 1, 3]],
   ['BCl3', 'boron trichloride', 'B', 0, 0, ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3]],
-  ['BeCl2', 'beryllium chloride', 'Be', 0, 0, ['Cl', 1, 3], ['Cl', 1, 3]],
+  ['SiCl4', 'silicon tetrachloride', 'Si', 0, 0, ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3], ['Cl', 1, 3]],
   ['SO2', 'sulfur dioxide', 'S', 1, 0, ['O', 2, 2], ['O', 1, 3]],
   ['O3', 'ozone', 'O', 1, 0, ['O', 2, 2], ['O', 1, 3]],
   ['NO2^-', 'nitrite ion', 'N', 1, -1, ['O', 2, 2], ['O', 1, 3]],
@@ -1308,6 +1319,9 @@ const LEWIS_MOLS = [
   ['OH^-', 'hydroxide ion', 'O', 3, -1, ['H', 1, 0]],
   ['CN^-', 'cyanide ion', 'C', 1, -1, ['N', 3, 1]]
 ];
+function boronNote(atoms) {
+  return (atoms || []).indexOf('B') > -1 ? '<p class="note"><b>Note:</b> boron is an exception to the octet rule. In BF<sub>3</sub> and BCl<sub>3</sub> the boron atom is stable with only 6 electrons (three bonding pairs) around it.</p>' : '';
+}
 function lewisSpec(row) {
   const [formula, name, centre, clp, charge, ...terms] = row;
   const atoms = [centre].concat(terms.map(t => t[0]));
@@ -1551,6 +1565,37 @@ function vsepr(bonded, lp) {
   if (d === 2) return { domains: 2, eg: 'linear', shape: 'linear', angle: '180°' };
   if (d === 3) return { domains: 3, eg: 'trigonal planar', shape: lp ? 'bent (V-shaped)' : 'trigonal planar', angle: lp ? 'about 117°' : '120°' };
   return { domains: 4, eg: 'tetrahedral', shape: lp === 0 ? 'tetrahedral' : lp === 1 ? 'trigonal pyramidal' : 'bent (V-shaped)', angle: lp === 0 ? '109.5°' : lp === 1 ? '107°' : '104.5°' };
+}
+/* ---------- Reference table: electron domain geometry vs molecular geometry (SL, 2–4 domains) ---------- */
+function geoSketch(bondAngles, lpAngles, showLP, back) {
+  const c = 44, L = 28, rad = a => a * Math.PI / 180;
+  let s = `<svg viewBox="0 0 88 88" width="54" height="54" aria-hidden="true" style="color:var(--ink)">`;
+  lpAngles.forEach(a => {
+    const x = c + Math.cos(rad(a)) * 17, y = c - Math.sin(rad(a)) * 17;
+    s += showLP
+      ? `<ellipse cx="${x}" cy="${y}" rx="11" ry="7" transform="rotate(${-a} ${x} ${y})" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/><circle cx="${x - 2.5 * Math.sin(rad(a))}" cy="${y - 2.5 * Math.cos(rad(a))}" r="1.8" fill="#1d4ed8"/><circle cx="${x + 2.5 * Math.sin(rad(a))}" cy="${y + 2.5 * Math.cos(rad(a))}" r="1.8" fill="#1d4ed8"/>`
+      : `<ellipse cx="${x}" cy="${y}" rx="11" ry="7" transform="rotate(${-a} ${x} ${y})" fill="none" stroke="#b6c6d2" stroke-width="1" stroke-dasharray="2 2"/>`;
+  });
+  bondAngles.forEach((a, i) => {
+    const x = c + Math.cos(rad(a)) * L, y = c - Math.sin(rad(a)) * L;
+    const dashed = back && i === back;
+    s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="currentColor" stroke-width="2.2" ${dashed ? 'stroke-dasharray="3 2.5"' : ''}/><circle cx="${x}" cy="${y}" r="5.5" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>`;
+  });
+  return s + `<circle cx="${c}" cy="${c}" r="7" fill="#0369a1"/></svg>`;
+}
+const GEO_ROWS = [
+  { d: 2, b: 2, lp: 0, eg: 'linear', mg: 'linear', ang: '180°', ex: 'CO₂, HCN', bonds: [180, 0], lps: [] },
+  { d: 3, b: 3, lp: 0, eg: 'trigonal planar', mg: 'trigonal planar', ang: '120°', ex: 'BF₃, CH₂O', bonds: [90, 210, 330], lps: [] },
+  { d: 3, b: 2, lp: 1, eg: 'trigonal planar', mg: 'bent (V-shaped)', ang: 'about 117°', ex: 'SO₂, O₃', bonds: [210, 330], lps: [90] },
+  { d: 4, b: 4, lp: 0, eg: 'tetrahedral', mg: 'tetrahedral', ang: '109.5°', ex: 'CH₄, NH₄⁺', bonds: [90, 205, 335, 270], lps: [], back: 3 },
+  { d: 4, b: 3, lp: 1, eg: 'tetrahedral', mg: 'trigonal pyramidal', ang: '107°', ex: 'NH₃, H₃O⁺', bonds: [205, 335, 270], lps: [90] },
+  { d: 4, b: 2, lp: 2, eg: 'tetrahedral', mg: 'bent (V-shaped)', ang: '104.5°', ex: 'H₂O, OF₂', bonds: [210, 330], lps: [60, 120] }
+];
+function geoTableHTML() {
+  return `<details class="geo-ref" open><summary>Reference: electron domain geometry vs molecular geometry</summary><div class="geo-scroll"><table class="geo-table">
+    <tr><th>Domains</th><th>Electron domain geometry<br><span>all domains, incl. lone pairs</span></th><th>Bonding · lone pairs</th><th>Molecular geometry<br><span>atoms only</span></th><th>Bond angle</th></tr>
+    ${GEO_ROWS.map(r => `<tr><td class="gd">${r.d}</td><td><div class="gcell">${geoSketch(r.bonds, r.lps, true, r.back)}<b>${r.eg}</b></div></td><td>${r.b} · ${r.lp}</td><td><div class="gcell">${geoSketch(r.bonds, r.lps, false, r.back)}<b>${r.mg}</b></div></td><td>${r.ang}</td></tr>`).join('')}
+  </table></div><p class="geo-key">Blue lobes = lone pairs. They count as electron domains, so they set the electron domain geometry, but the molecular geometry describes only where the <b>atoms</b> are. A double or triple bond counts as one domain.</p></details>`;
 }
 /* Larger molecules: atoms [el, x, y, lonePairs]; bonds [i, j, order]. Grid units; drawn at 54 px per unit. */
 const BIG_MOLS = [
@@ -2904,7 +2949,7 @@ const TEMPLATES = [
       { s:'How does a continuous spectrum differ from a line spectrum?', c:'A continuous spectrum contains all wavelengths in a range; a line spectrum contains only specific wavelengths', d:['A continuous spectrum contains only specific wavelengths', 'A line spectrum contains all colours of visible light', 'There is no difference in the wavelengths present'], why:'White light gives a continuous spectrum; excited atoms emit only discrete wavelengths.' },
       { s:`For a hydrogen atom, which electron transition releases the photon with the <b>highest</b> energy?`, c:`n = ${best[0]} → n = ${best[1]}`, d: uniq.filter(p => p !== best).slice(0, 3).map(p => `n = ${p[0]} → n = ${p[1]}`), why:'Energy levels are much further apart near the nucleus, so transitions ending at lower n — and starting higher — release more energy.' },
       { s:'Which electromagnetic region contains the hydrogen emission lines produced when electrons fall to n = 1?', c:'Ultraviolet', d:['Visible', 'Infrared', 'Radio waves'], why:'Falls to the ground state involve the largest energy gaps, giving ultraviolet photons.' },
-      { s:'A flame test gives a characteristic colour for each metal because…', c:'each element has its own set of electron energy levels, so emits its own wavelengths', d:['the metal ions are all the same colour as solids', 'the flame burns the metal to produce coloured smoke', 'protons in the nucleus emit visible light when heated'], why:'Different energy-level spacings produce different emitted wavelengths.' }
+      { s:'Why does each metal give its own characteristic colour in a flame test?', c:'Heat excites its electrons; as they fall back, they emit light with energies set by that metal’s energy levels', d:['Heat makes the protons in its nucleus vibrate, and they give off one colour of light as they slow down', 'The flame burns the metal into coloured smoke, and the colour of the smoke depends on its mass', 'Heat breaks the metal ions apart, and the released electrons glow the same colour in every metal'], why:'In the flame, electrons are excited to higher energy levels and emit photons as they return to lower ones. The gaps between energy levels are different for each element, so each metal emits its own wavelengths (colours).' }
     ];
     const it = rnd.pick(items);
     const c = choiceItem(it.c, it.d);
@@ -3958,7 +4003,7 @@ concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemic
       ['F', 'fluorine', 9, 17, -1, 'fluoride ion'], ['Cl', 'chlorine', 17, 17, -1, 'chloride ion'], ['Br', 'bromine', 35, 17, -1, 'bromide ion'], ['I', 'iodine', 53, 17, -1, 'iodide ion']
     ];
     const ionStr = (sym, q) => `${sym}<sup>${Math.abs(q) === 1 ? '' : Math.abs(q)}${q > 0 ? '+' : '−'}</sup>`;
-    const NOBLE = [[2, 'helium'], [10, 'neon'], [18, 'argon'], [36, 'krypton'], [54, 'xenon']];
+    const NOBLE = [[2, 'helium (He)'], [10, 'neon (Ne)'], [18, 'argon (Ar)'], [36, 'krypton (Kr)'], [54, 'xenon (Xe)']];
     const kind = rnd.pick(['element', 'element', 'group', 'electrons', 'config', 'noble']);
     let e = rnd.pick(E);
     const metal = e[4] > 0;
@@ -3970,7 +4015,7 @@ concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemic
     if (kind === 'element') {
       html = `<p>${cmd('Predict')} the charge on the ion formed by <b>${e[1]}</b>, ${e[0]}.</p>`; c = ionOpts();
     } else if (kind === 'group') {
-      html = `<p>Element X is in <b>group ${e[3]}</b> of the periodic table and forms an ionic compound with ${metal ? 'chlorine' : 'sodium'}.</p><p>${cmd('Predict')} the ion formed by X.</p>`;
+      html = `<p>Element X is in <b>group ${e[3]}</b> of the periodic table and forms an ionic compound with ${metal ? 'chlorine (Cl)' : 'sodium (Na)'}.</p><p>${cmd('Predict')} the ion formed by X.</p>`;
       const qs = rnd.shuffle(allQ.filter(q => q !== e[4])).slice(0, 3);
       c = choiceItem(ionStr('X', e[4]), qs.map(q => ionStr('X', q)));
     } else if (kind === 'electrons') {
@@ -3979,7 +4024,7 @@ concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemic
       const wrong = metal
         ? [`It gains ${n} electron${s} to form an anion, ${ionStr(e[0], -n)}`, `It loses ${n} electron${s} to form an anion, ${ionStr(e[0], -n)}`, `It loses ${n + 1} electrons to form a cation, ${ionStr(e[0], n + 1)}`]
         : [`It loses ${n} electron${s} to form a cation, ${ionStr(e[0], n)}`, `It gains ${n} electron${s} to form a cation, ${ionStr(e[0], n)}`, `It gains ${n + 1} electrons to form an anion, ${ionStr(e[0], -(n + 1))}`];
-      html = `<p>An atom of <b>${e[1]}</b> forms an ion when it reacts with a ${metal ? 'non-metal' : 'metal'}.</p><p>Which statement is correct?</p>`;
+      html = `<p>An atom of <b>${e[1]}</b> (${e[0]}) forms an ion when it reacts with a ${metal ? 'non-metal' : 'metal'}.</p><p>Which statement is correct?</p>`;
       c = choiceItem(right, [...new Set(wrong)].filter(w => w !== right).slice(0, 3));
     } else if (kind === 'config') {
       do { e = rnd.pick(E); } while (e[2] > 20);
@@ -3991,7 +4036,7 @@ concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemic
       const ng = NOBLE.find(x => x[0] === ne);
       const others = NOBLE.filter(x => x !== ng).map(x => x[1]);
       const near = others.sort((a, b) => Math.abs(NOBLE.find(x => x[1] === a)[0] - ne) - Math.abs(NOBLE.find(x => x[1] === b)[0] - ne)).slice(0, 3);
-      html = `<p>${e[1][0].toUpperCase() + e[1].slice(1)} forms the ion ${ion}.</p><p>Which noble gas has the same electron configuration as ${ion}?</p>`;
+      html = `<p>${e[1][0].toUpperCase() + e[1].slice(1)} (${e[0]}) forms the ion ${ion}.</p><p>Which noble gas has the same electron configuration as ${ion}?</p>`;
       c = choiceItem(ng[1], near);
     }
     return {
@@ -4050,17 +4095,17 @@ concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemic
 concept('s2-ionic-vs-covalent', 'S2', 's2-ions', 'Explain: the nature of ionic and covalent bonding', 'Explain', [
   ['Which statement describes an ionic bond?', 'The electrostatic attraction between oppositely charged ions', ['The attraction between a shared pair of electrons and two nuclei', 'The attraction between delocalised electrons and positive ions', 'The attraction between temporary dipoles in neighbouring atoms'], 'An ionic bond is the electrostatic attraction between cations and anions in a lattice.'],
   ['Which statement describes a covalent bond?', 'The electrostatic attraction between a shared pair of electrons and the nuclei of the bonded atoms', ['The electrostatic attraction between a lattice of positive ions and negative ions around them', 'The electrostatic attraction between metal cations and a sea of delocalised electrons around them', 'The electrostatic attraction between a hydrogen atom and a lone pair on a neighbouring molecule'], 'In a covalent bond, both nuclei attract the shared pair of electrons between them.'],
-  ['When sodium reacts with chlorine, what happens to the electrons?', 'Each sodium atom transfers one electron to a chlorine atom', ['Each chlorine atom transfers one electron to a sodium atom', 'Each sodium atom shares one electron with a chlorine atom', 'Each pair of atoms shares two electrons between them'], 'Na (2,8,1) loses one electron to become Na⁺; Cl (2,8,7) gains it to become Cl⁻.'],
+  ['When sodium (Na) reacts with chlorine (Cl<sub>2</sub>), what happens to the electrons?', 'Each sodium (Na) atom transfers one electron to a chlorine (Cl) atom', ['Each chlorine (Cl) atom transfers one electron to a sodium (Na) atom', 'Each sodium (Na) atom shares one electron with a chlorine (Cl) atom', 'Each pair of Na and Cl atoms shares two electrons between them'], 'Na (2,8,1) loses one electron to become Na⁺; Cl (2,8,7) gains it to become Cl⁻.'],
   ['Explain why metal atoms usually form positive ions.', 'They have few valence electrons, which are lost to give a noble-gas configuration', ['They have many valence electrons, so they gain more to fill their outer shell', 'They have more protons than neutrons, so they gain a positive charge easily', 'They share their valence electrons, which leaves a positive charge behind'], 'Metals have 1–3 valence electrons; losing them leaves a full shell underneath.'],
   ['Explain why non-metal atoms usually form negative ions.', 'Their outer shells are nearly full, so they gain electrons to reach a noble-gas configuration', ['Their outer shells are nearly empty, so they lose electrons to reach a noble-gas configuration', 'They have more electrons than protons, so they lose some to become stable and negative', 'They share electrons with other non-metals, which always leaves them with a negative charge'], 'Non-metals need only 1–3 more electrons to fill their outer shell, so they gain electrons.'],
-  ['Which pair of elements is most likely to form an ionic compound?', 'Potassium and fluorine', ['Carbon and hydrogen', 'Nitrogen and oxygen', 'Sulfur and chlorine'], 'K is a reactive metal and F a reactive non-metal; the other pairs are all non-metals, which bond covalently.'],
-  ['A student writes “one molecule of sodium chloride”. Explain why this is incorrect.', 'Sodium chloride is a giant lattice of ions, not separate molecules', ['Sodium chloride is a single large molecule held by covalent bonds', 'Sodium chloride contains atoms that are not bonded to each other', 'Sodium chloride is a mixture of sodium and chlorine molecules'], 'Ionic compounds have no molecules; the formula NaCl gives the ratio of ions in the lattice.'],
+  ['Which pair of elements is most likely to form an ionic compound?', 'Potassium (K) and fluorine (F)', ['Carbon (C) and hydrogen (H)', 'Nitrogen (N) and oxygen (O)', 'Sulfur (S) and chlorine (Cl)'], 'K is a reactive metal and F a reactive non-metal; the other pairs are all non-metals, which bond covalently.'],
+  ['A student writes “one molecule of sodium chloride (NaCl)”. Explain why this is incorrect.', 'Sodium chloride (NaCl) is a giant lattice of ions, not separate molecules', ['Sodium chloride (NaCl) is a single large molecule held by covalent bonds', 'Sodium chloride (NaCl) contains atoms that are not bonded to each other', 'Sodium chloride (NaCl) is a mixture of Na atoms and Cl<sub>2</sub> molecules'], 'Ionic compounds have no molecules; the formula NaCl gives the ratio of ions in the lattice.'],
   ['How does the structure of an ionic compound differ from that of a simple covalent substance?', 'Ionic: a giant lattice of ions; simple covalent: small separate molecules', ['Ionic: small separate molecules; simple covalent: a giant lattice of ions', 'Ionic: a giant lattice of atoms; simple covalent: a giant lattice of ions', 'Ionic: shared electron pairs; simple covalent: transferred electrons between ions'], 'Ionic compounds form giant lattices; simple covalent substances exist as discrete molecules.'],
   ['Explain why the formula of magnesium oxide is MgO rather than MgO<sub>2</sub>.', 'Mg forms Mg²⁺ and O forms O²⁻, so one of each gives a neutral compound', ['Mg forms Mg⁺ and O forms O²⁻, so one of each gives a neutral compound', 'Mg shares two electrons with one O atom, so only one O atom can bond', 'Mg forms Mg²⁺ and O forms O⁻, so two oxide ions would be needed'], 'Mg²⁺ (2+) and O²⁻ (2−) cancel in a 1 : 1 ratio.']
 ], 'Ionic: electrons transferred from metal to non-metal, oppositely charged ions attract. Covalent: electrons shared between non-metals.', 'Metals lose electrons (cations); non-metals gain electrons (anions). The total charge in an ionic compound is zero.'),
 concept('s2-naming-explain', 'S2', 's2-ionic-names', 'Explain: naming ionic compounds and writing formulas', 'Explain', [
-  ['Explain why the name iron(III) chloride includes a Roman numeral.', 'Iron can form ions with different charges, so the numeral shows the charge (3+)', ['Iron is in period 3, so the numeral shows the period that iron is found in', 'There are three chloride ions, so the numeral shows how many there are', 'Iron loses three protons, so the numeral shows the change in the nucleus'], 'Transition metals such as iron form Fe²⁺ and Fe³⁺, so the charge must be stated.'],
-  ['What does the ending “-ide” in a name such as sodium chloride show?', 'The anion is a single element, such as Cl⁻ or O²⁻', ['The anion contains oxygen, such as SO₄²⁻ or NO₃⁻', 'The compound contains two different metals', 'The compound is covalent rather than ionic'], '-ide means a simple anion of one element; -ate and -ite are oxygen-containing ions.'],
+  ['Explain why the name iron(III) chloride (FeCl<sub>3</sub>) includes a Roman numeral.', 'Iron (Fe) can form ions with different charges, so the numeral shows the charge (3+)', ['Iron (Fe) is in period 3, so the numeral shows the period that iron is found in', 'There are three chloride (Cl⁻) ions, so the numeral shows how many there are', 'Iron (Fe) loses three protons, so the numeral shows the change in the nucleus'], 'Transition metals such as iron form Fe²⁺ and Fe³⁺, so the charge must be stated.'],
+  ['What does the ending “-ide” in a name such as sodium chloride (NaCl) show?', 'The anion is a single element, such as Cl⁻ or O²⁻', ['The anion contains oxygen, such as SO₄²⁻ or NO₃⁻', 'The compound contains two different metals', 'The compound is covalent rather than ionic'], '-ide means a simple anion of one element; -ate and -ite are oxygen-containing ions.'],
   ['Which formulas are the sulfide, sulfite and sulfate ions, in that order?', 'S²⁻, SO₃²⁻, SO₄²⁻', ['SO₄²⁻, SO₃²⁻, S²⁻', 'S²⁻, SO₄²⁻, SO₃²⁻', 'SO₃²⁻, S²⁻, SO₄²⁻'], 'Sulfide S²⁻; sulfite SO₃²⁻ (fewer O); sulfate SO₄²⁻ (more O).'],
   ['Explain why calcium hydroxide is written Ca(OH)<sub>2</sub> and not CaOH<sub>2</sub>.', 'There are two OH⁻ ions; the brackets show the 2 applies to the whole ion', ['There are two H atoms; the brackets show the 2 applies only to hydrogen', 'There are two Ca²⁺ ions; the brackets show the 2 applies to the calcium', 'There are two O atoms; the brackets show the 2 applies only to oxygen'], 'Ca²⁺ needs two OH⁻ ions; without brackets the 2 would apply only to H.'],
   ['Why must the charges in the formula of an ionic compound add up to zero?', 'The compound is electrically neutral overall', ['The ions all have the same charge as each other', 'The compound contains no charged particles at all', 'The electrons are shared equally between ions'], 'The total positive charge must equal the total negative charge.'],
@@ -4146,18 +4191,83 @@ concept('s2-naming-explain', 'S2', 's2-ionic-names', 'Explain: naming ionic comp
   }
 },
 concept('s2-ionic-explain', 'S2', 's2-ionic', 'Explain: ionic lattices and their properties', 'Explain', [
-  ['Explain why a solid ionic compound such as sodium chloride is brittle.', 'When layers shift, ions of the same charge line up and repel, so the lattice splits', ['The ions are held only by weak intermolecular forces, so the lattice breaks easily', 'The electrons in the lattice are delocalised, so they move away when it is struck', 'The covalent bonds between the ions break easily, so the crystal splits apart'], 'Ionic lattices shatter rather than bend.'],
+  ['Explain why a solid ionic compound such as sodium chloride (NaCl) is brittle.', 'When layers shift, ions of the same charge line up and repel, so the lattice splits', ['The ions are held only by weak intermolecular forces, so the lattice breaks easily', 'The electrons in the lattice are delocalised, so they move away when it is struck', 'The covalent bonds between the ions break easily, so the crystal splits apart'], 'Ionic lattices shatter rather than bend.'],
   ['Explain why ionic compounds conduct electricity when molten but not when solid.', 'When molten the ions can move and carry charge; in the solid they are fixed in place', ['When molten electrons are released and carry charge; in the solid they are held tightly', 'When molten the compound becomes charged; in the solid it contains no charged particles', 'When molten the ionic bonds become metallic bonds; in the solid they are still ionic'], 'Mobile ions are needed for conduction in an ionic compound.'],
   ['Which statement best explains the arrangement of ions in an ionic lattice?', 'Each ion is surrounded by ions of opposite charge, maximising attractions and minimising repulsions', ['Cations and anions are arranged randomly', 'All the cations are on the inside and all the anions on the outside', 'Ions of the same charge sit next to each other to share electrons'], 'The regular 3D lattice maximises electrostatic attraction.'],
   ['Explain why the formula of an ionic compound is an empirical formula.', 'It shows the simplest ratio of ions in a giant lattice, not the number in a molecule', ['It shows the number of ions in one small molecule, because ionic compounds are molecular', 'It shows the number of electrons transferred between the ions when the compound forms', 'It shows the actual number of ions in a single crystal of the compound, however large'], 'There are no discrete molecules in an ionic lattice.'],
   () => { const S = rnd.pick([[['MgO', 'NaCl', 'KBr', 'KI'], 0, 'greatest', 'Mg²⁺ and O²⁻ have the highest charges and are small.'], [['NaF', 'NaCl', 'NaBr', 'NaI'], 0, 'greatest', 'F⁻ is the smallest anion, so the ions are closest together.'], [['LiCl', 'NaCl', 'KCl', 'RbCl'], 3, 'smallest', 'Rb⁺ is the largest cation, so the ions are furthest apart.'], [['CaO', 'KCl', 'KBr', 'CsI'], 3, 'smallest', 'Cs⁺ and I⁻ are large ions with single charges.'], [['MgCl2', 'NaCl', 'KCl', 'KBr'], 0, 'greatest', 'Mg²⁺ has a higher charge and smaller radius than Na⁺ or K⁺.']]); return [`Which compound has the ${S[2]} lattice enthalpy?`, chem(S[0][S[1]]), S[0].filter((x, i) => i !== S[1]).map(chem), `Lattice enthalpy increases with higher ionic charge and smaller ionic radius. ${S[3]}`]; },
-  ['Explain why potassium chloride has a lower lattice enthalpy than sodium chloride.', 'K⁺ is larger than Na⁺, so the ions are further apart and the attraction is weaker', ['K⁺ has a higher charge than Na⁺, so the ions repel each other more strongly', 'The chloride ions are smaller in KCl, so the ions are packed less closely', 'KCl is covalent and NaCl is ionic, so KCl has weaker forces between particles'], 'Same charges, larger cation → weaker attraction.'],
+  ['Explain why potassium chloride (KCl) has a lower lattice enthalpy than sodium chloride (NaCl).', 'K⁺ is larger than Na⁺, so the ions are further apart and the attraction is weaker', ['K⁺ has a higher charge than Na⁺, so the ions repel each other more strongly', 'The chloride ions are smaller in KCl, so the ions are packed less closely', 'KCl is covalent and NaCl is ionic, so KCl has weaker forces between particles'], 'Same charges, larger cation → weaker attraction.'],
   ['What does the lattice enthalpy of an ionic compound measure?', 'The energy needed to separate one mole of the solid compound into its gaseous ions', ['The energy released when one mole of the compound dissolves in water', 'The energy needed to melt one mole of the compound', 'The energy needed to break the covalent bonds in one mole of the compound'], 'Lattice enthalpy (endothermic as defined) measures the strength of the ionic bonding in the lattice.'],
   ['Which two factors determine the size of the lattice enthalpy of an ionic compound?', 'The charges on the ions and the radii of the ions', ['The molar mass and the density of the compound', 'The electronegativity and the number of electrons', 'The melting point and the solubility of the compound'], 'Attraction ∝ (charge × charge) ÷ distance between the ion centres.'],
   ['Which change would INCREASE the lattice enthalpy of an ionic compound?', 'Replacing an ion with a smaller ion of the same charge', ['Replacing an ion with a larger ion of the same charge', 'Replacing a 2+ ion with a 1+ ion of the same size', 'Increasing the mass of the sample'], 'Smaller ions sit closer together, so the electrostatic attraction is stronger.'],
   ['Explain why MgO has a much higher melting point than NaCl.', 'The ions have twice the charge and are smaller, so the electrostatic attraction is much stronger', ['MgO has stronger covalent bonds between its atoms, so more energy is needed to break them', 'MgO molecules have stronger London forces, because each molecule contains more electrons', 'MgO has a lower molar mass, so its particles move less freely and need more energy to melt'], 'Higher charges and smaller radii → larger lattice enthalpy → more energy to melt.'],
   ['Why does lattice enthalpy decrease from NaF to NaI?', 'The halide ion gets larger, so the distance between ion centres increases and the attraction weakens', ['The halide ion charge decreases down the group, so each ion carries less charge and the attraction weakens', 'The electronegativity of the halogen increases, so electrons are shared more and the ionic attraction weakens', 'Fewer ions are packed into the lattice, so there are fewer attractions between neighbouring ions'], 'All the halide ions are 1−; only their size changes.']
 ], 'Ionic bonding is electrostatic attraction between oppositely charged ions in a giant lattice.', 'Stronger attraction comes from higher charges and smaller ions (closer together).'),
+{
+  id: 's2-geometry-compare',
+  unit: 'S2', skill: 's2-shapes', title: 'Electron domain geometry vs molecular geometry', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator for S2.2.4: Lewis structures of SL molecules and ions with 2–4 electron domains on the central atom; students state both geometries, explain why they differ, or pick species where they match or differ. A visual reference table of both geometries is shown with every question.',
+  generate: function () {
+    const rows = LEWIS_MOLS.filter(r => r.length > 6);
+    const info = r => { const sp = lewisSpec(r); const lp = sp.answer.lp[0], b = sp.answer.bonds.length; return Object.assign({ row: r, spec: sp, lp, b }, vsepr(b, lp)); };
+    const all = rows.map(info);
+    const pairTxt = (eg, mg) => `Electron domain geometry: ${eg}; molecular geometry: ${mg}`;
+    const kind = rnd.pick(['both', 'both', 'both', 'why', 'same', 'differ']);
+    let html, opts, ans, sol, hint2;
+    if (kind === 'both' || kind === 'why') {
+      const pool = kind === 'why' ? all.filter(x => x.lp > 0) : all;
+      const m = rnd.pick(pool);
+      const fig = `<div class="lewis-wrap">${lewisSVG(m.spec, m.spec.answer, false)}</div>`;
+      const desc = `${m.b} bonding domain${m.b === 1 ? '' : 's'} + ${m.lp} lone pair${m.lp === 1 ? '' : 's'} = ${m.domains} electron domains`;
+      if (kind === 'both') {
+        const right = pairTxt(m.eg, m.shape);
+        const wrongs = new Set([pairTxt(m.shape, m.eg), pairTxt(m.shape, m.shape), pairTxt(m.eg, m.eg),
+          pairTxt(vsepr(m.b, 0).eg, vsepr(m.b, 0).shape), pairTxt(m.eg, m.lp ? vsepr(m.b, 0).shape : vsepr(m.b, 1).shape)]);
+        wrongs.delete(right);
+        const extra = ['linear', 'trigonal planar', 'tetrahedral'].filter(g => g !== m.eg).map(g => pairTxt(g, m.shape));
+        const ds = rnd.shuffle([...wrongs]).concat(rnd.shuffle(extra)).filter((v, i, a) => a.indexOf(v) === i && v !== right).slice(0, 3);
+        opts = [right, ...ds]; ans = 0;
+        html = `<p>The Lewis structure of ${m.row[1]}, ${lewisFormulaHTML(m.row[0])}, is shown.</p>${fig}<p>${cmd('Deduce')} the <b>electron domain geometry</b> and the <b>molecular geometry</b> around the central atom.</p>`;
+        sol = `<p>Central ${m.spec.atoms[0]}: ${desc}.</p><p><b>${right}</b>.${m.lp ? ` The lone pair${m.lp > 1 ? 's' : ''} count${m.lp > 1 ? '' : 's'} as ${m.lp > 1 ? 'domains' : 'a domain'} for the electron domain geometry but ${m.lp > 1 ? 'are' : 'is'} not part of the molecular geometry, so the two names differ.` : ' There are no lone pairs on the central atom, so both geometries are the same.'}</p>`;
+      } else {
+        opts = [`The lone pair${m.lp > 1 ? 's' : ''} on ${m.spec.atoms[0]} count${m.lp > 1 ? '' : 's'} as electron domains, but the molecular geometry describes only the positions of the atoms`,
+          `The double or single bonds count as different numbers of domains, so the bonded atoms are pushed into a new shape`,
+          `The electron domain geometry includes the hydrogen or outer atoms, but the molecular geometry includes only the central atom`,
+          `The lone pairs on the outer atoms push the bonds closer together, so the molecule takes a different shape from the domains`];
+        ans = 0;
+        html = `<p>The Lewis structure of ${m.row[1]}, ${lewisFormulaHTML(m.row[0])}, is shown.</p>${fig}<p>Its electron domain geometry is <b>${m.eg}</b> but its molecular geometry is <b>${m.shape}</b>. ${cmd('Explain')} why the two geometries are different.</p>`;
+        sol = `<p>${desc}. The ${m.domains} domains are arranged ${m.eg === 'tetrahedral' ? 'tetrahedrally' : 'in a trigonal plane'}, but the molecular geometry ignores the lone pair${m.lp > 1 ? 's' : ''} and describes only the atoms: <b>${m.shape}</b>.</p>`;
+      }
+      hint2 = `Count the domains on the central atom: every bond (single, double or triple) is one domain, and every lone pair is one domain. Then use the table: electron domain geometry from the total, molecular geometry from the bonding pairs and lone pairs.`;
+    } else {
+      const fmt2 = x => `${x.row[1]}, ${lewisFormulaHTML(x.row[0])}`;
+      if (kind === 'same') {
+        const yes = rnd.pick(all.filter(x => x.lp === 0 && x.b >= 2)), nos = rnd.shuffle(all.filter(x => x.lp > 0)).slice(0, 3);
+        opts = [fmt2(yes), ...nos.map(fmt2)]; ans = 0;
+        html = `<p>In which species is the <b>molecular geometry the same as the electron domain geometry</b>?</p>`;
+        sol = `<p><b>${yes.row[1]}</b> has no lone pairs on its central atom (${yes.b} bonding domains), so both geometries are <b>${yes.eg}</b>. The others have lone pairs on the central atom, so their molecular geometry differs from their electron domain geometry.</p>`;
+      } else {
+        const x = rnd.pick(all.filter(z => z.lp > 0));
+        const nos = rnd.shuffle(all.filter(z => z.lp === 0 && z.b >= 2)).slice(0, 3);
+        opts = [fmt2(x), ...nos.map(fmt2)]; ans = 0;
+        html = `<p>In which species is the <b>molecular geometry different from the electron domain geometry</b>?</p>`;
+        sol = `<p><b>${x.row[1]}</b> has ${x.lp} lone pair${x.lp > 1 ? 's' : ''} on its central atom: electron domain geometry ${x.eg}, molecular geometry ${x.shape}. The others have no lone pairs on the central atom, so their two geometries are the same.</p>`;
+      }
+      hint2 = 'Draw (or picture) the Lewis structure of each species and look for lone pairs on the central atom. Only a lone pair on the central atom makes the two geometries different.';
+    }
+    const mix = rnd.shuffle(opts.map((o, i) => [o, i]));
+    const O = mix.map(z => z[0]), A = mix.findIndex(z => z[1] === ans);
+    return {
+      inputs: { ask: kind },
+      html: html + geoTableHTML(),
+      answerType: 'choice', options: O, answer: A, answerText: plain(O[A]),
+      hint1: 'Electron domain geometry: the arrangement of <b>all</b> electron domains (bonds and lone pairs) around the central atom. Molecular geometry: the arrangement of the <b>atoms</b> only.',
+      hint2,
+      solution: sol
+    };
+  }
+},
 {
   id: 's2-vsepr',
   unit: 'S2', skill: 's2-shapes', title: 'VSEPR: molecular shape, bond angle and lone pairs', command: 'Predict',
@@ -4169,7 +4279,7 @@ concept('s2-ionic-explain', 'S2', 's2-ionic', 'Explain: ionic lattices and their
       ['CO2', 'C', 2, 0, 'linear', '180°'], ['BF3', 'B', 3, 0, 'trigonal planar', '120°'], ['SO2', 'S', 3, 1, 'bent (V-shaped)', 'about 117°'],
       ['HCN', 'C', 2, 0, 'linear', '180°'], ['CCl4', 'C', 4, 0, 'tetrahedral', '109.5°'], ['CHCl3', 'C', 4, 0, 'tetrahedral', '109.5°'],
       ['PCl3', 'P', 3, 1, 'trigonal pyramidal', '107°'], ['NH4^+', 'N', 4, 0, 'tetrahedral', '109.5°'], ['H3O^+', 'O', 3, 1, 'trigonal pyramidal', '107°'],
-      ['BeCl2', 'Be', 2, 0, 'linear', '180°'], ['SO3', 'S', 3, 0, 'trigonal planar', '120°'], ['CH2O', 'C', 3, 0, 'trigonal planar', '120°'],
+      ['CS2', 'C', 2, 0, 'linear', '180°'], ['SO3', 'S', 3, 0, 'trigonal planar', '120°'], ['CH2O', 'C', 3, 0, 'trigonal planar', '120°'],
       ['O3', 'O', 3, 1, 'bent (V-shaped)', 'about 117°'], ['NF3', 'N', 3, 1, 'trigonal pyramidal', '107°'], ['OF2', 'O', 2, 2, 'bent (V-shaped)', '104.5°']
     ];
     const m = rnd.pick(MOL);
@@ -4179,7 +4289,7 @@ concept('s2-ionic-explain', 'S2', 's2-ionic', 'Explain: ionic lattices and their
     const ask = rnd.pick(['shape', 'shape', 'angle', 'lp', 'eg']);
     const desc = `${domains} electron domain${domains > 1 ? 's' : ''} around ${m[1]}, ${m[3]} of them lone pair${m[3] === 1 ? '' : 's'}`;
     if (ask === 'lp') return {
-      inputs: { species: m[0] }, html: `<p>${cmd('Deduce')} the number of lone pairs of electrons on the central atom in ${chem(m[0])}.</p>`,
+      inputs: { species: m[0] }, html: boronNote(m[0] === 'BF3' ? ['B'] : []) + `<p>${cmd('Deduce')} the number of lone pairs of electrons on the central atom in ${chem(m[0])}.</p>`,
       answerType: 'numeric', answer: m[3], answerUnit: '', sf: null, tolerance: 0.0001,
       hint1: 'Draw the Lewis structure. Count the central atom’s valence electrons, subtract those used in bonds, and divide the rest by two.', hint2: `${chem(m[0])} has ${desc.replace(/, \d+ of them.*/, '')}.`,
       solution: `<p>${chem(m[0])}: ${desc}. Lone pairs on ${m[1]} = <b>${m[3]}</b>.</p>` };
@@ -4190,7 +4300,7 @@ concept('s2-ionic-explain', 'S2', 's2-ionic', 'Explain: ionic lattices and their
     const c = choiceItem(correct, rnd.shuffle(pool.filter(x => x !== correct)).slice(0, 3));
     const q = ask === 'shape' ? 'the molecular shape' : ask === 'angle' ? 'the bond angle around the central atom' : 'the electron-domain geometry';
     return {
-      inputs: { species: m[0], ask }, html: `<p>${cmd('Predict')} ${q} of ${chem(m[0])}.</p>`,
+      inputs: { species: m[0], ask }, html: boronNote(m[0] === 'BF3' ? ['B'] : []) + `<p>${cmd('Predict')} ${q} of ${chem(m[0])}.</p>`,
       answerType: 'choice', options: c.options, answer: c.answer, answerText: correct,
       hint1: 'VSEPR: electron domains (bonding pairs, lone pairs, and double/triple bonds counted as one domain) repel and get as far apart as possible. Lone pairs repel more strongly than bonding pairs.',
       hint2: `${chem(m[0])} has ${desc}. Electron-domain geometry: ${eg}. The shape only describes where the <i>atoms</i> are.`,
@@ -4201,7 +4311,7 @@ concept('s2-ionic-explain', 'S2', 's2-ionic', 'Explain: ionic lattices and their
 concept('s2-polarity-explain', 'S2', 's2-polarity', 'Explain: bond polarity and molecular polarity', 'Explain', [
   ['Under which condition is a covalent bond non-polar?', 'The electronegativity difference between the two atoms is zero', ['The electronegativity difference is greater than 1.8', 'One atom is a metal', 'The bond is a double bond'], 'Equal electronegativity means the electrons are shared equally.'],
   ['CO<sub>2</sub> and SO<sub>2</sub> both contain polar bonds. Explain why only SO<sub>2</sub> is a polar molecule.', 'SO<sub>2</sub> is bent, so its dipoles do not cancel; CO<sub>2</sub> is linear, so they cancel', ['Sulfur is more electronegative than carbon, so only the S=O bonds are polar enough', 'CO<sub>2</sub> has no polar bonds, because carbon and oxygen have equal electronegativity', 'SO<sub>2</sub> has more atoms than CO<sub>2</sub>, so its bond dipoles add up to a larger total'], 'Molecular polarity depends on bond polarity and shape.'],
-  () => { const S = rnd.pick([['H2O', ['CO2', 'CCl4', 'CH4']], ['CHCl3', ['CCl4', 'CO2', 'BF3']], ['NH3', ['BF3', 'CH4', 'CO2']], ['HCN', ['CO2', 'BeCl2', 'CH4']], ['CH2Cl2', ['CCl4', 'SO3', 'CO2']]]); return ['Which of these molecules is polar?', chem(S[0]), S[1].map(chem), `In ${chem(S[0])} the bond dipoles do not cancel because of its shape or its different surrounding atoms; the others are symmetrical.`]; },
+  () => { const S = rnd.pick([['H2O', ['CO2', 'CCl4', 'CH4']], ['CHCl3', ['CCl4', 'CO2', 'BF3']], ['NH3', ['BF3', 'CH4', 'CO2']], ['HCN', ['CO2', 'CS2', 'CH4']], ['CH2Cl2', ['CCl4', 'SO3', 'CO2']]]); return ['Which of these molecules is polar?', chem(S[0]), S[1].map(chem), `In ${chem(S[0])} the bond dipoles do not cancel because of its shape or its different surrounding atoms; the others are symmetrical.`]; },
   ['Explain why carbon tetrachloride, CCl<sub>4</sub>, is non-polar even though each C–Cl bond is polar.', 'The tetrahedral shape is symmetrical, so the four bond dipoles cancel', ['Chlorine and carbon have the same electronegativity, so no dipoles form', 'There are lone pairs on the carbon atom, so they cancel the bond dipoles', 'The bonds are ionic, so there are no shared electrons to form dipoles'], 'Symmetry makes the overall dipole zero.'],
   ['The water molecule has a bent shape. Which statement is correct?', 'It is a polar molecule because the bond dipoles do not cancel', ['It is non-polar because the O–H bonds are identical', 'It is linear and non-polar', 'It is linear and polar'], 'The two lone pairs on oxygen give a bent shape, so water has a net dipole.'],
   ['What does a large difference in electronegativity between two atoms suggest about their bonding?', 'The bonding has a high ionic character', ['The bonding is non-polar covalent', 'The bonding is metallic', 'The bond is very long'], 'On the bonding triangle, large ΔEN corresponds to ionic bonding.']
@@ -4259,14 +4369,14 @@ concept('s2-imf-explain', 'S2', 's2-imf', 'Explain: intermolecular forces and ph
   },
   ['At room temperature chlorine is a gas but iodine is a solid. Which statement explains this?', 'Iodine molecules have more electrons, so the London forces between them are much stronger', ['The I–I bond is stronger than the Cl–Cl bond, so iodine molecules are harder to separate', 'Iodine molecules are polar, so dipole–dipole forces hold them together in a solid lattice', 'Iodine molecules form hydrogen bonds, which are much stronger than the forces in chlorine'], 'Physical state depends on the forces between molecules, not on the bond inside each molecule.']
 ], 'Intermolecular forces act between molecules; covalent bonds act within them.', 'Stronger intermolecular forces → higher melting and boiling points and lower vapour pressure.'),
-concept('s2-metallic-explain', 'S2', 's2-metallic', 'Explain: metallic bonding and alloys', 'Explain', [
+concept('s2-metallic-explain', 'S2', 's2-metallic', 'Explain: metallic bonding', 'Explain', [
   ['What is a metallic bond?', 'Electrostatic attraction between a lattice of cations and delocalised electrons', ['The sharing of a pair of electrons between two neighbouring metal atoms', 'The transfer of electrons from one metal atom to another to form ions', 'The attraction between temporary dipoles in neighbouring metal atoms'], 'The delocalised electrons are free to move through the structure.'],
   ['Explain why metals are malleable.', 'Layers of cations slide, while the delocalised electrons keep holding them together', ['Metal atoms are very small, so they can squeeze past each other without breaking', 'The bonds between metal atoms are very weak, so the layers move apart easily', 'Metals contain ions of opposite charge, which attract each other as layers slide'], 'Unlike an ionic lattice, no like-charge repulsion occurs when layers shift.'],
   ['Explain why the melting point increases from sodium to magnesium to aluminium.', 'The ions have higher charges and there are more delocalised electrons, so the bonding is stronger', ['The atoms get larger across the period, so there is more contact and stronger bonding between them', 'Aluminium forms hydrogen bonds between its atoms, which are stronger than metallic bonds', 'The number of neutrons increases across the period, so the nuclei hold the electrons more strongly'], 'Metallic bond strength depends on ion charge and radius.'],
-  ['Brass is a mixture of copper and zinc atoms of similar size. Which description fits brass?', 'A substitutional alloy: zinc atoms replace some copper atoms in the lattice', ['An interstitial alloy: zinc atoms fit into the gaps between copper atoms', 'A pure metal', 'An ionic compound of copper and zinc'], 'Atoms of similar size substitute for each other.'],
-  ['Steel contains small carbon atoms in an iron lattice. Which description fits steel?', 'An interstitial alloy: carbon atoms fill gaps between iron atoms', ['A substitutional alloy: carbon atoms replace some iron atoms', 'A covalent network solid: carbon atoms bond to each iron atom', 'A pure metal: the carbon atoms are not part of the lattice'], 'Small atoms fit into the spaces (interstices) between larger atoms.'],
-  ['Explain why alloys are usually harder than the pure metal.', 'Atoms of different sizes disrupt the layers, so they cannot slide as easily', ['Alloys contain ionic bonds, so the layers are held in place much more strongly', 'Alloys have no delocalised electrons, so the atoms are fixed in their positions', 'Alloys are always denser, so the atoms are packed too tightly to move at all'], 'Disrupted layers resist deformation.']
-], 'Metallic bonding: cations in a sea of delocalised electrons.', 'Charge and size of the cations decide bond strength; differently sized atoms in alloys stop layers sliding.'),
+  ['Explain why metals are good conductors of electricity.', 'Delocalized electrons are free to move through the lattice and carry charge', ['Positive ions are free to move through the lattice and carry the charge', 'Electrons jump from one metal atom to the next by forming new bonds', 'Shared pairs of electrons pass between neighbouring metal atoms in turn'], 'The delocalized electrons move when a potential difference is applied.'],
+  ['Which two factors determine the strength of a metallic bond?', 'The charge on the metal cations and the radius of the cations', ['The mass of the metal atoms and the density of the solid metal', 'The number of neutrons and the number of protons in each atom', 'The strength of the intermolecular forces and the size of the sample'], 'Higher charge (more delocalized electrons) and smaller cations give a stronger attraction.'],
+  ['Explain why metals are good conductors of heat.', 'Delocalized electrons and closely packed cations pass kinetic energy on quickly', ['Metal atoms are far apart, so heat can travel through the gaps between them', 'Metal ions break apart when heated, which releases energy along the solid', 'Metals have strong covalent bonds that pass vibrations along each bond'], 'Free electrons carry energy through the lattice rapidly.']
+], 'Metallic bonding: cations in a sea of delocalised electrons.', 'Charge and size of the cations decide the bond strength: higher charge and smaller radius give a stronger metallic bond.'),
 
 /* ---------- REACTIVITY 3: acids and bases, redox (AP Unit 8 test and quizzes; AP Unit 4 quizzes) ---------- */
 concept('r3-bronsted', 'R3', 'r3-bronsted', 'Brønsted–Lowry acids, bases and conjugate pairs', 'Identify', [
@@ -4677,7 +4787,7 @@ concept('r1-thermochem-explain', 'R1', 'r1-thermochem', 'Explain: what ΔH in a 
     return {
       inputs: { formula: spec.formula.replace('^', ''), valence_electrons: spec.total },
       spec,
-      html: `<p>${cmd('Draw')} the Lewis structure of ${spec.name}, <b>${lewisFormulaHTML(spec.formula)}</b>.</p>
+      html: boronNote(spec.atoms) + `<p>${cmd('Draw')} the Lewis structure of ${spec.name}, <b>${lewisFormulaHTML(spec.formula)}</b>.</p>
              <p class="note">The atoms are already connected. <b>Click a bond</b> to change it: single → double → triple. <b>Click an atom</b> to add a lone pair (click past 4 to clear it).${spec.charge ? ' Square brackets and the charge are drawn for you.' : ''}</p>`,
       answerType: 'lewis', answer: spec.answer, answerText: lewisText(spec, spec.answer),
       hint1: '<b>1.</b> Count all valence electrons (add one for each − charge, remove one for each + charge). <b>2.</b> Join the outer atoms to the central atom with single bonds. <b>3.</b> Complete the outer atoms’ shells with lone pairs (H only ever has 2). <b>4.</b> Put any leftover electrons on the central atom. <b>5.</b> If the central atom still lacks an octet, turn an outer lone pair into a double (or triple) bond.',
@@ -4702,7 +4812,7 @@ concept('r1-thermochem-explain', 'R1', 'r1-thermochem', 'Explain: what ΔH in a 
       lone: [`How many lone pairs are there <b>altogether</b> in the Lewis structure of ${F}?`, lpAll, 'lone pairs'] }[ask];
     return {
       inputs: { formula: spec.formula.replace('^', ''), asked: ask },
-      html: `<p>${cmd('Deduce')}: ${q[0]}</p>`,
+      html: boronNote(spec.atoms) + `<p>${cmd('Deduce')}: ${q[0]}</p>`,
       answerType: 'numeric', answer: q[1], answerUnit: q[2], sf: null, absTol: 0.01, tolerance: 0.001,
       hint1: ask === 'total' ? 'Add the valence electrons of every atom (its group number for groups 1–2, group number − 10 for groups 13–17). For an ion, add one electron per − charge and remove one per + charge.' : 'Draw the full Lewis structure first: count valence electrons, single-bond the outer atoms to the centre, fill outer shells, put leftovers on the centre, then make multiple bonds if the centre lacks an octet.',
       hint2: lewisSteps(spec).slice(0, ask === 'total' ? 1 : 3).join('<br>'),
@@ -5144,7 +5254,7 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
     const q = ask === 'shape' ? 'the molecular shape' : ask === 'angle' ? `the bond angle around ${C}` : `the electron-domain geometry around ${C}`;
     return {
       inputs: { species: spec.formula.replace('^', ''), bonded, lonePairs: lp },
-      html: `<p>The Lewis structure of ${lewisFormulaHTML(spec.formula)} is shown.</p><div class="lewis-wrap">${lewisSVG(spec, spec.answer, false)}</div>
+      html: boronNote(spec.atoms) + `<p>The Lewis structure of ${lewisFormulaHTML(spec.formula)} is shown.</p><div class="lewis-wrap">${lewisSVG(spec, spec.answer, false)}</div>
              <p>${cmd('Deduce')} ${q}.</p>${bonded === 4 ? '<p class="note">Lewis structures are flat drawings — the 90° angles on paper are not the real shape.</p>' : ''}`,
       answerType: 'choice', options: c.options, answer: c.answer, answerText: ok,
       hint1: 'Count the <b>electron domains</b> around the central atom: each bonded atom is one domain (a double or triple bond still counts as <b>one</b>), and each lone pair is one domain. Domains arrange themselves as far apart as possible; lone pairs repel more strongly, squeezing the bond angle.',
@@ -5272,11 +5382,11 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
   verified: false,
   originalityNote: 'Original generator for S2.2.8: shows the Lewis structure of one of ~40 molecules (small and larger); student identifies all the intermolecular forces present, or the strongest one, by looking for N–H/O–H/F–H bonds and polarity.',
   generate: function () {
-    const SMALL = { H2O: 'H', NH3: 'H', CH4: 'L', H2S: 'D', HCl: 'D', F2: 'L', O2: 'L', N2: 'L', CO: 'D', HCN: 'D', CO2: 'L', CS2: 'L', CH2O: 'D', COCl2: 'D', CCl4: 'L', CHCl3: 'D', NF3: 'D', PCl3: 'D', OF2: 'D', SCl2: 'D', HOCl: 'H', NOCl: 'D', BF3: 'L', BCl3: 'L', BeCl2: 'L', SO2: 'D' };
+    const SMALL = { H2O: 'H', NH3: 'H', CH4: 'L', H2S: 'D', HCl: 'D', F2: 'L', O2: 'L', N2: 'L', CO: 'D', HCN: 'D', CO2: 'L', CS2: 'L', CH2O: 'D', COCl2: 'D', CCl4: 'L', CHCl3: 'D', NF3: 'D', PCl3: 'D', OF2: 'D', SCl2: 'D', HOCl: 'H', NOCl: 'D', BF3: 'L', BCl3: 'L', SiCl4: 'L', SO2: 'D' };
     const BIG = { ethanol: 'H', methanol: 'H', 'ethanoic acid': 'H', propanone: 'D', ethanal: 'D', ethene: 'L', ethyne: 'L', methanamine: 'H', ethanenitrile: 'D', glycine: 'H', urea: 'H', hydrazine: 'H', 'hydrogen peroxide': 'H', 'methyl methanoate': 'D', 'methyl ethanoate': 'D', benzene: 'L', methoxymethane: 'D' };
-    let fig, name, t, hb = '', polarWhy = '';
+    let fig, name, t, hb = '', polarWhy = '', atomsShown = [];
     if (Math.random() < 0.5) {
-      const row = rnd.pick(LEWIS_MOLS.filter(r => SMALL[r[0]])), spec = lewisSpec(row);
+      const row = rnd.pick(LEWIS_MOLS.filter(r => SMALL[r[0]])), spec = lewisSpec(row); atomsShown = spec.atoms;
       t = SMALL[row[0]]; name = `${row[1]}, ${lewisFormulaHTML(row[0])}`; fig = `<div class="lewis-wrap">${lewisSVG(spec, spec.answer, false)}</div>`;
       const C = spec.atoms[0], lp = spec.answer.lp[0], v = vsepr(spec.answer.bonds.length, lp);
       hb = t === 'H' ? `It has H bonded directly to ${['N', 'O', 'F'].filter(e => spec.atoms.indexOf(e) > -1).join('/')}, so it can hydrogen-bond.` : '';
@@ -5296,7 +5406,7 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
     const c = choiceItem(ok, ds.slice(0, 3));
     return {
       inputs: { molecule: plain(name), type: t, ask: askAll ? 'all' : 'strongest' },
-      html: `<p>The Lewis structure of ${name}, is shown.</p>${fig}<p>${cmd('Identify')} ${askAll ? '<b>all</b> the types of intermolecular force between its molecules' : 'the <b>strongest</b> intermolecular force between its molecules'}.</p>`,
+      html: boronNote(atomsShown) + `<p>The Lewis structure of ${name}, is shown.</p>${fig}<p>${cmd('Identify')} ${askAll ? '<b>all</b> the types of intermolecular force between its molecules' : 'the <b>strongest</b> intermolecular force between its molecules'}.</p>`,
       answerType: 'choice', options: c.options, answer: c.answer, answerText: ok,
       hint1: 'Use the structure: <b>(1)</b> Every molecule has London forces. <b>(2)</b> Is the molecule polar? Look for polar bonds and an unsymmetrical shape (lone pairs on the central atom often make it unsymmetrical) → dipole–dipole. <b>(3)</b> Is H bonded <i>directly</i> to N, O or F? → hydrogen bonding. An H on carbon never counts.',
       hint2: t === 'H' ? 'Look carefully at what each H atom is bonded to.' : t === 'D' ? 'Is there any H bonded to N, O or F? Is the molecule symmetrical?' : 'Are the bonds polar? If they are, does the symmetry cancel them out?',
@@ -5426,9 +5536,9 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
   verified: false,
   originalityNote: 'Original generator for S2.2.7: Lewis structure of a polar molecule (find the δ− and δ+ ends) or a symmetrical molecule with polar bonds (recognise that there is no overall pole).',
   generate: function () {
-    const EN = { H: 2.2, C: 2.6, N: 3.0, O: 3.4, F: 4.0, Cl: 3.2, Br: 3.0, I: 2.7, S: 2.6, P: 2.2, B: 2.0, Be: 1.6 };
+    const EN = { H: 2.2, C: 2.6, N: 3.0, O: 3.4, F: 4.0, Cl: 3.2, Br: 3.0, I: 2.7, S: 2.6, P: 2.2, B: 2.0, Be: 1.6, Si: 1.9 };
     const POLAR = ['H2O', 'NH3', 'HCl', 'HCN', 'CH2O', 'CHCl3', 'NF3', 'PCl3', 'OF2', 'SCl2', 'HOCl', 'COCl2', 'H2S', 'SO2'];
-    const NONPOLAR = ['CO2', 'CCl4', 'BF3', 'BCl3', 'BeCl2', 'CS2'];
+    const NONPOLAR = ['CO2', 'CCl4', 'BF3', 'BCl3', 'SiCl4', 'CS2'];
     const np = Math.random() < 0.25, want = rnd.pick(np ? NONPOLAR : POLAR), row = LEWIS_MOLS.find(r => r[0] === want), spec = lewisSpec(row);
     const C = spec.atoms[0], terms = Array.from(new Set(spec.atoms.slice(1)));
     const fig = `<div class="lewis-wrap">${lewisSVG(spec, spec.answer, false)}</div>`;
@@ -5444,7 +5554,7 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
     const c = choiceItem(ok, ds);
     return {
       inputs: { molecule: row[0].replace('^', ''), polar: !np },
-      html: `<p>The Lewis structure of ${name}, is shown.</p>${fig}<p>${cmd('Deduce')} where the partial negative (δ−) and partial positive (δ+) poles of the molecule are.</p>`,
+      html: boronNote(spec.atoms) + `<p>The Lewis structure of ${name}, is shown.</p>${fig}<p>${cmd('Deduce')} where the partial negative (δ−) and partial positive (δ+) poles of the molecule are.</p>`,
       answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(ok),
       hint1: 'First find each bond’s polarity: the more electronegative atom is δ−. Then use the <b>shape</b>: if the molecule is symmetrical (e.g. linear CO<sub>2</sub>, tetrahedral CCl<sub>4</sub>, trigonal planar BF<sub>3</sub>), the bond dipoles cancel and there is no overall pole. Lone pairs on the central atom usually make the shape unsymmetrical.',
       hint2: `Electronegativities: ${Array.from(new Set(spec.atoms)).map(e => `${e} ${EN[e].toFixed(1)}`).join(', ')}. Central atom ${C} has ${spec.answer.lp[0]} lone pair${spec.answer.lp[0] === 1 ? '' : 's'} (${vsepr(spec.answer.bonds.length, spec.answer.lp[0]).shape}).`,
@@ -6090,22 +6200,193 @@ concept('s2-chrom-explain', 'S2', 's2-chromatography', 'Explain: how chromatogra
         solution: `<p>${byStrength.map(m => `${m[1]} (${m[4]} °C)`).join(' &gt; ')}: <b>${ok[1]}</b>.</p>`
       };
     }
-    const ok = byStrength.map(m => m[0]).join(' &gt; ');
-    const ds = [byStrength.slice().reverse().map(m => m[0]).join(' &gt; ')];
-    for (let t = 0; t < 30 && new Set(ds).size < 3; t++) ds.push(rnd.shuffle(byStrength.slice()).map(m => m[0]).join(' &gt; '));
-    const c = choiceItem(ok, Array.from(new Set(ds.filter(x => x !== ok))).slice(0, 3));
+    const asc = byStrength.slice().reverse();
     return {
       inputs: { metals: set.map(m => m[0]) },
-      html: `<p>${cmd('Deduce')} the order of melting point, <b>highest first</b>: ${set.map(m => `${m[1]} (${m[0]})`).join(', ')}.</p>`,
-      answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(ok),
+      html: `<p>${cmd('Deduce')} the order of <b>increasing melting point</b> of these metals. Choose a metal for each box, lowest melting point first.</p><p>${rnd.shuffle(set.slice()).map(m => `${m[1]} (${m[0]})`).join(' · ')}</p>`,
+      answerType: 'rank', items: rnd.shuffle(set.slice()).map(m => ({ key: m[0], label: `${m[1]} (${m[0]})` })), answer: asc.map(m => m[0]), answerText: asc.map(m => m[1]).join(' < '),
+      lowLabel: 'Lowest mp', highLabel: 'Highest mp',
       hint1: key, hint2: data,
       solution: `<p>${byStrength.map(m => `${m[0]} ${m[4]} °C`).join(' &gt; ')}</p><p>${new Set(set.map(m => m[2])).size > 1 ? 'Higher ionic charge (more delocalized electrons) gives the biggest increase; ' : ''}smaller cations hold the delocalized electrons more strongly.</p>`
     };
   }
 },
 {
+  id: 's2-metallic-factors',
+  unit: 'S2', skill: 's2-metallic', title: 'What makes a metallic bond stronger? (ion charge and radius)', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator for S2.3: data tables of cation charge and ionic radius (IB data booklet values) for sets of metals; students deduce which has the strongest metallic bond and why, or which factor differs.',
+  generate: function () {
+    const M = { Li: ['Li', 'lithium', 1, 76], Na: ['Na', 'sodium', 1, 102], K: ['K', 'potassium', 1, 138], Rb: ['Rb', 'rubidium', 1, 152], Cs: ['Cs', 'caesium', 1, 167], Mg: ['Mg', 'magnesium', 2, 72], Al: ['Al', 'aluminium', 3, 54], Ca: ['Ca', 'calcium', 2, 100] };
+    const SETS = [['Li', 'Na', 'K'], ['Na', 'K', 'Rb'], ['K', 'Rb', 'Cs'], ['Na', 'Mg', 'Al'], ['K', 'Ca'], ['Na', 'Mg']];
+    const set = rnd.pick(SETS).map(k => M[k]);
+    const cd = m => m[2] / m[3];
+    const strong = set.slice().sort((a, b) => cd(b) - cd(a))[0], weak = set.slice().sort((a, b) => cd(a) - cd(b))[0];
+    const sameCharge = new Set(set.map(m => m[2])).size === 1;
+    const ion = m => `${m[0]}<sup>${m[2] > 1 ? m[2] : ''}+</sup>`;
+    const table = `<table class="datatable"><tr><th>Metal</th>${set.map(m => `<th>${m[1]} (${m[0]})</th>`).join('')}</tr><tr><td>Cation</td>${set.map(m => `<td>${ion(m)}</td>`).join('')}</tr><tr><td>Ionic radius / pm</td>${set.map(m => `<td>${m[3]}</td>`).join('')}</tr></table>`;
+    const kind = rnd.pick(['strongest', 'strongest', 'weakest']);
+    const target = kind === 'strongest' ? strong : weak;
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+    const why = sameCharge
+      ? (kind === 'strongest' ? 'its cations are the smallest, so the delocalized electrons are held closest' : 'its cations are the largest, so the delocalized electrons are held furthest away')
+      : (kind === 'strongest' ? 'its cations have the highest charge and the smallest radius' : 'its cations have the lowest charge and the largest radius');
+    const right = `${cap(target[1])}: ${why}`;
+    const Ar = { Li: 6.94, Na: 22.99, K: 39.10, Rb: 85.47, Cs: 132.91, Mg: 24.31, Al: 26.98, Ca: 40.08 };
+    const heavy = set.slice().sort((a, b) => Ar[b[0]] - Ar[a[0]])[0], largest = set.slice().sort((a, b) => b[3] - a[3])[0];
+    const wrong = [
+      `${cap(heavy[1])}: its atoms are the heaviest, so more energy is needed to move them apart`,
+      `${cap(target[1])}: it has the strongest intermolecular forces between its separate atoms`,
+      `${cap(largest[1])}: its cations are the largest, so they attract more delocalized electrons`
+    ];
+    const opts = [right, ...wrong.filter((w, i, a) => a.indexOf(w) === i && w !== right)].slice(0, 4);
+    const mix = rnd.shuffle(opts.map((o, i) => [o, i]));
+    return {
+      inputs: { metals: set.map(m => m[0]), ask: kind },
+      html: `<p>The table shows data for some metals.</p>${table}<p>${cmd('Deduce')} which metal has the <b>${kind === 'strongest' ? 'strongest' : 'weakest'}</b> metallic bonding, and why.</p>`,
+      answerType: 'choice', options: mix.map(z => z[0]), answer: mix.findIndex(z => z[1] === 0), answerText: right,
+      hint1: 'A metallic bond is the electrostatic attraction between the lattice of cations and the delocalized electrons. Higher charge and smaller radius both make the attraction stronger.',
+      hint2: sameCharge ? 'All the cations have the same charge, so compare the radii.' : 'Compare the charges first (a higher charge also means more delocalized electrons per atom), then the radii.',
+      solution: `<p><b>${right}</b>. ${sameCharge ? 'With the same charge, a smaller cation attracts the delocalized electrons more strongly.' : 'A higher charge gives more delocalized electrons and a stronger attraction to each cation; a smaller radius brings the electrons closer.'} Metals have no separate molecules, so intermolecular forces do not apply.</p>`
+    };
+  }
+},
+concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding continuum, alloys and polymers', 'Explain', [
+  ['Why is bonding described as a continuum rather than as three separate types?', 'Most bonds have some ionic, covalent and metallic character in different proportions', ['Every substance has exactly one type of bonding and nothing in between at all', 'Bonds slowly change from ionic to covalent as a substance is heated up', 'Ionic, covalent and metallic bonds are all the same thing with three names'], 'The bonding triangle shows bonds anywhere between the three ideal models.'],
+  ['Which two quantities locate a binary compound on the bonding triangle?', 'The difference in electronegativity and the average electronegativity', ['The difference in atomic mass and the average atomic radius of the atoms', 'The number of electrons transferred and the number of electrons shared', 'The melting point of the compound and the charges on the ions it forms'], 'ΔEN (y-axis) shows ionic character; average EN (x-axis) separates metallic from covalent.'],
+  ['What is an alloy?', 'A mixture of a metal with other metals or non-metals', ['A compound of a metal with oxygen formed on heating', 'A pure metal that has been heated and cooled slowly', 'A covalent compound formed between two non-metals'], 'Alloys are mixtures, not compounds; the components keep metallic bonding.'],
+  ['Brass is a mixture of copper and zinc atoms of similar size. Which description fits brass?', 'A substitutional alloy: zinc atoms replace some copper atoms in the lattice', ['An interstitial alloy: zinc atoms fit into the gaps between copper atoms', 'An ionic compound: zinc ions and copper ions attract each other strongly', 'A covalent network: zinc atoms share electron pairs with copper atoms'], 'Similar-sized atoms substitute for each other in the lattice.'],
+  ['Steel contains small carbon atoms in an iron lattice. Which description fits steel?', 'An interstitial alloy: carbon atoms fill gaps between iron atoms', ['A substitutional alloy: carbon atoms replace some iron atoms', 'A covalent network solid: carbon atoms bond to each iron atom', 'A pure metal: the carbon atoms are not part of the lattice'], 'Small atoms occupy the spaces (interstices) between larger metal atoms.'],
+  ['Explain why alloys are usually harder than the pure metal.', 'Atoms of different sizes disrupt the layers, so they cannot slide as easily', ['Alloys contain ionic bonds, so the layers are held in place much more strongly', 'Alloys have no delocalised electrons, so the atoms are fixed in their positions', 'Alloys are always denser, so the atoms are packed too tightly to move at all'], 'Distorted layers resist slipping, so the alloy is harder and stronger.'],
+  ['What is a polymer?', 'A very large molecule made of many repeating units joined together', ['A small molecule that contains a carbon–carbon double bond', 'A mixture of many different small molecules mixed together', 'A giant ionic lattice built from many repeating ions'], 'Polymers (macromolecules) are made from many monomers.'],
+  ['Which feature must a monomer have to form an addition polymer?', 'A carbon–carbon double bond (C=C)', ['A carbon–carbon single bond (C–C)', 'A hydroxyl group on every carbon atom', 'A metal atom at the centre of the molecule'], 'In addition polymerization the C=C opens up so monomers join into a chain.'],
+  ['Explain why alloys still conduct electricity.', 'They still contain metallic bonding with delocalized electrons that can move', ['They contain ions that are free to move through the solid lattice structure', 'They contain shared pairs of electrons that can pass between the atoms', 'They contain small non-metal atoms that carry the charge across the solid'], 'Delocalized electrons carry the current, as in a pure metal.']
+], 'Bonding triangle: ΔEN up the side, average EN along the bottom. Alloys: mixtures that keep metallic bonding. Polymers: many monomers joined.', 'Interstitial alloys have small atoms in the gaps; substitutional alloys have atoms of similar size swapped in. Addition polymers form from C=C monomers.'),
+{
+  id: 's2-bonding-triangle',
+  unit: 'S2', skill: 's2-materials', title: 'Bonding triangle: locate a substance and deduce its bonding', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator for S2.4: substances with data-booklet electronegativities; students calculate the electronegativity difference and average, place the substance on a simplified bonding triangle, and deduce the bonding type, or choose the most ionic/covalent of several.',
+  generate: function () {
+    const EN = { H: 2.2, Li: 1.0, Na: 0.9, K: 0.8, Cs: 0.8, Mg: 1.3, Ca: 1.0, Al: 1.6, Si: 1.9, C: 2.6, N: 3.0, O: 3.4, F: 4.0, P: 2.2, S: 2.6, Cl: 3.2, Br: 3.0, Cu: 1.9, Zn: 1.7, Fe: 1.8 };
+    /* [label, element A, element B] — region follows from the simplified triangle below */
+    const S = [['sodium chloride, NaCl', 'Na', 'Cl'], ['magnesium oxide, MgO', 'Mg', 'O'], ['potassium bromide, KBr', 'K', 'Br'], ['caesium fluoride, CsF', 'Cs', 'F'], ['lithium fluoride, LiF', 'Li', 'F'], ['calcium chloride, CaCl<sub>2</sub>', 'Ca', 'Cl'],
+      ['silicon tetrachloride, SiCl<sub>4</sub>', 'Si', 'Cl'], ['hydrogen chloride, HCl', 'H', 'Cl'], ['water, H<sub>2</sub>O', 'H', 'O'], ['ammonia, NH<sub>3</sub>', 'N', 'H'], ['phosphorus trichloride, PCl<sub>3</sub>', 'P', 'Cl'], ['aluminium chloride, AlCl<sub>3</sub>', 'Al', 'Cl'],
+      ['chlorine, Cl<sub>2</sub>', 'Cl', 'Cl'], ['carbon disulfide, CS<sub>2</sub>', 'C', 'S'], ['methane, CH<sub>4</sub>', 'C', 'H'], ['oxygen, O<sub>2</sub>', 'O', 'O'],
+      ['sodium, Na', 'Na', 'Na'], ['magnesium, Mg', 'Mg', 'Mg'], ['brass (copper–zinc alloy)', 'Cu', 'Zn'], ['iron, Fe', 'Fe', 'Fe'], ['aluminium, Al', 'Al', 'Al']];
+    const pos = s => { const a = EN[s[1]], b = EN[s[2]]; return { d: Math.round(Math.abs(a - b) * 10) / 10, m: Math.round((a + b) / 2 * 100) / 100, a, b }; };
+    const region = p => p.d >= 1.8 ? 'ionic' : p.m <= 2.0 ? 'metallic' : p.d >= 0.5 ? 'polar covalent' : 'covalent';
+    // triangle drawing (x: average EN 0.8–4.0; y: ΔEN 0–3.2)
+    const X = x => 50 + (x - 0.8) / 3.2 * 340, Y = y => 290 - y / 3.2 * 250;
+    const lx = y => 0.8 + y * (1.6 / 3.2), rx = y => 4.0 - y * (1.6 / 3.2);
+    const poly = pts => pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ');
+    let g = '';
+    g += `<polygon points="${poly([[lx(1.8), 1.8], [2.4, 3.2], [rx(1.8), 1.8]])}" fill="#fde2e1"/>`;
+    g += `<polygon points="${poly([[0.8, 0], [2.0, 0], [2.0, 1.8], [lx(1.8), 1.8]])}" fill="#dbeafe"/>`;
+    g += `<polygon points="${poly([[2.0, 0.5], [rx(0.5), 0.5], [rx(1.8), 1.8], [2.0, 1.8]])}" fill="#e9e3fb"/>`;
+    g += `<polygon points="${poly([[2.0, 0], [4.0, 0], [rx(0.5), 0.5], [2.0, 0.5]])}" fill="#dcfce7"/>`;
+    g += `<polygon points="${poly([[0.8, 0], [2.4, 3.2], [4.0, 0]])}" fill="none" stroke="currentColor" stroke-width="1.6"/>`;
+    g += `<text x="${X(2.4)}" y="${Y(2.25)}" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">ionic</text>`;
+    g += `<text x="${X(1.45)}" y="${Y(0.45)}" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">metallic</text>`;
+    g += `<text x="${X(2.75)}" y="${Y(1.05)}" text-anchor="middle" font-size="12" font-weight="700" fill="#6d28d9">polar covalent</text>`;
+    g += `<text x="${X(3.0)}" y="${Y(0.17)}" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">covalent</text>`;
+    for (let x = 1.0; x <= 4.0 + 1e-9; x += 0.5) g += `<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(0) + 4}" stroke="currentColor"/><text x="${X(x)}" y="${Y(0) + 16}" text-anchor="middle" font-size="10" fill="currentColor">${x.toFixed(1)}</text>`;
+    for (let y = 0; y <= 3.0 + 1e-9; y += 0.5) g += `<line x1="${X(0.8) - 4}" y1="${Y(y)}" x2="${X(0.8)}" y2="${Y(y)}" stroke="currentColor"/><text x="${X(0.8) - 7}" y="${Y(y) + 3}" text-anchor="end" font-size="10" fill="currentColor">${y.toFixed(1)}</text>`;
+    g += `<line x1="${X(0.8)}" y1="${Y(0)}" x2="${X(0.8)}" y2="${Y(3.2)}" stroke="currentColor" stroke-width="1"/>`;
+    g += `<text x="${(X(0.8) + X(4.0)) / 2}" y="${Y(0) + 32}" text-anchor="middle" font-size="11" fill="currentColor">Average electronegativity</text>`;
+    g += `<text x="14" y="${Y(1.6)}" transform="rotate(-90 14 ${Y(1.6)})" text-anchor="middle" font-size="11" fill="currentColor">Difference in electronegativity (ΔEN)</text>`;
+    const svg = `<div class="pdiag-wrap"><svg viewBox="0 0 410 340" role="img" aria-label="Simplified bonding triangle" style="max-width:440px;width:100%;color:var(--ink)">${g}</svg></div><p class="note">Simplified bonding triangle (boundaries rounded). Electronegativities from the data booklet.</p>`;
+    const kind = rnd.pick(['locate', 'locate', 'locate', 'most']);
+    if (kind === 'locate') {
+      const s = rnd.pick(S), p = pos(s), r = region(p);
+      const enTxt = s[1] === s[2] ? `${s[1]} = ${p.a}` : `${s[1]} = ${p.a}, ${s[2]} = ${p.b}`;
+      const opts = ['ionic', 'polar covalent', 'covalent', 'metallic'].map(x => x[0].toUpperCase() + x.slice(1));
+      const A = opts.indexOf(r[0].toUpperCase() + r.slice(1));
+      return {
+        inputs: { substance: plain(s[0]), dEN: p.d, avgEN: p.m },
+        html: `<p>Use the electronegativity values to place <b>${s[0]}</b> on the bonding triangle and deduce the main type of bonding.</p><p>Electronegativity: ${enTxt}</p>${svg}`,
+        answerType: 'choice', options: opts, answer: A, answerText: opts[A],
+        hint1: 'Calculate two values: ΔEN = the difference between the two electronegativities (y-axis), and the average electronegativity = their mean (x-axis).',
+        hint2: `ΔEN = ${s[1] === s[2] ? '0' : `${Math.max(p.a, p.b)} − ${Math.min(p.a, p.b)}`} = ${p.d.toFixed(1)}; average = (${p.a} + ${p.b}) ÷ 2 = ${p.m.toFixed(2)}. Find that point on the triangle.`,
+        solution: `<p>ΔEN = ${p.d.toFixed(1)}, average EN = ${p.m.toFixed(2)}: the point lies in the <b>${r}</b> region.</p><p>${r === 'ionic' ? 'A large electronegativity difference means electrons are transferred: mostly ionic bonding.' : r === 'metallic' ? 'A small difference and a low average electronegativity: the atoms hold their electrons loosely, giving delocalized electrons and metallic bonding.' : r === 'covalent' ? 'A small difference and a high average electronegativity: electrons are shared almost equally.' : 'A moderate difference with a high average electronegativity: electrons are shared unequally, so the bonds are polar covalent.'}</p>`
+      };
+    }
+    const ionicQ = Math.random() < 0.5;
+    const comp = S.filter(s => s[1] !== s[2] && !/brass/.test(s[0]));
+    let pick; do { pick = rnd.shuffle(comp.slice()).slice(0, 4); } while (new Set(pick.map(s => pos(s).d)).size < 4);
+    const best = pick.slice().sort((a, b) => ionicQ ? pos(b).d - pos(a).d : pos(a).d - pos(b).d)[0];
+    const mix = rnd.shuffle(pick);
+    return {
+      inputs: { substances: pick.map(s => plain(s[0])), ask: ionicQ ? 'most ionic' : 'least ionic' },
+      html: `<p>Which substance has the <b>${ionicQ ? 'greatest' : 'least'}</b> ionic character in its bonding?</p><p>Electronegativities: ${[...new Set(pick.flatMap(s => [s[1], s[2]]))].map(e => `${e} ${EN[e]}`).join(' · ')}</p>`,
+      answerType: 'choice', options: mix.map(s => s[0]), answer: mix.indexOf(best), answerText: plain(best[0]),
+      hint1: 'Ionic character increases with the difference in electronegativity (ΔEN) between the two elements.',
+      hint2: 'Work out ΔEN for each compound and compare.',
+      solution: `<p>${pick.map(s => `${plain(s[0])}: ΔEN = ${pos(s).d.toFixed(1)}`).join('; ')}. <b>${plain(best[0])}</b> has the ${ionicQ ? 'largest' : 'smallest'} ΔEN, so the ${ionicQ ? 'greatest' : 'least'} ionic character.</p>`
+    };
+  }
+},
+{
+  id: 's2-addition-polymers',
+  unit: 'S2', skill: 's2-materials', title: 'Addition polymers: repeating units and monomers', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator for S2.4: eight common alkene monomers; students choose the repeating unit of the polymer formed from a monomer, or the monomer that formed a given polymer section.',
+  generate: function () {
+    /* [monomer name, polymer name, substituents on C1 (two), substituents on C2 (two)] */
+    const P = [['ethene', 'poly(ethene)', ['H', 'H'], ['H', 'H']], ['propene', 'poly(propene)', ['H', 'H'], ['H', 'CH₃']], ['chloroethene', 'poly(chloroethene) (PVC)', ['H', 'H'], ['H', 'Cl']],
+      ['tetrafluoroethene', 'poly(tetrafluoroethene) (PTFE)', ['F', 'F'], ['F', 'F']], ['phenylethene', 'poly(phenylethene) (polystyrene)', ['H', 'H'], ['H', 'C₆H₅']], ['but-2-ene', 'poly(but-2-ene)', ['H', 'CH₃'], ['H', 'CH₃']],
+      ['1,1-dichloroethene', 'poly(1,1-dichloroethene)', ['H', 'H'], ['Cl', 'Cl']], ['ethenyl ethanoate', 'poly(ethenyl ethanoate)', ['H', 'H'], ['H', 'OCOCH₃']]];
+    const pick = rnd.pick(P);
+    // draw a monomer (C=C) or repeating unit (–C–C– with bonds out) as SVG
+    const draw = (sub1, sub2, poly, n, keepDouble) => {
+      const w = poly ? 230 : 170, cx1 = poly ? 85 : 60, cx2 = poly ? 145 : 110, cy = 70;
+      let s = `<svg viewBox="0 0 ${w} 140" width="${w}" height="140" style="color:var(--ink);max-width:100%" role="img" aria-label="${poly ? 'repeating unit' : 'monomer'}">`;
+      const t = (x, y, txt, a) => `<text x="${x}" y="${y + 6}" text-anchor="${a || 'middle'}" font-size="17" font-weight="600" fill="currentColor">${txt}</text>`;
+      s += t(cx1, cy, 'C') + t(cx2, cy, 'C');
+      if (poly && !keepDouble) s += `<line x1="${cx1 + 12}" y1="${cy}" x2="${cx2 - 12}" y2="${cy}" stroke="currentColor" stroke-width="2"/>`;
+      if (!poly || keepDouble) s += `<line x1="${cx1 + 12}" y1="${cy - 4}" x2="${cx2 - 12}" y2="${cy - 4}" stroke="currentColor" stroke-width="2"/><line x1="${cx1 + 12}" y1="${cy + 4}" x2="${cx2 - 12}" y2="${cy + 4}" stroke="currentColor" stroke-width="2"/>`;
+      [[cx1, sub1], [cx2, sub2]].forEach(([x, sb]) => {
+        s += `<line x1="${x}" y1="${cy - 12}" x2="${x}" y2="${cy - 38}" stroke="currentColor" stroke-width="2"/>${t(x, cy - 50, sb[0])}`;
+        s += `<line x1="${x}" y1="${cy + 12}" x2="${x}" y2="${cy + 38}" stroke="currentColor" stroke-width="2"/>${t(x, cy + 50, sb[1])}`;
+      });
+      if (poly) {
+        s += `<line x1="${cx1 - 12}" y1="${cy}" x2="${cx1 - 48}" y2="${cy}" stroke="currentColor" stroke-width="2"/><line x1="${cx2 + 12}" y1="${cy}" x2="${cx2 + 48}" y2="${cy}" stroke="currentColor" stroke-width="2"/>`;
+        s += `<path d="M${cx1 - 30},${cy - 52} Q${cx1 - 42},${cy} ${cx1 - 30},${cy + 52}" fill="none" stroke="currentColor" stroke-width="2"/><path d="M${cx2 + 30},${cy - 52} Q${cx2 + 42},${cy} ${cx2 + 30},${cy + 52}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+        s += `<text x="${cx2 + 40}" y="${cy + 58}" font-size="14" font-style="italic" fill="currentColor">${n || 'n'}</text>`;
+      }
+      return s + '</svg>';
+    };
+    const toMono = Math.random() < 0.5;
+    const others = rnd.shuffle(P.filter(x => x !== pick)).slice(0, 3);
+    if (!toMono) {
+      // options: correct repeating unit; common errors: keeping the double bond, a different monomer's unit, substituent moved
+      const wrongDouble = `<span class="opt-fig">${draw(pick[2], pick[3], true, 'n', true)}</span>`;
+      const opts = [`<span class="opt-fig">${draw(pick[2], pick[3], true)}</span>`, wrongDouble, ...others.slice(0, 2).map(o => `<span class="opt-fig">${draw(o[2], o[3], true)}</span>`)];
+      const mix = rnd.shuffle(opts.map((o, i) => [o, i]));
+      return {
+        inputs: { monomer: pick[0], ask: 'repeating unit' },
+        html: `<p>The structure of the monomer <b>${pick[0]}</b> is shown.</p><div class="lewis-wrap">${draw(pick[2], pick[3], false)}</div><p>${cmd('Identify')} the repeating unit of the addition polymer, ${pick[1]}, formed from this monomer.</p>`,
+        answerType: 'choice', options: mix.map(z => z[0]), answer: mix.findIndex(z => z[1] === 0), answerText: `repeating unit of ${pick[1]}`,
+        hint1: 'In addition polymerization the C=C double bond opens up. The two carbons become singly bonded and each forms a new bond to the next unit.',
+        hint2: 'The repeating unit has the same atoms as the monomer, a C–C single bond, and a bond sticking out on each side through the brackets.',
+        solution: `<p>The C=C opens and the monomers join into a chain. The repeating unit keeps every substituent of ${pick[0]} in place, with a C–C single bond and continuation bonds through the brackets:</p><div class="lewis-wrap">${draw(pick[2], pick[3], true)}</div>`
+      };
+    }
+    const opts = [pick, ...others].map(o => o[0]);
+    const mix = rnd.shuffle(opts);
+    return {
+      inputs: { polymer: pick[1], ask: 'monomer' },
+      html: `<p>The repeating unit of an addition polymer is shown.</p><div class="lewis-wrap">${draw(pick[2], pick[3], true)}</div><p>${cmd('Identify')} the monomer used to make this polymer.</p>`,
+      answerType: 'choice', options: mix, answer: mix.indexOf(pick[0]), answerText: pick[0],
+      hint1: 'Remove the brackets and the continuation bonds, then put back a C=C double bond between the two carbon atoms.',
+      hint2: 'Match the groups attached to the two carbons (H, CH₃, Cl, F, C₆H₅…) to a monomer name.',
+      solution: `<p>Putting the double bond back gives <b>${pick[0]}</b>, which forms ${pick[1]}.</p><div class="lewis-wrap">${draw(pick[2], pick[3], false)}</div>`
+    };
+  }
+},
+{
   id: 's2-structure-from-properties',
-  unit: 'S2', skill: 's2-metallic', title: 'Identify the type of structure from physical properties', command: 'Deduce',
+  unit: 'S2', skill: 's2-materials', title: 'Identify the type of structure from physical properties', command: 'Deduce',
   verified: false,
   originalityNote: 'Original generator for S2.4: randomly generated property tables (melting point, conductivity as solid and molten, solubility) for metallic, giant ionic, covalent network and molecular substances; student identifies a structure type or classifies one substance.',
   generate: function () {
