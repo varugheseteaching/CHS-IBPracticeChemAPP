@@ -312,6 +312,40 @@ body[data-theme="r"] .tier.t4{background:#047857}body[data-theme="x"] .tier.t4{b
 .geo-table td.gd{font-weight:700;text-align:center;font-size:1rem}
 .gcell{display:flex;align-items:center;gap:.4rem}.gcell b{font-weight:600}
 .geo-key{font-size:.78rem;color:var(--muted);margin:.4rem 0 .1rem}
+
+/* ---------- Lancer mascot card (home page) ---------- */
+.oc-side{display:flex;align-items:center;gap:1rem;flex:none}
+.oc-hero:has(.oc-side){align-items:center}
+.lz-card{display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.94);border:1px solid #d6e6ef;border-radius:18px;padding:.45rem 1rem .45rem .4rem;box-shadow:0 6px 18px rgba(3,60,90,.08);max-width:360px}
+.lz-art{flex:none;width:118px}.lz-art svg{width:100%;height:auto;display:block}
+.lz-txt{min-width:0;flex:1}
+.lz-k{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#4d6b80;font-weight:700}
+.lz-n{font-size:1.3rem;font-weight:850;color:#9E1B32;line-height:1.15}
+.lz-bar{height:9px;border-radius:99px;background:#f1e3c2;overflow:hidden;margin:.4rem 0 .3rem;width:170px;max-width:100%}.lz-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#9E1B32,#E8B10D)}
+.lz-t{font-size:.78rem;color:#4d6b80;line-height:1.35}.lz-t b{color:#0f2a3d}
+.lz-legend{background:radial-gradient(circle at 30% 40%,#3a0d17,#1c0a10);border-color:#E8B10D;box-shadow:0 0 0 2px #E8B10D,0 8px 26px rgba(232,177,13,.3)}
+.lz-legend .lz-art{border-radius:12px;overflow:hidden}
+.lz-legend .lz-k{color:#f3d9a0}.lz-legend .lz-n{color:#ffd54a}.lz-legend .lz-t{color:#f3d9a0}.lz-legend .lz-t b{color:#fff}.lz-legend .lz-bar{background:#5a2330}
+.lz-art svg .kn,.lz-art svg .hs,.lz-art svg .plume,.lz-art svg .pen,.lz-art svg .tail,.lz-art svg .rays,.lz-art svg .aura,.lz-art svg .spark,.lz-art svg .tipglow{transform-box:fill-box}
+.lz-art .kn{transform-origin:50% 100%;animation:lz-breathe 2.4s ease-in-out infinite}
+.lz-art .hs{transform-origin:50% 100%;animation:lz-sway 3.2s ease-in-out infinite}
+.lz-art .plume{transform-origin:100% 100%;animation:lz-plume 1.8s ease-in-out infinite}
+.lz-art .pen{transform-origin:100% 50%;animation:lz-flutter .7s ease-in-out infinite alternate}
+.lz-art .tail{transform-origin:90% 10%;animation:lz-tail 1.4s ease-in-out infinite}
+.lz-art .rays{transform-origin:50% 50%;animation:lz-spin 40s linear infinite}
+.lz-art .aura,.lz-art .tipglow{transform-origin:50% 50%;animation:lz-pulse 2.6s ease-in-out infinite}
+.lz-art .spark{transform-origin:50% 50%;animation:lz-twinkle 1.9s ease-in-out infinite}
+@keyframes lz-breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-2.5px) scaleY(1.012)}}
+@keyframes lz-sway{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px) rotate(-.6deg)}}
+@keyframes lz-plume{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes lz-flutter{from{transform:scaleX(1) skewY(0)}to{transform:scaleX(.86) skewY(5deg)}}
+@keyframes lz-tail{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg)}}
+@keyframes lz-spin{to{transform:rotate(360deg)}}
+@keyframes lz-pulse{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes lz-twinkle{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.lz-art svg *{animation:none!important}}
+@media (max-width:900px){.oc-side{flex-wrap:wrap}}
+@media (max-width:620px){.oc-side{width:100%}.lz-card{width:100%;max-width:none}.lz-art{width:104px}.lz-bar{width:100%}}
 </style>
 </head>
 <body>
@@ -7507,6 +7541,257 @@ async function teacherSave(body) {
   applySheetSettings(data);
   return data;
 }
+/* ---------- Lancer mascot: grows with overall mastery (original crimson-and-gold Visor Knight) ---------- */
+const LANCER_STAGES = [[100, 6, 'Legend'], [90, 5, 'Champion'], [70, 4, 'Knight'], [40, 3, 'Lancer'], [20, 2, 'Squire'], [0, 1, 'Baby Lancer']];
+const lancerArt = (function () {
+const C={crim:'#9E1B32',crim2:'#7a1426',gold:'#E8B10D',gold2:'#b8860b',steel:'#c3ccd6',steel2:'#8d99a6',skin:'#f3cba5',ink:'#1d2b36',wood:'#a0703c'};
+function lancer(st, opt){ opt = opt || {};
+  const P=[null,
+    {s:.62,head:1.35,body:.8,legs:.55,lance:.55,shield:0,plume:0,cape:0,brow:0,arm:.8},
+    {s:.74,head:1.18,body:.9,legs:.75,lance:.75,shield:.7,plume:0,cape:0,brow:0,arm:.9},
+    {s:.86,head:1.0,body:1.0,legs:1.0,lance:1.0,shield:.9,plume:1,cape:0,brow:1,arm:1},
+    {s:.95,head:.92,body:1.1,legs:1.08,lance:1.1,shield:1.05,plume:1.3,cape:0,brow:1,arm:1.15},
+    {s:1.0,head:.88,body:1.26,legs:1.12,lance:1.2,shield:1.15,plume:1.7,cape:1,brow:2,arm:1.35}][st];
+  const W=200,H=250,cx=96,ground=232;
+  const legH=34*P.legs*P.s, bodyH=52*P.body*P.s, bodyW=44*P.body*P.s, hr=24*P.head*P.s;
+  const hipY=ground-legH, shY=hipY-bodyH, headCy=shY-hr*0.92;
+  let g='';
+  g+=`<ellipse cx="${cx}" cy="${ground+4}" rx="${bodyW*0.95}" ry="7" fill="#000" opacity=".12"/>`;
+  if(P.cape) g+=`<path d="M${cx-bodyW*.55} ${shY+4} Q${cx-bodyW*1.25} ${hipY+10} ${cx-bodyW*.9} ${ground-4} L${cx+bodyW*.5} ${ground-6} Q${cx+bodyW*.2} ${hipY} ${cx+bodyW*.45} ${shY+4}Z" fill="${C.crim2}"/>`;
+  // lance (behind right arm)
+  const lx=cx+bodyW*.62+10*P.arm, ltop=st===5?14:headCy-hr-40*P.lance, lbot=ground-2;
+  const lanceCol=st<=1?C.wood:C.steel2;
+  const joust = opt.visor && st>=4, ltopJ = 6, handY = shY+bodyH*.5;
+  let lp = ltop;   // where the pennant hangs
+  if(joust){ const goldL = st>=5, id='jl'+st;
+    g+=`<defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(38)"><rect width="7" height="14" fill="${goldL?'#E8B10D':C.crim}"/><rect x="7" width="7" height="14" fill="${goldL?'#fff1a8':C.gold}"/></pattern></defs>`;
+    g+=`<rect x="${lx-3.5}" y="${handY}" width="7" height="${lbot-handY}" rx="3" fill="#5a3a20"/>`;
+    const tipY = ltopJ+22;
+    g+=`<path d="M${lx-10} ${handY-8} L${lx-2.5} ${tipY} L${lx+2.5} ${tipY} L${lx+10} ${handY-8}Z" fill="url(#${id})" stroke="${C.ink}" stroke-width="1.2"/>`;
+    g+=`<path d="M${lx-5} ${tipY+2} L${lx} ${ltopJ} L${lx+5} ${tipY+2}Z" fill="${goldL?'#E8B10D':'#e6ecf1'}" stroke="${C.ink}" stroke-width="1"/>`;
+    g+=`<path d="M${lx+9} ${ltopJ+4} l1.8 -5 l1.8 5 l5 1.8 l-5 1.8 l-1.8 5 l-1.8 -5 l-5 -1.8Z" fill="#fff"/>`;
+    lp = ltopJ + 34;
+  } else {
+    g+=`<line x1="${lx}" y1="${lbot}" x2="${lx}" y2="${ltop+14}" stroke="${st<=1?C.wood:'#6b4a2b'}" stroke-width="${3+P.lance*2}" stroke-linecap="round"/>`;
+    g+=`<path d="M${lx-4-P.lance*2} ${ltop+16} L${lx} ${ltop} L${lx+4+P.lance*2} ${ltop+16}Z" fill="${lanceCol}" stroke="${C.ink}" stroke-width="1"/>`;
+  }
+  if(st>=1){const pw=st===1?12:st>=4?44:24+st*3, ph=st===1?8:st>=4?26:14+st;
+    g+=`<g class="pen"><path d="M${lx} ${lp+18} L${lx-pw} ${lp+18+ph*.35} L${lx-pw*.75} ${lp+18+ph*.5} L${lx-pw} ${lp+18+ph*.75} L${lx} ${lp+18+ph}Z" fill="${C.crim}" stroke="${C.gold}" stroke-width="2"/>`;
+    if(st>=4) g+=`<text x="${lx-pw*.5}" y="${lp+18+ph*.62}" font-size="13" font-weight="900" fill="${C.gold}" text-anchor="middle" font-family="Georgia,serif">C</text>`;
+    g+=`</g>`;}
+  // legs
+  const lw=9*P.s*(st>=4?1.2:1);
+  [-1,1].forEach(d=>{const x=cx+d*bodyW*.24;
+    g+=`<rect x="${x-lw/2}" y="${hipY-2}" width="${lw}" height="${legH}" rx="${lw/2}" fill="${st>=3?C.steel:C.crim2}"/>`;
+    g+=`<ellipse cx="${x+d*2}" cy="${ground-2}" rx="${lw*.9}" ry="${lw*.55}" fill="${C.ink}"/>`;});
+  // body / tabard
+  const sh=st>=4?bodyW*0.6:bodyW*0.5;
+  g+=`<path d="M${cx-sh} ${shY+6} Q${cx-sh} ${shY} ${cx-sh+8} ${shY} L${cx+sh-8} ${shY} Q${cx+sh} ${shY} ${cx+sh} ${shY+6} L${cx+bodyW*.46} ${hipY+4} Q${cx} ${hipY+12} ${cx-bodyW*.46} ${hipY+4}Z" fill="${C.crim}" stroke="${C.crim2}" stroke-width="1.5"/>`;
+  g+=`<rect x="${cx-bodyW*.48}" y="${hipY-8*P.s}" width="${bodyW*.96}" height="${6*P.s}" fill="${C.gold}"/>`;
+  if(st>=2) g+=`<path d="M${cx} ${shY+8} L${cx+7*P.s} ${shY+22*P.s} L${cx} ${shY+30*P.s} L${cx-7*P.s} ${shY+22*P.s}Z" fill="${C.gold}"/>`;
+  if(st>=4) [-1,1].forEach(d=>g+=`<ellipse cx="${cx+d*(sh-4)}" cy="${shY+5}" rx="${11*P.s*P.body}" ry="${8*P.s}" fill="${st===5?C.gold:C.steel}" stroke="${C.ink}" stroke-width="1"/>`);
+  // arms
+  const aw=8*P.s*P.arm;
+  g+=`<path d="M${cx+sh-4} ${shY+8} Q${lx-4} ${shY+bodyH*.45} ${lx} ${shY+bodyH*.5}" stroke="${st>=3?C.steel:(opt.visor?C.crim2:C.skin)}" stroke-width="${aw}" stroke-linecap="round" fill="none"/>`;
+  g+=`<circle cx="${lx}" cy="${shY+bodyH*.5}" r="${aw*.62}" fill="${st>=3||opt.visor?C.steel2:C.skin}"/>`;
+  if(joust){ const vf = st>=5?C.gold:'#c3ccd6', vs = st>=5?C.gold2:'#5e6a75';
+    const vb = handY-9;   // guard sits just above the hand
+    g+=`<path d="M${lx-17} ${vb} Q${lx} ${vb+6} ${lx+17} ${vb} L${lx+7} ${vb-22} L${lx-7} ${vb-22}Z" fill="${vf}" stroke="${vs}" stroke-width="1.5"/>`;
+    g+=`<ellipse cx="${lx}" cy="${vb+1}" rx="17" ry="4" fill="none" stroke="${vs}" stroke-width="1.5"/><path d="M${lx-9} ${vb-6} L${lx-4} ${vb-18}" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/>`;
+    // gauntlet wrapped around the grip, in front of the lance
+    const gf = st>=5?C.gold:C.steel, gs = st>=5?C.gold2:C.steel2;
+    g+=`<rect x="${lx-8}" y="${handY-6}" width="16" height="13" rx="5" fill="${gf}" stroke="${C.ink}" stroke-width="1.2"/>`;
+    [0,1,2].forEach(k=>g+=`<line x1="${lx-7}" y1="${handY-2.5+k*3.6}" x2="${lx+7}" y2="${handY-2.5+k*3.6}" stroke="${gs}" stroke-width="1.2"/>`);
+    g+=`<ellipse cx="${lx-8}" cy="${handY+1}" rx="3.5" ry="5" fill="${gf}" stroke="${C.ink}" stroke-width="1"/>`; }
+  if(P.shield){const sx=cx-sh-6*P.shield, sy=shY+bodyH*.22, sw=24*P.shield*P.s+6, shh=30*P.shield*P.s+8;
+    g+=`<path d="M${sx-sw/2} ${sy} L${sx+sw/2} ${sy} L${sx+sw/2} ${sy+shh*.55} Q${sx+sw/2} ${sy+shh*.85} ${sx} ${sy+shh} Q${sx-sw/2} ${sy+shh*.85} ${sx-sw/2} ${sy+shh*.55}Z" fill="${C.crim}" stroke="${C.gold}" stroke-width="${2+P.shield}"/>`;
+    if(st>=4) g+=`<text x="${sx}" y="${sy+shh*.62}" font-size="${14*P.shield}" font-weight="900" fill="${C.gold}" text-anchor="middle" font-family="Georgia,serif">C</text>`;
+    else g+=`<line x1="${sx}" y1="${sy+3}" x2="${sx}" y2="${sy+shh-4}" stroke="${C.gold}" stroke-width="2"/>`;}
+  else g+=`<path d="M${cx-sh+4} ${shY+8} Q${cx-sh-10} ${shY+bodyH*.4} ${cx-sh-6} ${shY+bodyH*.62}" stroke="${opt.visor?C.crim2:C.skin}" stroke-width="${aw}" stroke-linecap="round" fill="none"/>${opt.visor?`<circle cx="${cx-sh-6}" cy="${shY+bodyH*.62}" r="${aw*.62}" fill="${C.steel2}"/>`:''}`;
+  // head + helmet
+  if(opt.visor){
+    const hc = st===5?C.gold:C.steel, hs = st===5?C.gold2:C.steel2, big = st===1?1.22:1.08;
+    g+=`<path d="M${cx-hr*big} ${headCy+hr*.75} L${cx-hr*big} ${headCy-hr*.5} Q${cx-hr*big} ${headCy-hr*1.25} ${cx} ${headCy-hr*1.3} Q${cx+hr*big} ${headCy-hr*1.25} ${cx+hr*big} ${headCy-hr*.5} L${cx+hr*big} ${headCy+hr*.75} Q${cx} ${headCy+hr*1.05} ${cx-hr*big} ${headCy+hr*.75}Z" fill="${hc}" stroke="${C.ink}" stroke-width="1.5" ${st===1?`transform="rotate(-7 ${cx} ${headCy})"`:''}/>`;
+    g+=`<rect x="${cx-hr*.8}" y="${headCy-hr*.12}" width="${hr*1.6}" height="${hr*.3}" rx="${hr*.15}" fill="${C.ink}" ${st===1?`transform="rotate(-7 ${cx} ${headCy})"`:''}/>`;
+    const eyeR = st===1?hr*.13:hr*.1;
+    [-1,1].forEach(d=>g+=`<circle cx="${cx+d*hr*.35}" cy="${headCy+hr*.03}" r="${eyeR}" fill="${st>=4?'#ffd54a':'#fff'}" ${st===1?`transform="rotate(-7 ${cx} ${headCy})"`:''}/>`);
+    if(st>=4) [-1,1].forEach(d=>g+=`<line x1="${cx+d*hr*.58}" y1="${headCy-hr*.3}" x2="${cx+d*hr*.16}" y2="${headCy-hr*.24}" stroke="${C.ink}" stroke-width="2" stroke-linecap="round"/>`);
+    g+=`<rect x="${cx-hr*.07}" y="${headCy-hr*1.28}" width="${hr*.14}" height="${hr*1.1}" fill="${hs}"/>`;
+    if(st>=2) [0,1,2].forEach(k=>g+=`<circle cx="${cx-hr*.3+k*hr*.3}" cy="${headCy+hr*.55}" r="${hr*.06}" fill="${C.ink}"/>`);
+    if(st===1) g+=`<text x="${cx+hr*1.2}" y="${headCy-hr*1.2}" font-size="14" fill="${C.gold2}" font-weight="800">?</text>`;
+    if(P.plume){const py=headCy-hr*1.28, pl=18*P.plume;
+      g+=`<path class="plume" d="M${cx} ${py} Q${cx-pl*.2} ${py-pl*1.2} ${cx-pl*1.3} ${py-pl*.9} Q${cx-pl*.8} ${py-pl*.45} ${cx-pl*1.25} ${py-pl*.1} Q${cx-pl*.5} ${py-pl*.15} ${cx} ${py}Z" fill="${C.crim}" stroke="${C.crim2}" stroke-width="1"/>`;
+      if(st===5) g+=`<path d="M${cx} ${py} Q${cx+pl*.1} ${py-pl*1.1} ${cx+pl*.9} ${py-pl*1.0} Q${cx+pl*.4} ${py-pl*.5} ${cx} ${py}Z" fill="${C.gold}"/>`;}
+    if(st===5) [[24,40],[170,70],[30,150],[178,165]].forEach(([x,y])=>g+=`<path d="M${x} ${y-7} L${x+2} ${y-2} L${x+7} ${y} L${x+2} ${y+2} L${x} ${y+7} L${x-2} ${y+2} L${x-7} ${y} L${x-2} ${y-2}Z" fill="${C.gold}"/>`);
+    return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+  }
+  g+=`<circle cx="${cx}" cy="${headCy}" r="${hr}" fill="${C.skin}"/>`;
+  // face
+  const ey=headCy+hr*.12, ex=hr*.36, er=st===1?hr*.17:hr*.12;
+  [-1,1].forEach(d=>{g+=`<ellipse cx="${cx+d*ex}" cy="${ey}" rx="${er}" ry="${er*1.15}" fill="${C.ink}"/>`; if(st<=2) g+=`<circle cx="${cx+d*ex+er*.3}" cy="${ey-er*.35}" r="${er*.35}" fill="#fff"/>`;});
+  if(P.brow) [-1,1].forEach(d=>g+=`<line x1="${cx+d*ex*1.45}" y1="${ey-er*(P.brow===2?2.4:2.1)}" x2="${cx+d*ex*.45}" y2="${ey-er*(P.brow===2?1.5:1.9)}" stroke="${C.ink}" stroke-width="${P.brow===2?3:2}" stroke-linecap="round"/>`);
+  if(st<=2) [-1,1].forEach(d=>g+=`<ellipse cx="${cx+d*ex*1.5}" cy="${ey+hr*.32}" rx="${hr*.14}" ry="${hr*.08}" fill="#f29a9a" opacity=".7"/>`);
+  g+= st===5 ? `<path d="M${cx-hr*.32} ${ey+hr*.38} Q${cx} ${ey+hr*.58} ${cx+hr*.32} ${ey+hr*.38}" stroke="${C.ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
+       : st===1 ? `<ellipse cx="${cx}" cy="${ey+hr*.45}" rx="${hr*.1}" ry="${hr*.08}" fill="${C.ink}"/>`
+       : `<path d="M${cx-hr*.22} ${ey+hr*.4} Q${cx} ${ey+hr*.52} ${cx+hr*.22} ${ey+hr*.4}" stroke="${C.ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(st===5) g+=`<path d="M${cx-hr*.6} ${ey+hr*.55} Q${cx} ${ey+hr*1.05} ${cx+hr*.6} ${ey+hr*.55}" stroke="#7a4a2a" stroke-width="3" fill="none" opacity=".55"/>`;
+  // helmet: baby = oversized slipping helmet; others fitted with visor up
+  if(st===1){
+    g+=`<path d="M${cx-hr*1.12} ${headCy-hr*.05} Q${cx-hr*1.15} ${headCy-hr*1.35} ${cx} ${headCy-hr*1.4} Q${cx+hr*1.15} ${headCy-hr*1.35} ${cx+hr*1.12} ${headCy-hr*.05} Q${cx} ${headCy-hr*.32} ${cx-hr*1.12} ${headCy-hr*.05}Z" fill="${C.steel}" stroke="${C.steel2}" stroke-width="2" transform="rotate(-9 ${cx} ${headCy})"/>`;
+    g+=`<circle cx="${cx-hr*.2}" cy="${headCy-hr*1.42}" r="${hr*.16}" fill="${C.gold}" transform="rotate(-9 ${cx} ${headCy})"/>`;
+  } else {
+    g+=`<path d="M${cx-hr*1.04} ${headCy-hr*.12} Q${cx-hr*1.06} ${headCy-hr*1.2} ${cx} ${headCy-hr*1.22} Q${cx+hr*1.06} ${headCy-hr*1.2} ${cx+hr*1.04} ${headCy-hr*.12} L${cx+hr*.75} ${headCy-hr*.3} Q${cx} ${headCy-hr*.48} ${cx-hr*.75} ${headCy-hr*.3}Z" fill="${st===5?C.gold:C.steel}" stroke="${C.ink}" stroke-width="1.2"/>`;
+    g+=`<rect x="${cx-hr*.08}" y="${headCy-hr*1.2}" width="${hr*.16}" height="${hr*.8}" fill="${st===5?C.gold2:C.steel2}"/>`;
+    if(st>=3) [-1,1].forEach(d=>g+=`<path d="M${cx+d*hr*1.02} ${headCy-hr*.2} Q${cx+d*hr*1.12} ${headCy+hr*.5} ${cx+d*hr*.75} ${headCy+hr*.85}" stroke="${st===5?C.gold:C.steel}" stroke-width="${hr*.22}" fill="none" stroke-linecap="round"/>`);
+  }
+  if(P.plume){const py=headCy-hr*1.2, pl=18*P.plume;
+    g+=`<path d="M${cx} ${py} Q${cx-pl*.2} ${py-pl*1.2} ${cx-pl*1.3} ${py-pl*.9} Q${cx-pl*.8} ${py-pl*.45} ${cx-pl*1.25} ${py-pl*.1} Q${cx-pl*.5} ${py-pl*.15} ${cx} ${py}Z" fill="${C.crim}" stroke="${C.crim2}" stroke-width="1"/>`;
+    if(st===5) g+=`<path d="M${cx} ${py} Q${cx+pl*.1} ${py-pl*1.1} ${cx+pl*.9} ${py-pl*1.0} Q${cx+pl*.4} ${py-pl*.5} ${cx} ${py}Z" fill="${C.gold}"/>`;}
+  if(st===1){ // pacifier-ish bubble: tiny stick lance + "!" sparkle? keep cute: blanket cape
+    g+=`<text x="${cx+hr*1.2}" y="${headCy-hr*1.2}" font-size="14" fill="${C.gold2}" font-weight="800">z</text><text x="${cx+hr*1.55}" y="${headCy-hr*1.55}" font-size="10" fill="${C.gold2}" font-weight="800">z</text>`;}
+  if(st===5) [[24,40],[170,70],[30,150],[178,165]].forEach(([x,y])=>g+=`<path d="M${x} ${y-7} L${x+2} ${y-2} L${x+7} ${y} L${x+2} ${y+2} L${x} ${y+7} L${x-2} ${y+2} L${x-7} ${y} L${x-2} ${y-2}Z" fill="${C.gold}"/>`);
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+function legend(){
+  const inner = lancer(5,{visor:true}).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+  const W=200,H=250, cx=96, hr=24*.88, bodyH0=52*1.26, bodyW0=44*1.26, hipY0=232-34*1.12, shY0=hipY0-bodyH0, headCy=shY0-hr*.92;
+  let g=`<defs><radialGradient id="aura" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#fff6c7" stop-opacity=".95"/><stop offset=".45" stop-color="#ffd54a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ped" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c2cc"/><stop offset="1" stop-color="#7d8894"/></linearGradient>
+    <linearGradient id="goldA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#f2c230"/><stop offset="1" stop-color="#a8740a"/></linearGradient><linearGradient id="goldB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset="1" stop-color="#b9850c"/></linearGradient><radialGradient id="gem" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#ff8fa3"/><stop offset=".5" stop-color="#c41e3a"/><stop offset="1" stop-color="#5c0a18"/></radialGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  // light rays
+  g+=`<g class="rays">`; for(let k=0;k<16;k++){const a=k*22.5*Math.PI/180, a2=a+0.09, R=170;
+    g+=`<path d="M${cx} 120 L${cx+R*Math.cos(a)} ${120+R*Math.sin(a)} L${cx+R*Math.cos(a2)} ${120+R*Math.sin(a2)}Z" fill="${k%2?'#E8B10D':'#9E1B32'}" opacity="${k%2?.22:.12}"/>`;}
+  g+=`</g><circle class="aura" cx="${cx}" cy="125" r="105" fill="url(#aura)"/>`;
+  // wings
+  [-1,1].forEach(d=>{ for(let f=0;f<4;f++){ const y=118+f*13, len=62-f*10;
+    g+=`<path d="M${cx+d*20} ${y} Q${cx+d*(40+len*.5)} ${y-26+f*4} ${cx+d*(24+len)} ${y-8+f*6} Q${cx+d*(30+len*.6)} ${y+4} ${cx+d*20} ${y+10}Z" fill="${f%2?'#f6d36b':'#fff3c4'}" stroke="#b8860b" stroke-width="1.2"/>`; } });
+  // pedestal
+  g+=`<path d="M${cx-58} 236 L${cx+58} 236 L${cx+48} 222 L${cx-48} 222Z" fill="url(#ped)" stroke="#5e6a75" stroke-width="1.2"/><rect x="${cx-62}" y="236" width="124" height="12" rx="3" fill="#6b7682"/>`;
+  g+=`<text x="${cx}" y="246" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd54a" letter-spacing="2" font-family="Georgia,serif">100%</text>`;
+  // grand double cape behind the knight
+  g+=`<g transform="translate(0 -12)"><path d="M${cx-46} 124 Q${cx-92} 180 ${cx-74} 236 L${cx+70} 236 Q${cx+88} 180 ${cx+44} 124Z" fill="#5c0a18" stroke="url(#goldB)" stroke-width="3"/><path d="M${cx-40} 126 Q${cx-74} 182 ${cx-60} 232 L${cx+56} 232 Q${cx+70} 182 ${cx+38} 126Z" fill="#9E1B32"/></g>`;
+  // the champion, lifted onto the pedestal
+  g+=`<g transform="translate(0 -12)">${inner}`;
+  // ---- epic armor overlay ----
+  const shY=shY0, hipY=hipY0, bW=bodyW0, sh=bodyW0*0.6, lx=cx+bodyW0*.62+10*1.35, gnd=232;
+  // greaves + knee cops
+  [-1,1].forEach(d=>{const x=cx+d*bW*.24; g+=`<path d="M${x-7} ${hipY+10} L${x+7} ${hipY+10} L${x+6} ${gnd-6} L${x-6} ${gnd-6}Z" fill="url(#goldB)" stroke="#7a5506" stroke-width="1.2"/><circle cx="${x}" cy="${hipY+16}" r="6.5" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.2"/><path d="M${x-5} ${gnd-12} L${x+5} ${gnd-12}" stroke="#7a5506" stroke-width="1"/>`;});
+  // tassets
+  [-1,1].forEach(d=>g+=`<path d="M${cx+d*4} ${hipY-6} L${cx+d*bW*.46} ${hipY-6} L${cx+d*bW*.42} ${hipY+12} Q${cx+d*bW*.25} ${hipY+16} ${cx+d*6} ${hipY+10}Z" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.2"/>`);
+  // breastplate
+  g+=`<path d="M${cx-sh*.78} ${shY+6} Q${cx} ${shY-2} ${cx+sh*.78} ${shY+6} L${cx+bW*.42} ${hipY-8} Q${cx} ${hipY+2} ${cx-bW*.42} ${hipY-8}Z" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.6"/>`;
+  g+=`<path d="M${cx} ${shY+4} L${cx} ${hipY-4}" stroke="#a8740a" stroke-width="1.6"/>`;
+  g+=`<circle cx="${cx}" cy="${shY+24}" r="15" fill="none" stroke="#a8740a" stroke-width="1.4"/><path d="M${cx-sh*.5} ${hipY-22} L${cx} ${hipY-14} L${cx+sh*.5} ${hipY-22}" stroke="#a8740a" stroke-width="1.4" fill="none"/>`;
+  // filigree swirls
+  [-1,1].forEach(d=>g+=`<path d="M${cx+d*6} ${shY+14} q${d*10} -2 ${d*14} 8 q${d*2} 6 ${-d*4} 6" stroke="#fff3b0" stroke-width="1.2" fill="none" opacity=".9"/>`);
+  // crimson gem
+  g+=`<path d="M${cx} ${shY+12} L${cx+8} ${shY+24} L${cx} ${shY+36} L${cx-8} ${shY+24}Z" fill="url(#gem)" stroke="#fff3b0" stroke-width="1.4" filter="url(#glow)"/><circle cx="${cx-2.5}" cy="${shY+20}" r="1.8" fill="#fff"/>`;
+  // belt with C buckle
+  g+=`<rect x="${cx-bW*.46}" y="${hipY-12}" width="${bW*.92}" height="7" rx="2" fill="#7a1426" stroke="#E8B10D" stroke-width="1"/><circle cx="${cx}" cy="${hipY-8.5}" r="7" fill="url(#goldA)" stroke="#7a5506"/><text x="${cx}" y="${hipY-5.3}" font-size="9" font-weight="900" text-anchor="middle" fill="#7a1426" font-family="Georgia,serif">C</text>`;
+  // layered spiked pauldrons
+  [-1,1].forEach(d=>{const px=cx+d*(sh-2), py=shY+4;
+    g+=`<path d="M${px-d*4} ${py-12} L${px+d*6} ${py-26} L${px+d*10} ${py-10}Z" fill="url(#goldA)" stroke="#7a5506"/>`;
+    g+=`<path d="M${px+d*8} ${py-8} L${px+d*20} ${py-18} L${px+d*18} ${py-2}Z" fill="url(#goldA)" stroke="#7a5506"/>`;
+    [0,1,2].forEach(k=>g+=`<ellipse cx="${px+d*k*2}" cy="${py+k*6}" rx="${15-k*2}" ry="${10-k}" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.2"/>`);
+    g+=`<circle cx="${px}" cy="${py-1}" r="3" fill="url(#gem)" stroke="#fff3b0" stroke-width=".8"/>`;});
+  // gorget
+  g+=`<path d="M${cx-18} ${shY-2} Q${cx} ${shY+10} ${cx+18} ${shY-2} L${cx+15} ${shY-8} Q${cx} ${shY+2} ${cx-15} ${shY-8}Z" fill="url(#goldB)" stroke="#7a5506"/>`;
+  // lance in front of the shoulder armor: striped shaft, tip and pennant
+  { const hy=shY+bodyH0*.5, tipY=28;
+    g+=`<defs><pattern id="jlL" patternUnits="userSpaceOnUse" width="14" height="14" patternTransform="rotate(38)"><rect width="7" height="14" fill="#E8B10D"/><rect x="7" width="7" height="14" fill="#fff1a8"/></pattern></defs>`;
+    g+=`<path d="M${lx-10} ${hy-8} L${lx-2.5} ${tipY} L${lx+2.5} ${tipY} L${lx+10} ${hy-8}Z" fill="url(#jlL)" stroke="#7a5506" stroke-width="1.2"/>`;
+    g+=`<path d="M${lx-5} ${tipY+2} L${lx} 6 L${lx+5} ${tipY+2}Z" fill="url(#goldA)" stroke="#7a5506" stroke-width="1"/>`;
+    const lp=40, pw=44, ph=26;
+    g+=`<g class="pen"><path d="M${lx} ${lp+18} L${lx-pw} ${lp+18+ph*.35} L${lx-pw*.75} ${lp+18+ph*.5} L${lx-pw} ${lp+18+ph*.75} L${lx} ${lp+18+ph}Z" fill="#9E1B32" stroke="#E8B10D" stroke-width="2"/><text x="${lx-pw*.5}" y="${lp+18+ph*.62}" font-size="13" font-weight="900" fill="#E8B10D" text-anchor="middle" font-family="Georgia,serif">C</text></g>`; }
+  // gold arm reaching to the lance, re-drawn guard, then the gripping gauntlet
+  { const hy=shY+bodyH0*.5, ax=cx+sh-4, ay=shY+12;
+    g+=`<path d="M${ax} ${ay} Q${ax+8} ${hy-2} ${lx-6} ${hy}" stroke="#7a5506" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M${ax} ${ay} Q${ax+8} ${hy-2} ${lx-6} ${hy}" stroke="url(#goldA)" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    g+=`<circle cx="${ax+6}" cy="${(ay+hy)/2+2}" r="5.5" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.2"/>`;
+    const vb=hy-9; g+=`<path d="M${lx-17} ${vb} Q${lx} ${vb+6} ${lx+17} ${vb} L${lx+7} ${vb-22} L${lx-7} ${vb-22}Z" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.5"/><ellipse cx="${lx}" cy="${vb+1}" rx="17" ry="4" fill="none" stroke="#7a5506" stroke-width="1.5"/>`; }
+  // gauntlet on lance hand
+  { const hy=shY+bodyH0*.5; g+=`<rect x="${lx-9}" y="${hy-7}" width="18" height="15" rx="6" fill="url(#goldA)" stroke="#7a5506" stroke-width="1.2"/>`; [0,1,2].forEach(k=>g+=`<line x1="${lx-8}" y1="${hy-3+k*4}" x2="${lx+8}" y2="${hy-3+k*4}" stroke="#a8740a" stroke-width="1.2"/>`); }
+  // radiant kite shield over the old one
+  { const sx=cx-sh-6*1.15, sy=shY+bodyH0*.14, sw=36, shh=50;
+    g+=`<path d="M${sx-sw/2} ${sy} Q${sx} ${sy-8} ${sx+sw/2} ${sy} L${sx+sw/2} ${sy+shh*.45} Q${sx+sw/2} ${sy+shh*.8} ${sx} ${sy+shh} Q${sx-sw/2} ${sy+shh*.8} ${sx-sw/2} ${sy+shh*.45}Z" fill="#9E1B32" stroke="url(#goldA)" stroke-width="4"/>`;
+    for(let k=0;k<8;k++){const a=k*45*Math.PI/180; g+=`<line x1="${sx}" y1="${sy+shh*.42}" x2="${sx+13*Math.cos(a)}" y2="${sy+shh*.42+13*Math.sin(a)}" stroke="#E8B10D" stroke-width="2" opacity=".8"/>`;}
+    g+=`<circle cx="${sx}" cy="${sy+shh*.42}" r="9" fill="url(#goldA)" stroke="#7a5506"/><text x="${sx}" y="${sy+shh*.42+4.5}" font-size="12" font-weight="900" text-anchor="middle" fill="#7a1426" font-family="Georgia,serif">C</text>`; }
+  // glowing lance tip
+  g+=`<circle class="tipglow" cx="${lx}" cy="12" r="6" fill="#fff6c7" filter="url(#glow)"/>`;
+  // glowing eyes
+  [-1,1].forEach(d=>g+=`<circle cx="${cx+d*hr*.35}" cy="${headCy+hr*.03}" r="${hr*.16}" fill="#fff3a0" filter="url(#glow)"/>`);
+  // crown on the helmet
+  const ty=headCy-hr*1.28;
+  g+=`<path d="M${cx-hr*.95} ${ty+4} L${cx-hr*.8} ${ty-14} L${cx-hr*.4} ${ty-4} L${cx} ${ty-20} L${cx+hr*.4} ${ty-4} L${cx+hr*.8} ${ty-14} L${cx+hr*.95} ${ty+4}Z" fill="#E8B10D" stroke="#8a6508" stroke-width="1.5"/>`;
+  [[-.8,-14],[0,-20],[.8,-14]].forEach(([x,y])=>g+=`<circle cx="${cx+hr*x}" cy="${ty+y}" r="2.6" fill="#9E1B32" stroke="#fff" stroke-width=".8"/>`);
+  g+=`</g>`;
+  // sparkles
+  [[18,30,9],[182,36,8],[14,150,7],[188,160,9],[40,80,5],[160,96,6],[100,14,7]].forEach(([x,y,r],i)=>g+=`<path class="spark" style="animation-delay:${i*.27}s" d="M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28}Z" fill="#E8B10D" filter="url(#glow)"/>`);
+  return `<svg viewBox="0 0 ${W} ${H}" style="overflow:hidden">${g}</svg>`;
+}
+
+function horseG(st, hx, gy, s, noText){
+  const P={3:{col:'#8a5a3b',dark:'#5e3b25',bard:'blanket'},4:{col:'#3d3a40',dark:'#1f1d22',bard:'crimson'},5:{col:'#f2efe8',dark:'#c8c1b2',bard:'gold'},6:{col:'#ffffff',dark:'#e7dcc0',bard:'gold'}}[st];
+  const hy=gy-62*s; let g='';
+  const gold=`url(#hg${st})`;
+  g+=`<defs><linearGradient id="hg${st}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#f2c230"/><stop offset="1" stop-color="#a8740a"/></linearGradient></defs>`;
+  g+=`<ellipse cx="${hx}" cy="${gy+3}" rx="${62*s}" ry="${6}" fill="#000" opacity=".12"/>`;
+  if(st===6) for(let f=0;f<4;f++){ const y=hy-16*s+f*9*s, len=(80-f*14)*s; g+=`<path d="M${hx-4*s} ${y} Q${hx-30*s-len*.3} ${y-44*s+f*6*s} ${hx-16*s-len} ${y-34*s+f*8*s} Q${hx-24*s-len*.5} ${y-6*s} ${hx-4*s} ${y+8*s}Z" fill="${f%2?'#f6d36b':'#fff3c4'}" stroke="#b8860b" stroke-width="1.2"/>`; }
+  g+=`<path d="M${hx-48*s} ${hy-8*s} Q${hx-70*s} ${hy+4*s} ${hx-64*s} ${hy+36*s} Q${hx-56*s} ${hy+12*s} ${hx-44*s} ${hy+2*s}Z" fill="${P.dark}" class="tail"/>`;
+  [[-36,0],[-22,3],[24,-2],[38,0]].forEach(([lx,a],i)=>{const x=hx+lx*s,y=hy+10*s; g+=`<g transform="rotate(${a} ${x} ${y})"><rect x="${x-4.5*s}" y="${y}" width="${9*s}" height="${42*s}" rx="${4.5*s}" fill="${i%2?P.col:P.dark}"/><rect x="${x-5.5*s}" y="${y+36*s}" width="${11*s}" height="${7*s}" rx="2" fill="${st>=5?'#E8B10D':'#2b2b2b'}"/></g>`;});
+  g+=`<ellipse cx="${hx}" cy="${hy}" rx="${54*s}" ry="${25*s}" fill="${P.col}" stroke="${P.dark}" stroke-width="1"/>`;
+  g+=`<path d="M${hx+32*s} ${hy-12*s} L${hx+46*s} ${hy-56*s} L${hx+64*s} ${hy-52*s} L${hx+52*s} ${hy-2*s}Z" fill="${P.col}"/>`;
+  const hcx=hx+66*s, hcy=hy-56*s;
+  g+=`<ellipse cx="${hcx}" cy="${hcy}" rx="${19*s}" ry="${10.5*s}" fill="${P.col}" transform="rotate(40 ${hcx} ${hcy})"/>`;
+  g+=`<path d="M${hx+50*s} ${hy-68*s} L${hx+54*s} ${hy-82*s} L${hx+59*s} ${hy-67*s}Z" fill="${P.col}"/>`;
+  g+=`<path d="M${hx+52*s} ${hy-70*s} Q${hx+36*s} ${hy-46*s} ${hx+34*s} ${hy-12*s}" stroke="${P.dark}" stroke-width="${7*s}" fill="none" stroke-linecap="round"/>`;
+  g+=`<path d="M${hx+58*s} ${hy-64*s} L${hx+74*s} ${hy-46*s}" stroke="#7a1426" stroke-width="${2.5*s}"/>`;
+  if(P.bard==='blanket') g+=`<path d="M${hx-26*s} ${hy-24*s} L${hx+18*s} ${hy-24*s} L${hx+24*s} ${hy+12*s} L${hx-30*s} ${hy+12*s}Z" fill="#9E1B32" stroke="#E8B10D" stroke-width="${2*s}"/><path d="M${hx-14*s} ${hy-30*s} Q${hx-4*s} ${hy-36*s} ${hx+8*s} ${hy-30*s} L${hx+6*s} ${hy-22*s} L${hx-12*s} ${hy-22*s}Z" fill="#6b4a2b"/>`;
+  else { const bc=P.bard==='gold'?gold:'#9E1B32', tr=P.bard==='gold'?'#7a5506':'#E8B10D', plate=P.bard==='gold'?gold:'#c3ccd6';
+    g+=`<path d="M${hx-50*s} ${hy-6*s} Q${hx} ${hy-34*s} ${hx+48*s} ${hy-8*s} L${hx+44*s} ${hy+22*s} Q${hx+30*s} ${hy+30*s} ${hx+18*s} ${hy+22*s} Q${hx+4*s} ${hy+32*s} ${hx-10*s} ${hy+22*s} Q${hx-24*s} ${hy+32*s} ${hx-46*s} ${hy+20*s}Z" fill="${bc}" stroke="${tr}" stroke-width="${2.5*s}"/>`;
+    g+=`<circle cx="${hx}" cy="${hy+5*s}" r="${11*s}" fill="${P.bard==='gold'?'#9E1B32':'#E8B10D'}" stroke="${tr}" stroke-width="1.5"/>${noText?'':`<text x="${hx}" y="${hy+10*s}" font-size="${14*s}" font-weight="900" text-anchor="middle" fill="${P.bard==='gold'?'#ffd54a':'#7a1426'}" font-family="Georgia,serif">C</text>`}`;
+    g+=`<g transform="rotate(40 ${hcx} ${hcy})"><path d="M${hcx-15*s} ${hcy-9.5*s} L${hcx+14*s} ${hcy-6*s} Q${hcx+19*s} ${hcy} ${hcx+14*s} ${hcy+4*s} L${hcx-15*s} ${hcy+2*s}Z" fill="${plate}" stroke="#1d2b36" stroke-width="1"/></g>`;
+    for(let k=0;k<3;k++) g+=`<path d="M${hx+37*s+k*4*s} ${hy-18*s-k*13*s} l${12*s} ${-3*s} l${2*s} ${10*s} l${-12*s} ${3*s}Z" fill="${plate}" stroke="#1d2b36" stroke-width=".8"/>`;
+    if(st>=5) g+=`<path d="M${hx+52*s} ${hy-72*s} l2 -12 l4 11Z" fill="#E8B10D"/>`; }
+  g+=`<circle cx="${hcx+2*s}" cy="${hcy-4*s}" r="${2.2*s}" fill="#1d2b36"/>`;
+  return g;
+}
+const horseC=(st,hx,gy,s)=> st>=4 ? `<text x="${hx}" y="${gy-62*s+10*s}" font-size="${14*s}" font-weight="900" text-anchor="middle" fill="${st>=5?'#ffd54a':'#7a1426'}" font-family="Georgia,serif">C</text>` : '';
+const mirrorHorse=(st,hx,gy,s,dy)=>`<g transform="translate(${2*hx} ${dy||0}) scale(-1 1)">${horseG(st,hx,gy,s,true)}</g><g transform="translate(0 ${dy||0})">${horseC(st,hx,gy,s)}</g>`;
+const knightInner=st=>lancer(st,{visor:true}).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'');
+function optBehind(st){ const hx=150,gy=226,s=st===3?.82:st===4?.88:.92;
+    const star=(x,y,r,i)=>`<path class="spark" style="animation-delay:${i*.23}s" d="M${x} ${y-r} L${x+r*.28} ${y-r*.28} L${x+r} ${y} L${x+r*.28} ${y+r*.28} L${x} ${y+r} L${x-r*.28} ${y+r*.28} L${x-r} ${y} L${x-r*.28} ${y-r*.28}Z" fill="#E8B10D" stroke="#fff3b0" stroke-width=".6"/>`;
+  const sp = st===5 ? [[22,52,8],[58,18,5],[150,24,7],[228,52,9],[252,128,6],[206,96,5],[26,164,7],[120,70,4],[244,196,5],[14,108,5]].map((p,i)=>star(...p,i)).join('') : '';
+  return `<svg viewBox="0 0 270 250"><g class="hs">${horseG(st,hx-4,gy,s)}</g><g class="kn"><g transform="translate(-6 4)">${knightInner(st)}</g></g>${sp}</svg>`; }
+function legendBehind(){
+  let svg=legend().replace('viewBox="0 0 200 250"','viewBox="-8 0 250 250"');
+  const hx=150, gy=232, s=.95;
+  const ped=`<path d="M40 236 L224 236 L214 222 L50 222Z" fill="url(#ped)" stroke="#5e6a75" stroke-width="1.2"/><rect x="34" y="236" width="196" height="12" rx="3" fill="#6b7682"/><text x="132" y="246" text-anchor="middle" font-size="10" font-weight="900" fill="#ffd54a" letter-spacing="2" font-family="Georgia,serif">100%</text>`;
+  svg=svg.replace('<g transform="translate(0 -12)">', ped+`<g class="hs"><g transform="translate(0 -12)">${horseG(6,128,gy,.95)}</g></g>`+'<g class="kn"><g transform="translate(0 -12)">').replace(/<\/svg>$/,'</g></svg>');
+  return svg;
+}
+
+
+  return function (st) {
+    if (st >= 6) return legendBehind();
+    if (st >= 3) return optBehind(st);
+    return `<svg viewBox="${st === 1 ? '45 105 120 135' : '30 80 150 165'}" role="img" aria-label="Lancer mascot"><g class="kn">${knightInner(st)}</g></svg>`;
+  };
+})();
+function lancerStage(pct) { return LANCER_STAGES.find(s => pct >= s[0]); }
+function lancerCardHTML(pct) {
+  const s = lancerStage(pct), i = LANCER_STAGES.indexOf(s), next = i > 0 ? LANCER_STAGES[i - 1] : null;
+  const lo = s[0], hi = next ? next[0] : 100;
+  const prog = next ? Math.max(0, Math.min(100, Math.round((pct - lo) / (hi - lo) * 100))) : 100;
+  const msg = !next ? 'Every skill Mastered — you are a <b>Legend of Central</b>!'
+    : next[1] === 6 ? 'Master every skill and pass every Unit Test to become a <b>Legend</b>'
+    : `${hi - pct}% more to become a <b>${next[2]}</b>`;
+  return `<div class="lz-card${s[1] === 6 ? ' lz-legend' : ''}" title="Your Lancer grows as your overall mastery grows">
+    <div class="lz-art" aria-hidden="true">${lancerArt(s[1])}</div>
+    <div class="lz-txt"><div class="lz-k">Your Lancer</div><div class="lz-n">${s[2]}</div>
+      <div class="lz-bar"><i style="width:${prog}%"></i></div><div class="lz-t">${msg}</div></div></div>`;
+}
+
 /* Home page (Ocean design): units stacked vertically with a mastery bar, big % and a mastery label. */
 const MASTERY_BANDS = [[100, 'Mastered', 'm'], [70, 'Proficient', 'p'], [40, 'Familiar', 'f'], [20, 'Basic', 'b'], [0, 'Need More Practice', 'n']];
 function masteryBand(pct) { return MASTERY_BANDS.find(b => pct >= b[0]); }
@@ -7518,7 +7803,7 @@ function renderHome() {
   const overall = skillsPercent(pairs), ob = masteryBand(overall);
   return `<section class="oc-hero"><div><h1>${first ? 'Pick a unit, ' + first + '.' : 'Pick a unit.'}</h1>
       <p>Practice each skill to level it up, then take the Unit Test to reach Mastered.</p></div>
-      ${ids.length ? `<div class="oc-overall" title="Average mastery across all open units (Proficient = 85%, Mastered = 100%)"><div class="oc-ring" style="--p:${overall}"><i>${overall}%</i></div><div><span>Overall</span><b>${ob[1]}</b></div></div>` : ''}</section>
+      ${ids.length ? `<div class="oc-side"><div class="oc-overall" title="Average mastery across all open units (Proficient = 85%, Mastered = 100%)"><div class="oc-ring" style="--p:${overall}"><i>${overall}%</i></div><div><span>Overall</span><b>${ob[1]}</b></div></div>${lancerCardHTML(overall)}</div>` : ''}</section>
     ${ids.length ? '' : '<div class="card"><p style="margin:0">No units are open yet — your teacher will make them available soon, or use the assignment link you were given.</p></div>'}
     <div class="oc-list">${ids.map(uid => {
       const U2 = UNITS[uid], pct = unitPercent(uid), sk = visibleSkills(uid), st = unitState(uid);
