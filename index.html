@@ -682,6 +682,8 @@ const CONFIG = {
   SKILL_SET_LENGTH: { 's1-atom': 10, 's1-electrons': 8, 's1-gases': 8, 's2-lewis': 10, 's2-shapes': 10 },   // skills with longer practice sets (S1.2: 10, S1.3 configurations & spectra: 8, S1.5 ideal gases: 8, S2.2 Lewis structures: 10, S2.2 VSEPR shapes: 10)
   TEST_MIN_QUESTIONS: 25,                              // Unit Test length: 25–30 questions
   TEST_MAX_QUESTIONS: 30,
+  TEST_LENGTH_BY_UNIT: { S2: 35 },                     // units with a fixed Unit Test length (overrides 25–30)
+  TEST_SKILL_COUNTS: { S2: { 's2-ions': 3, 's2-ionic-names': 2, 's2-ionic': 3, 's2-lewis': 4, 's2-shapes': 4, 's2-polarity': 3, 's2-imf': 4, 's2-chromatography': 3, 's2-metallic': 4, 's2-materials': 5 } },   // questions per skill in that unit's test (S2 = 35: 2.1 8, 2.2 18, 2.3 4, 2.4 5)
   VISIBLE_UNITS: 'ALL',                                // units on the home page: 'ALL' or a list like ['S1', 'R1']. If the gradebook is connected, the Settings tab of your Sheet overrides this.                              // a Unit Test has at least this many questions, spread evenly across the skills
   SCHOOL_NAME: '',                                     // optional, shown in the header
   EMAIL_DOMAIN: '',                                    // optional, e.g. 'philasd.org' — students must sign in with an email ending in this domain
@@ -1071,8 +1073,8 @@ const EQ_BANK = [
   ['decomposition', [[2,'H2O2']], [[2,'H2O'],[1,'O2']]], ['decomposition', [[2,'Pb(NO3)2']], [[2,'PbO'],[4,'NO2'],[1,'O2']]],
   ['metal + acid', [[2,'Al'],[6,'HCl']], [[2,'AlCl3'],[3,'H2']]], ['metal + acid', [[1,'Zn'],[2,'HCl']], [[1,'ZnCl2'],[1,'H2']]],
   ['metal + water', [[2,'Na'],[2,'H2O']], [[2,'NaOH'],[1,'H2']]], ['metal + water', [[1,'Ca'],[2,'H2O']], [[1,'Ca(OH)2'],[1,'H2']]],
-  ['neutralisation', [[1,'H2SO4'],[2,'NaOH']], [[1,'Na2SO4'],[2,'H2O']]], ['neutralisation', [[1,'Ca(OH)2'],[2,'HNO3']], [[1,'Ca(NO3)2'],[2,'H2O']]],
-  ['neutralisation', [[3,'KOH'],[1,'H3PO4']], [[1,'K3PO4'],[3,'H2O']]], ['carbonate + acid', [[1,'Na2CO3'],[2,'HCl']], [[2,'NaCl'],[1,'H2O'],[1,'CO2']]],
+  ['neutralization', [[1,'H2SO4'],[2,'NaOH']], [[1,'Na2SO4'],[2,'H2O']]], ['neutralization', [[1,'Ca(OH)2'],[2,'HNO3']], [[1,'Ca(NO3)2'],[2,'H2O']]],
+  ['neutralization', [[3,'KOH'],[1,'H3PO4']], [[1,'K3PO4'],[3,'H2O']]], ['carbonate + acid', [[1,'Na2CO3'],[2,'HCl']], [[2,'NaCl'],[1,'H2O'],[1,'CO2']]],
   ['carbonate + acid', [[1,'CaCO3'],[2,'HCl']], [[1,'CaCl2'],[1,'H2O'],[1,'CO2']]], ['reduction of a metal oxide', [[1,'Fe2O3'],[3,'CO']], [[2,'Fe'],[3,'CO2']]],
   ['reduction of a metal oxide', [[1,'Fe2O3'],[2,'Al']], [[1,'Al2O3'],[2,'Fe']]], ['reduction of a metal oxide', [[1,'Fe3O4'],[4,'H2']], [[3,'Fe'],[4,'H2O']]],
   ['precipitation', [[2,'AgNO3'],[1,'CaCl2']], [[2,'AgCl'],[1,'Ca(NO3)2']]], ['precipitation', [[1,'BaCl2'],[1,'Na2SO4']], [[1,'BaSO4'],[2,'NaCl']]],
@@ -1103,9 +1105,9 @@ const EQ_BANK = [
   ['metal + acid', [[2,'Al'],[3,'H2SO4']], [[1,'Al2(SO4)3'],[3,'H2']]], ['metal + acid', [[1,'Mg'],[2,'CH3COOH']], [[1,'Mg(CH3COO)2'],[1,'H2']]],
   ['metal + water', [[2,'K'],[2,'H2O']], [[2,'KOH'],[1,'H2']]], ['metal + water', [[2,'Li'],[2,'H2O']], [[2,'LiOH'],[1,'H2']]],
   ['metal + water', [[1,'Mg'],[1,'H2O']], [[1,'MgO'],[1,'H2']]], ['metal + water', [[3,'Fe'],[4,'H2O']], [[1,'Fe3O4'],[4,'H2']]],
-  ['neutralisation', [[1,'HCl'],[1,'KOH']], [[1,'KCl'],[1,'H2O']]], ['neutralisation', [[2,'HCl'],[1,'Ba(OH)2']], [[1,'BaCl2'],[2,'H2O']]],
-  ['neutralisation', [[3,'H2SO4'],[2,'Al(OH)3']], [[1,'Al2(SO4)3'],[6,'H2O']]], ['neutralisation', [[2,'H3PO4'],[3,'Ca(OH)2']], [[1,'Ca3(PO4)2'],[6,'H2O']]],
-  ['neutralisation', [[1,'CH3COOH'],[1,'NaOH']], [[1,'CH3COONa'],[1,'H2O']]], ['neutralisation', [[1,'H2SO4'],[2,'NH3']], [[1,'(NH4)2SO4']]],
+  ['neutralization', [[1,'HCl'],[1,'KOH']], [[1,'KCl'],[1,'H2O']]], ['neutralization', [[2,'HCl'],[1,'Ba(OH)2']], [[1,'BaCl2'],[2,'H2O']]],
+  ['neutralization', [[3,'H2SO4'],[2,'Al(OH)3']], [[1,'Al2(SO4)3'],[6,'H2O']]], ['neutralization', [[2,'H3PO4'],[3,'Ca(OH)2']], [[1,'Ca3(PO4)2'],[6,'H2O']]],
+  ['neutralization', [[1,'CH3COOH'],[1,'NaOH']], [[1,'CH3COONa'],[1,'H2O']]], ['neutralization', [[1,'H2SO4'],[2,'NH3']], [[1,'(NH4)2SO4']]],
   ['metal oxide + acid', [[1,'CuO'],[1,'H2SO4']], [[1,'CuSO4'],[1,'H2O']]], ['metal oxide + acid', [[1,'Fe2O3'],[6,'HCl']], [[2,'FeCl3'],[3,'H2O']]],
   ['metal oxide + acid', [[1,'MgO'],[2,'HNO3']], [[1,'Mg(NO3)2'],[1,'H2O']]], ['metal oxide + acid', [[1,'Al2O3'],[6,'HNO3']], [[2,'Al(NO3)3'],[3,'H2O']]],
   ['carbonate + acid', [[1,'K2CO3'],[1,'H2SO4']], [[1,'K2SO4'],[1,'H2O'],[1,'CO2']]], ['carbonate + acid', [[1,'MgCO3'],[2,'HNO3']], [[1,'Mg(NO3)2'],[1,'H2O'],[1,'CO2']]],
@@ -1188,16 +1190,16 @@ const UNITS = {
     id: 'S2', code: 'Structure 2', title: 'Models of Bonding and Structure',
     blurb: 'Ionic, covalent and metallic bonding, molecular shapes, polarity and intermolecular forces.',
     skills: [
-      { id: 's2-ions', name: 'Ions & the ionic bond', ref: 'S2.1', desc: 'Ion charges, cations and anions, ionic vs covalent bonding' },
+      { id: 's2-ions', name: 'Ions & the ionic bond', ref: 'S2.1', desc: 'Ion charges (incl. transition metals), cations and anions, ionic vs covalent bonding' },
       { id: 's2-ionic-names', name: 'Naming ionic compounds & formulas', ref: 'S2.1', desc: 'Names, formulas, Roman numerals and polyatomic ions' },
       { id: 's2-ionic', name: 'Lattice enthalpy & ionic properties', ref: 'S2.1', desc: 'Ionic lattices, lattice enthalpy, melting point and conductivity' },
       { id: 's2-lewis', name: 'Building Lewis structures', ref: 'S2.2', desc: 'Bonds, lone pairs, octets and coordination bonds' },
       { id: 's2-shapes', name: 'Molecular shapes (VSEPR)', ref: 'S2.2', desc: 'Shapes and bond angles from Lewis structures, incl. larger molecules' },
       { id: 's2-polarity', name: 'Bond & molecular polarity', ref: 'S2.2', desc: 'Electronegativity and symmetry' },
-      { id: 's2-imf', name: 'Intermolecular forces', ref: 'S2.2', desc: 'London, dipole–dipole, hydrogen bonding' },
+      { id: 's2-imf', name: 'Intermolecular forces', ref: 'S2.2', desc: 'London, dipole–induced dipole, dipole–dipole, hydrogen bonding' },
       { id: 's2-chromatography', name: 'Chromatography', ref: 'S2.2', desc: 'Rf values, polarity and affinity for the stationary and mobile phases' },
       { id: 's2-metallic', name: 'Metallic bonding', ref: 'S2.3', desc: 'Cations and delocalized electrons; charge and radius set bond strength' },
-      { id: 's2-materials', name: 'Bonding triangle, alloys & polymers', ref: 'S2.4', desc: 'Bonding continuum, alloys, addition polymers, structure from properties' }
+      { id: 's2-materials', name: 'Bonding triangle, alloys & polymers', ref: 'S2.4', desc: 'Bonding continuum, alloys, polymers and plastics, covalent networks (S2.2.7), structure from properties' }
     ]
   },
   R1: {
@@ -1206,11 +1208,12 @@ const UNITS = {
     skills: [
       { id: 'r1-profiles', name: 'Exo/endothermic & energy profiles', ref: 'R1.1', desc: 'Sign of ΔH, energy profiles and relative stability' },
       { id: 'r1-thermochem', name: 'Heat from reacting amounts', ref: 'R1.1', desc: 'Stoichiometry with ΔH: heat ↔ mass' },
-      { id: 'r1-calorimetry', name: 'Calorimetry in solution', ref: 'R1.1', desc: 'q = mcΔT: neutralisation, dissolving, displacement' },
-      { id: 'r1-combustion', name: 'Combustion calorimetry', ref: 'R1.1', desc: 'Spirit burners and heat transfer' },
+      { id: 'r1-calorimetry', name: 'Calorimetry in solution', ref: 'R1.1', desc: 'q = mcΔT: neutralization, dissolving, displacement' },
+      { id: 'r1-combustion', name: 'Combustion calorimetry', ref: 'R1.1', desc: 'ΔHc from spirit-burner data, mass of fuel needed, trends' },
       { id: 'r1-bonds', name: 'Bond enthalpies', ref: 'R1.2', desc: 'ΔH = Σ bonds broken − Σ bonds formed' },
       { id: 'r1-hess', name: "Hess's law", ref: 'R1.2', desc: 'Combining equations to find ΔH' },
-      { id: 'r1-fuels', name: 'Energy from fuels', ref: 'R1.3', desc: 'Specific energy, incomplete combustion, fuel cells' }
+      { id: 'r1-combustion-rxns', name: 'Combustion reactions', ref: 'R1.3', desc: 'R1.3.1–1.3.2: combustion of elements and organic compounds, incomplete combustion, balancing combustion equations' },
+      { id: 'r1-fuels', name: 'Energy from fuels', ref: 'R1.3', desc: 'R1.3.3–1.3.5: fossil fuels, specific energy and energy density, biofuels, fuel cells' }
     ]
   },
   R2: {
@@ -1236,7 +1239,7 @@ const UNITS = {
       { id: 'r3-bronsted', name: 'Brønsted–Lowry acids & bases', ref: 'R3.1', desc: 'Proton donors, acceptors and conjugate pairs' },
       { id: 'r3-ph', name: 'pH and Kw', ref: 'R3.1', desc: 'pH of strong acids, bases and mixtures' },
       { id: 'r3-strength', name: 'Strong and weak acids', ref: 'R3.1', desc: 'Extent of ionization and its evidence' },
-      { id: 'r3-neutralisation', name: 'Neutralisation & pH curves', ref: 'R3.1', desc: 'Titration calculations and curve shapes' },
+      { id: 'r3-neutralisation', name: 'Neutralization & pH curves', ref: 'R3.1', desc: 'Titration calculations and curve shapes' },
       { id: 'r3-oxidation', name: 'Oxidation states & redox', ref: 'R3.2', desc: 'Oxidation states, agents and half-equations' }
     ]
   },
@@ -2143,7 +2146,7 @@ const TEMPLATES = [
     const scenarios = [
       { t: () => { const s = rnd.pick(['ammonium nitrate', 'potassium nitrate', 'ammonium chloride']); const Tf = round(Ti - rnd.dp(2.0, 9.0, 1), 1); return `When solid ${s} is stirred into water, a thermometer in the solution falls from ${fx(Ti, 1)} °C to ${fx(Tf, 1)} °C.`; }, endo: true, why: 'The solution (surroundings) gets colder, so energy is absorbed by the system.' },
       { t: () => { const s = rnd.pick(['anhydrous calcium chloride', 'sodium hydroxide pellets', 'lithium chloride']); const Tf = round(Ti + rnd.dp(3.0, 15.0, 1), 1); return `When ${s} dissolves in water, the temperature of the solution rises from ${fx(Ti, 1)} °C to ${fx(Tf, 1)} °C.`; }, endo: false, why: 'The solution warms up, so energy is released by the system to the surroundings.' },
-      { t: () => { const Tf = round(Ti + rnd.dp(3.0, 12.0, 1), 1); return `Dilute hydrochloric acid is mixed with sodium hydroxide solution in a polystyrene cup; the temperature rises from ${fx(Ti, 1)} °C to ${fx(Tf, 1)} °C.`; }, endo: false, why: 'Neutralisation releases energy, warming the solution.' },
+      { t: () => { const Tf = round(Ti + rnd.dp(3.0, 12.0, 1), 1); return `Dilute hydrochloric acid is mixed with sodium hydroxide solution in a polystyrene cup; the temperature rises from ${fx(Ti, 1)} °C to ${fx(Tf, 1)} °C.`; }, endo: false, why: 'Neutralization releases energy, warming the solution.' },
       { t: () => 'Calcium carbonate only decomposes into calcium oxide and carbon dioxide while it is being strongly and continuously heated.', endo: true, why: 'A continuous supply of energy is needed, so the reaction absorbs energy.' },
       { t: () => 'Magnesium ribbon burns in air with a brilliant white flame, releasing heat and light.', endo: false, why: 'Combustion releases energy to the surroundings.' },
       { t: () => 'Ice cubes placed on a metal tray melt, and the tray feels cold to the touch.', endo: true, why: 'Melting requires energy to overcome intermolecular forces; the system absorbs heat from the tray.' },
@@ -2175,8 +2178,8 @@ const TEMPLATES = [
   verified: false,
   originalityNote: 'Original generator: random enthalpy levels for reactants, transition state and products; diagram drawn from the numbers; asks for ΔH, forward Ea or reverse Ea.',
   generate: function () {
-    const hR = rnd.int(4, 60) * 5;
     const dH = (Math.random() < 0.5 ? -1 : 1) * rnd.int(6, 50) * 5;
+    const hR = rnd.int(4, 60) * 5 + (dH < 0 ? -dH : 0);   // exothermic: start high enough that every level stays positive
     const hP = hR + dH;
     const hT = Math.max(hR, hP) + rnd.int(6, 40) * 5;
     const ask = rnd.pick(['dH', 'eaF', 'eaR']);
@@ -2199,7 +2202,7 @@ const TEMPLATES = [
 /* R1.1 Calorimetry in solution */
 {
   id: 'r1-neutralisation',
-  unit: 'R1', skill: 'r1-calorimetry', title: 'Enthalpy of neutralisation (coffee-cup calorimeter)', command: 'Calculate',
+  unit: 'R1', skill: 'r1-calorimetry', title: 'Enthalpy of neutralization (coffee-cup calorimeter)', command: 'Calculate',
   verified: true,
   originalityNote: 'Original generator: random strong acid/base pair, concentrations, volumes (including unequal amounts so students must find the limiting reactant) and initial temperature; ΔT is derived from a realistic experimental ΔH.',
   generate: function () {
@@ -2223,7 +2226,7 @@ const TEMPLATES = [
       inputs: { acid: acid.f, c_acid: ca, V_acid: Va, base: base.f, c_base: cb, V_base: Vb, T_initial: Ti, T_final: Tf },
       html: `<p>${fx(Va, 1)} ${U.cm3} of ${fmt(ca, 3)} ${U.moldm3} ${acid.name} and ${fx(Vb, 1)} ${U.cm3} of ${fmt(cb, 3)} ${U.moldm3} ${base.name}, both initially at ${fx(Ti, 1)} °C, are mixed in a polystyrene cup. The highest temperature reached is ${fx(Tf, 1)} °C.</p>
              <div class="eq">${chem(acid.f)}(aq) + ${chem(base.f)}(aq) → ${chem(base.cat + acid.an)}(aq) + ${chem('H2O')}(l)</div>
-             <p>${cmd('Calculate')} the enthalpy change of neutralisation, in ${U.kJmol}.</p>
+             <p>${cmd('Calculate')} the enthalpy change of neutralization, in ${U.kJmol}.</p>
              <p class="note">Assume the solutions have a density of 1.00 ${U.gcm3} and a specific heat capacity of 4.18 ${U.JgK}, and that no heat is lost.</p>`,
       answerType: 'numeric', answer: dH, answerUnit: U.kJmol, sf: 3, unitFactorNote: 'Check your energy units: q = mcΔT gives joules, but the answer must be in kJ mol<sup>−1</sup>.',
       hint1: `<b><i>q</i> = <i>mc</i>Δ<i>T</i></b> where <i>m</i> is the <i>total</i> mass of solution. Then ΔH = −<i>q</i> / <i>n</i>, where <i>n</i> is the amount of water formed — set by the limiting reactant. An exothermic change has a negative ΔH.`,
@@ -2362,8 +2365,7 @@ const TEMPLATES = [
       solution: steps([
         `Δ<i>T</i> = ${fx(dT, 1)} K; <i>q</i> = ${fx(Vw, 1)} × 4.18 × ${fx(dT, 1)} = ${fmt(q, 4)} J = ${fmt(q / 1000, 4)} kJ`,
         `Mass burned = ${dm.toFixed(2)} g; <i>n</i> = ${dm.toFixed(2)} ÷ ${M.toFixed(2)} = ${fmt(n, 4)} mol`,
-        `ΔH<sub>c</sub> = −${fmt(q / 1000, 4)} ÷ ${fmt(n, 4)} = <b>${fmt(dH, 3)} ${U.kJmol}</b>`,
-        `This is less exothermic than the data-booklet value (${minus(a.dHc)} ${U.kJmol}) mainly because of heat loss to the surroundings and incomplete combustion.`
+        `ΔH<sub>c</sub> = −${fmt(q / 1000, 4)} ÷ ${fmt(n, 4)} = <b>${fmt(dH, 3)} ${U.kJmol}</b>`
       ])
     };
   }
@@ -2563,7 +2565,7 @@ const TEMPLATES = [
 },
 {
   id: 'r1-combustion-oxygen',
-  unit: 'R1', skill: 'r1-fuels', title: 'Oxygen needed for complete or incomplete combustion', command: 'Deduce',
+  unit: 'R1', skill: 'r1-combustion-rxns', title: 'Oxygen needed for complete or incomplete combustion', command: 'Deduce',
   verified: false,
   originalityNote: 'Original generator: 13 hydrocarbons and alcohols × three combustion types (to CO2, to CO, to C); student must balance the equation mentally.',
   generate: function () {
@@ -2586,10 +2588,99 @@ const TEMPLATES = [
   }
 },
 {
-  id: 'r1-fuel-concepts',
-  unit: 'R1', skill: 'r1-fuels', title: 'Fuel cells, incomplete combustion and biofuels', command: 'Identify',
+  id: 'r1-balance-combustion',
+  unit: 'R1', skill: 'r1-combustion-rxns', title: 'Balancing combustion equations (complete, incomplete and elements)', command: 'Deduce',
   verified: false,
-  originalityNote: 'Original concept items written for this app: 10 stems with shuffled options and randomized applied contexts.',
+  originalityNote: 'Original generator: complete combustion, incomplete combustion (to CO or to C) of 13 hydrocarbons and alcohols, and combustion of 9 metals and non-metals; coefficient boxes; every answer checked by counting atoms.',
+  generate: function () {
+    let r, p, ans, kind;
+    const roll = Math.random();
+    if (roll < 0.8) {
+      const F = rnd.pick(FUELS);
+      const type = roll < 0.42 ? 'complete' : roll < 0.66 ? 'co' : 'c';
+      const o2 = type === 'complete' ? F.x + F.y / 4 - F.z / 2 : type === 'co' ? F.x / 2 + F.y / 4 - F.z / 2 : F.y / 4 - F.z / 2;
+      let co = [1, o2, F.x, F.y / 2];
+      const k = co.every(Number.isInteger) ? 1 : co.every(v => Number.isInteger(v * 2)) ? 2 : 4;
+      co = co.map(v => v * k);
+      const g = co.reduce((a, b) => gcd(a, b));
+      ans = co.map(v => v / g);
+      r = [F.f, 'O2']; p = [type === 'complete' ? 'CO2' : type === 'co' ? 'CO' : 'C', 'H2O'];
+      kind = type === 'complete' ? `complete combustion of ${F.name}, ${chem(F.f)}, in plentiful oxygen` : type === 'co' ? `incomplete combustion of ${F.name}, ${chem(F.f)}, forming carbon monoxide` : `incomplete combustion of ${F.name}, ${chem(F.f)}, in very limited oxygen, forming soot (carbon)`;
+    } else {
+      const E = rnd.pick([['magnesium', ['Mg', 'O2'], ['MgO'], [2, 1, 2]], ['aluminium', ['Al', 'O2'], ['Al2O3'], [4, 3, 2]], ['sodium', ['Na', 'O2'], ['Na2O'], [4, 1, 2]],
+        ['lithium', ['Li', 'O2'], ['Li2O'], [4, 1, 2]], ['calcium', ['Ca', 'O2'], ['CaO'], [2, 1, 2]], ['iron', ['Fe', 'O2'], ['Fe2O3'], [4, 3, 2]],
+        ['hydrogen', ['H2', 'O2'], ['H2O'], [2, 1, 2]], ['phosphorus', ['P4', 'O2'], ['P4O10'], [1, 5, 1]], ['carbon (in limited oxygen)', ['C', 'O2'], ['CO'], [2, 1, 2]]]);
+      r = E[1]; p = E[2]; ans = E[3]; kind = `combustion of ${E[0]}`;
+    }
+    const chk = balanceCheck(r, p, ans);
+    const all = r.concat(p);
+    const revealI = ans.indexOf(Math.max.apply(null, ans));
+    return {
+      inputs: { reactants: r, products: p, type: plain(kind) },
+      html: `<p>The equation below represents the <b>${kind}</b>.</p><p>${cmd('Deduce')} the balanced equation by entering the coefficient in front of each reactant and product. Use the simplest whole numbers, and type <b>1</b> where no coefficient would normally be written.</p>`,
+      answerType: 'coefficients', species: { r, p }, answer: ans, answerText: plain(balancedHTML(r, p, ans)),
+      hint1: r[0].length > 2 && /C/.test(r[0]) ? 'Balance carbon first, then hydrogen (H atoms ÷ 2 = number of H<sub>2</sub>O). Balance oxygen <b>last</b>, because O<sub>2</sub> is an element on its own. If you need half an O<sub>2</sub>, double every coefficient.' : 'Balance the metal or non-metal first, then oxygen. If an odd number of O atoms is needed, double the oxide first.',
+      hint2: `The coefficient in front of ${chem(all[revealI])} is <b>${ans[revealI]}</b>. Use it to balance the rest.`,
+      solution: `<div class="eq">${balancedHTML(r, p, ans)}</div><table><tr><th>Element</th>${chk.els.map(e => '<th>' + e + '</th>').join('')}</tr><tr><td>Atoms on left</td>${chk.els.map(e => '<td>' + chk.L[e] + '</td>').join('')}</tr><tr><td>Atoms on right</td>${chk.els.map(e => '<td>' + chk.R[e] + '</td>').join('')}</tr></table>`
+    };
+  }
+},
+{
+  id: 'r1-combustion-products',
+  unit: 'R1', skill: 'r1-combustion-rxns', title: 'Products and equations of complete and incomplete combustion', command: 'Identify',
+  verified: false,
+  originalityNote: 'Original generator: 13 hydrocarbons and alcohols under plentiful, limited or very limited oxygen; students identify the products or pick the correct balanced equation from four balanced alternatives.',
+  generate: function () {
+    const F = rnd.pick(FUELS), type = rnd.pick(['complete', 'co', 'c']);
+    const NM = F.name[0].toUpperCase() + F.name.slice(1);
+    const cond = { complete: 'a plentiful supply of oxygen', co: 'a limited supply of oxygen', c: 'a very limited supply of oxygen' };
+    const eqFor = t => {
+      const o2 = t === 'complete' ? F.x + F.y / 4 - F.z / 2 : t === 'co' ? F.x / 2 + F.y / 4 - F.z / 2 : t === 'c' ? F.y / 4 - F.z / 2 : F.x - F.z / 2;
+      let co = [1, o2, F.x, F.y / 2];
+      const k = co.every(Number.isInteger) ? 1 : co.every(v => Number.isInteger(v * 2)) ? 2 : 4;
+      co = co.map(v => v * k); const g = co.reduce((a, b) => gcd(a, b)); co = co.map(v => v / g);
+      return balancedHTML([F.f, 'O2'], [t === 'complete' || t === 'h2' ? 'CO2' : t === 'co' ? 'CO' : 'C', t === 'h2' ? 'H2' : 'H2O'], co);
+    };
+    if (Math.random() < 0.5) {
+      const P = { complete: 'Carbon dioxide (CO<sub>2</sub>) and water (H<sub>2</sub>O)', co: 'Carbon monoxide (CO) and water (H<sub>2</sub>O)', c: 'Carbon (C, soot) and water (H<sub>2</sub>O)' };
+      const c = choiceItem(P[type], Object.keys(P).filter(k => k !== type).map(k => P[k]).concat(['Carbon dioxide (CO<sub>2</sub>) and hydrogen (H<sub>2</sub>)']));
+      return {
+        inputs: { fuel: F.f, type, ask: 'products' },
+        html: `<p>${NM}, ${chem(F.f)}, burns in ${cond[type]}.</p><p>${cmd('Identify')} the products of this combustion reaction.</p>`,
+        answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(P[type]),
+        hint1: 'The hydrogen in a fuel always forms water. What happens to the carbon depends on how much oxygen is available.',
+        hint2: 'Plenty of oxygen → CO<sub>2</sub>. Limited oxygen → CO. Very limited oxygen → C (soot).',
+        solution: `<p><b>${P[type]}</b>.</p><div class="eq">${eqFor(type)}</div>`
+      };
+    }
+    const label = { complete: 'complete combustion', co: 'incomplete combustion forming carbon monoxide', c: 'incomplete combustion forming carbon (soot)' };
+    const c = choiceItem(eqFor(type), ['complete', 'co', 'c', 'h2'].filter(t => t !== type).map(eqFor));
+    return {
+      inputs: { fuel: F.f, type, ask: 'equation' },
+      html: `<p>${cmd('Identify')} the balanced equation for the <b>${label[type]}</b> of ${F.name}, ${chem(F.f)}.</p>`,
+      answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(eqFor(type)),
+      hint1: 'All four equations are balanced, so check the products. Water is always formed from the hydrogen in the fuel.',
+      hint2: 'Complete → CO<sub>2</sub> + H<sub>2</sub>O. Incomplete → CO + H<sub>2</sub>O, or C + H<sub>2</sub>O. Hydrogen gas is never a product of combustion.',
+      solution: `<div class="eq">${eqFor(type)}</div><p>This is ${label[type]}.</p>`
+    };
+  }
+},
+concept('r1-combustion-rxn-explain', 'R1', 'r1-combustion-rxns', 'Explain: combustion of elements and incomplete combustion', 'Outline', [
+  ['Which product forms when sulfur burns in excess oxygen, and why is it an environmental problem?', 'Sulfur dioxide, which dissolves in rainwater to form acid rain', ['Sulfur trioxide, which depletes the ozone layer', 'Hydrogen sulfide, which is a greenhouse gas', 'Sulfur dioxide, which causes global dimming only'], 'Burning sulfur-containing fuels releases SO₂; it forms acidic solutions in water.'],
+  ['What is formed when magnesium burns in oxygen?', 'Magnesium oxide, a white ionic solid', ['Magnesium hydroxide', 'Magnesium carbonate', 'Magnesium peroxide gas'], '2Mg(s) + O₂(g) → 2MgO(s).'],
+  ['Explain why nitrogen oxides form in a car engine even though petrol contains no nitrogen.', 'The very high temperature allows nitrogen and oxygen from the air to react', ['Petrol additives contain nitrogen, which is oxidised when the fuel burns', 'Nitrogen is released by the catalytic converter as the exhaust passes through', 'Carbon monoxide in the engine reacts with nitrogen to form nitrogen oxides'], 'N₂(g) + O₂(g) → 2NO(g) only happens at high temperature.'],
+  ['Which product of incomplete combustion reduces the ability of blood to carry oxygen?', 'Carbon monoxide, CO', ['Carbon dioxide, CO<sub>2</sub>', 'Water vapour, H<sub>2</sub>O', 'Nitrogen, N<sub>2</sub>'], 'CO binds strongly to haemoglobin, blocking oxygen transport.'],
+  ['Which product of incomplete combustion forms fine particulates that damage the lungs and blacken buildings?', 'Carbon (soot), C', ['Carbon dioxide, CO<sub>2</sub>', 'Water vapour, H<sub>2</sub>O', 'Oxygen, O<sub>2</sub>'], 'Very limited oxygen leaves unburned carbon as soot particles.'],
+  ['A Bunsen burner gives a yellow, smoky flame when its air hole is closed. Explain why.', 'Less oxygen is available, so incomplete combustion produces glowing soot particles', ['More oxygen is available, so complete combustion makes the flame hotter and brighter', 'The gas is cooler, so it burns more slowly and gives off a yellow colour instead', 'Water vapour is produced, which reflects the light and makes the flame look yellow'], 'A yellow, sooty flame shows unburned carbon glowing; a blue flame shows complete combustion.'],
+  ['Explain why incomplete combustion releases less energy than complete combustion of the same amount of fuel.', 'The carbon is not fully oxidized to CO<sub>2</sub>, so fewer strong C=O bonds are formed', ['Incomplete combustion has a higher activation energy, so less energy is given out overall', 'The water formed is a gas, so it carries more of the energy away from the burning fuel', 'Less oxygen reacts, so fewer of the bonds in the fuel need to be broken in the reaction'], 'Forming CO or C instead of CO₂ means less bond formation, so less energy is released.'],
+  ['Which types of substance can undergo combustion when heated in oxygen?', 'Reactive metals, non-metals and organic compounds', ['Only organic compounds that contain carbon and hydrogen', 'Only metals, because non-metals do not react with oxygen', 'Only gases, because solids cannot mix with oxygen'], 'Combustion is a reaction with oxygen that releases energy: Mg, S, C, H₂ and hydrocarbons all burn.'],
+  ['Hydrogen, H<sub>2</sub>, is described as a “clean” fuel. Which statement explains this?', 'Its only combustion product is water, so no CO<sub>2</sub>, CO or soot forms', ['Its only combustion product is CO<sub>2</sub>, which plants absorb as they grow', 'It burns without oxygen, so it does not use up any oxygen from the air', 'It forms nitrogen oxides only, which are removed by catalytic converters'], '2H₂(g) + O₂(g) → 2H₂O(l): no carbon-containing products.']
+], 'Hydrogen in a fuel always forms water; the carbon forms CO₂, CO or C depending on how much oxygen is available.', 'Plentiful O₂ → CO₂ (blue flame). Limited O₂ → CO (toxic). Very limited O₂ → C (soot, yellow flame). Metals form metal oxides; S forms SO₂.'),
+{
+  id: 'r1-fuel-concepts',
+  unit: 'R1', skill: 'r1-fuels', title: 'Fuel cells, biofuels and climate change', command: 'Identify',
+  verified: false,
+  originalityNote: 'Original concept items written for this app: 8 stems with shuffled options and randomized applied contexts.',
   generate: function () {
     const ctx = rnd.pick(['a hydrogen-powered bus', 'a backup power unit for a hospital', 'a spacecraft', 'a forklift truck in a warehouse']);
     const items = [
@@ -2598,11 +2689,9 @@ const TEMPLATES = [
       { s:`The fuel cell in ${ctx} uses an <b>alkaline</b> electrolyte. Which half-equation occurs at the anode?`, c:'H2 + 2OH^- → 2H2O + 2e^-', d:['H2 → 2H^+ + 2e^-', 'O2 + 2H2O + 4e^- → 4OH^-', '2H2O + 2e^- → H2 + 2OH^-'], why:'Hydrogen is oxidized at the anode; in alkali it reacts with OH⁻ to form water.', eq:true },
       { s:`The fuel cell in ${ctx} uses an <b>alkaline</b> electrolyte. Which half-equation occurs at the cathode?`, c:'O2 + 2H2O + 4e^- → 4OH^-', d:['O2 + 4H^+ + 4e^- → 2H2O', 'H2 + 2OH^- → 2H2O + 2e^-', '4OH^- → O2 + 2H2O + 4e^-'], why:'Oxygen is reduced at the cathode; in alkali it forms OH⁻ ions.', eq:true },
       { s:'A direct methanol fuel cell uses an acidic electrolyte. Which half-equation occurs at the anode?', c:'CH3OH + H2O → CO2 + 6H^+ + 6e^-', d:['CO2 + 6H^+ + 6e^- → CH3OH + H2O', 'O2 + 4H^+ + 4e^- → 2H2O', 'CH3OH → CO2 + 4H^+ + 4e^-'], why:'Methanol is oxidized to CO₂; balancing O with H₂O and H with H⁺ needs 6 electrons.', eq:true },
-      { s:'Which product of incomplete combustion reduces the ability of blood to carry oxygen?', c:'Carbon monoxide', d:['Carbon dioxide', 'Water vapour', 'Nitrogen'], why:'CO binds strongly to haemoglobin, blocking oxygen transport.' },
-      { s:'Which product of incomplete combustion forms fine particulates that damage the lungs and blacken buildings?', c:'Carbon (soot)', d:['Carbon dioxide', 'Water vapour', 'Oxygen'], why:'Very limited oxygen leaves unburned carbon as soot particles.' },
-      { s:'Why can bioethanol be described as (close to) carbon neutral?', c:'The CO<sub>2</sub> released when it burns was absorbed from the atmosphere by plants as they grew', d:['Ethanol contains no carbon atoms', 'Burning ethanol produces no carbon dioxide', 'Ethanol has a higher specific energy than octane'], why:'Photosynthesis removed the same carbon that combustion later returns; farming and processing still release some CO₂, so it is only approximately neutral.' },
-      { s:'What is the main advantage of a hydrogen fuel cell over burning hydrogen in an engine?', c:'It converts chemical energy directly into electrical energy with a higher efficiency', d:['It produces carbon dioxide instead of water', 'It does not need a supply of oxygen', 'It releases more energy per mole of hydrogen'], why:'Fuel cells avoid the heat-engine step, so less energy is wasted as heat. ΔH per mole is the same.' },
-      { s:'Why does burning fossil fuels contribute to climate change?', c:'It releases carbon dioxide that was locked underground for millions of years, increasing atmospheric CO<sub>2</sub>', d:['It removes oxygen from the atmosphere', 'It releases water vapour that destroys the ozone layer', 'Fossil fuels absorb infrared radiation as they burn'], why:'The extra CO₂ is a greenhouse gas that absorbs infrared radiation re-emitted by the Earth.' }
+      { s:'Why can bioethanol be described as (close to) carbon neutral?', c:'The CO<sub>2</sub> released when it burns was absorbed from the atmosphere by plants as they grew', d:['Ethanol contains no carbon atoms, so it cannot form any carbon dioxide', 'Burning ethanol produces only water, with no carbon dioxide at all', 'Ethanol has a higher specific energy than octane, so less of it is burned'], why:'Photosynthesis removed the same carbon that combustion later returns; farming and processing still release some CO₂, so it is only approximately neutral.' },
+      { s:'What is the main advantage of a hydrogen fuel cell over burning hydrogen in an engine?', c:'It converts chemical energy directly into electrical energy with a higher efficiency', d:['It produces carbon dioxide instead of water, which is easier to store', 'It does not need a supply of oxygen, so it can work in a sealed space', 'It releases more energy per mole of hydrogen than burning does'], why:'Fuel cells avoid the heat-engine step, so less energy is wasted as heat. ΔH per mole is the same.' },
+      { s:'Why does burning fossil fuels contribute to climate change?', c:'It releases CO<sub>2</sub> that was locked underground for millions of years, raising atmospheric CO<sub>2</sub>', d:['It removes oxygen from the atmosphere, which warms the planet over time', 'It releases water vapour that destroys the ozone layer and lets more heat in', 'Fossil fuels absorb infrared radiation as they burn, trapping heat in the flame'], why:'The extra CO₂ is a greenhouse gas that absorbs infrared radiation re-emitted by the Earth.' }
     ];
     const it = rnd.pick(items);
     const fmtOpt = o => it.eq ? chem(o) : o;
@@ -2737,7 +2826,7 @@ const TEMPLATES = [
       { s:'Which technique is most suitable for separating ethanol (boiling point 78 °C) from water?', c:'Fractional distillation', d:['Filtration', 'Paper chromatography', 'Crystallization'], why:'The liquids are miscible but have different boiling points, so fractional distillation separates them.' },
       { s:'Which technique would show whether a black ink contains several coloured dyes?', c:'Paper chromatography', d:['Filtration', 'Simple distillation', 'Evaporation'], why:'Dyes with different affinities for the paper and solvent separate into distinct spots.' },
       { s:'Which of these is a homogeneous mixture?', c:'Sodium chloride dissolved in water', d:['Sand in water', 'Oil floating on water', 'Iron filings mixed with sulfur'], why:'A homogeneous mixture has a uniform composition and a single phase throughout.' },
-      { s:'Why does the temperature of a pure solid stay constant while it melts?', c:'The energy absorbed is used to overcome intermolecular forces, not to increase kinetic energy', d:['The particles stop moving while the solid melts', 'Energy is released as the bonds within molecules break', 'The heat source stops transferring energy at the melting point'], why:'During a change of state, the energy supplied increases potential energy (separating particles), so average kinetic energy and temperature stay constant.' },
+      { s:'Why does the temperature of a pure solid stay constant while it melts?', c:'The energy absorbed is used to overcome intermolecular forces, not to increase kinetic energy', d:['The particles stop moving completely while the solid melts into a liquid', 'Energy is released as the covalent bonds within the molecules break apart', 'The heat source stops transferring energy to the sample at the melting point'], why:'During a change of state, the energy supplied increases potential energy (separating particles), so average kinetic energy and temperature stay constant.' },
       { s:`A sample is at ${T} °C. What is this temperature in kelvin?`, c:`${(T + 273).toFixed(0)} K`, d:[`${(T - 273).toFixed(0)} K`, `${T} K`, `${(T + 373).toFixed(0)} K`], why:`T(K) = T(°C) + 273, so ${T} + 273 = ${T + 273} K.` },
       { s:'If the absolute (kelvin) temperature of a gas is doubled, what happens to the average kinetic energy of its particles?', c:'It doubles', d:['It halves', 'It stays the same', 'It increases by a factor of four'], why:'Average kinetic energy is directly proportional to the absolute temperature.' },
       { s:'Which statement best describes the particles in a gas?', c:'Far apart, moving rapidly and randomly, with negligible forces between them', d:['Close together in a regular arrangement, vibrating about fixed positions', 'Close together but able to slide past each other', 'Far apart and stationary'], why:'Gas particles are widely spaced with high kinetic energy and very weak intermolecular forces.' },
@@ -2943,10 +3032,10 @@ const TEMPLATES = [
     const best = uniq.slice().sort((a, b) => (E(b[0]) - E(b[1])) - (E(a[0]) - E(a[1])))[0];
     const items = [
       { s:'Why do the lines in an emission spectrum converge (get closer together)?', c:'The energy levels get closer together at higher energy', d:['Electrons move more slowly at higher energy levels', 'Higher energy levels hold fewer electrons', 'The wavelength of light increases at higher energy'], why:'Energy levels converge as n increases, so the energy differences between neighbouring transitions get smaller.' },
-      { s:'What causes the lines in an atomic emission spectrum?', c:'Electrons falling from higher to lower energy levels, emitting photons of specific energies', d:['Electrons absorbing energy and moving to higher energy levels', 'Protons moving between energy levels in the nucleus', 'Atoms losing electrons completely'], why:'Each line corresponds to a photon released when an excited electron drops to a lower, fixed energy level.' },
-      { s:'How does a line spectrum provide evidence for the structure of the atom?', c:'Only specific frequencies are emitted, so electrons occupy fixed (quantized) energy levels', d:['All frequencies are emitted, so electrons can have any energy', 'The nucleus emits light of a single wavelength', 'It shows that atoms are mostly empty space'], why:'Discrete lines mean only discrete energy differences exist, so energy levels are quantized.' },
+      { s:'What causes the lines in an atomic emission spectrum?', c:'Electrons falling from higher to lower energy levels, emitting photons of specific energies', d:['Electrons absorbing energy and moving up to higher energy levels, giving off light', 'Protons moving between energy levels in the nucleus, emitting specific energies', 'Atoms losing electrons completely, which releases light of every energy'], why:'Each line corresponds to a photon released when an excited electron drops to a lower, fixed energy level.' },
+      { s:'How does a line spectrum provide evidence for the structure of the atom?', c:'Only specific frequencies are emitted, so electrons occupy fixed (quantized) energy levels', d:['All frequencies are emitted, so electrons can have any energy at all', 'The nucleus emits light of one wavelength, so each atom has one energy level', 'It shows that atoms are mostly empty space, so electrons can move freely'], why:'Discrete lines mean only discrete energy differences exist, so energy levels are quantized.' },
       { s:'Compared with a red line, a violet line in an emission spectrum has…', c:'a higher frequency and shorter wavelength', d:['a lower frequency and longer wavelength', 'a higher frequency and longer wavelength', 'the same energy but a shorter wavelength'], why:'Violet light has more energy per photon; higher frequency means shorter wavelength (c = fλ).' },
-      { s:'How does a continuous spectrum differ from a line spectrum?', c:'A continuous spectrum contains all wavelengths in a range; a line spectrum contains only specific wavelengths', d:['A continuous spectrum contains only specific wavelengths', 'A line spectrum contains all colours of visible light', 'There is no difference in the wavelengths present'], why:'White light gives a continuous spectrum; excited atoms emit only discrete wavelengths.' },
+      { s:'How does a continuous spectrum differ from a line spectrum?', c:'A continuous spectrum contains all wavelengths in a range; a line spectrum contains only specific wavelengths', d:['A continuous spectrum contains only specific wavelengths; a line spectrum contains all of them', 'A line spectrum contains all colours of visible light; a continuous one contains a few', 'There is no difference: both contain the same wavelengths, only brighter or dimmer'], why:'White light gives a continuous spectrum; excited atoms emit only discrete wavelengths.' },
       { s:`For a hydrogen atom, which electron transition releases the photon with the <b>highest</b> energy?`, c:`n = ${best[0]} → n = ${best[1]}`, d: uniq.filter(p => p !== best).slice(0, 3).map(p => `n = ${p[0]} → n = ${p[1]}`), why:'Energy levels are much further apart near the nucleus, so transitions ending at lower n — and starting higher — release more energy.' },
       { s:'Which electromagnetic region contains the hydrogen emission lines produced when electrons fall to n = 1?', c:'Ultraviolet', d:['Visible', 'Infrared', 'Radio waves'], why:'Falls to the ground state involve the largest energy gaps, giving ultraviolet photons.' },
       { s:'Why does each metal give its own characteristic colour in a flame test?', c:'Heat excites its electrons; as they fall back, they emit light with energies set by that metal’s energy levels', d:['Heat makes the protons in its nucleus vibrate, and they give off one colour of light as they slow down', 'The flame burns the metal into coloured smoke, and the colour of the smoke depends on its mass', 'Heat breaks the metal ions apart, and the released electrons glow the same colour in every metal'], why:'In the flame, electrons are excited to higher energy levels and emit photons as they return to lower ones. The gaps between energy levels are different for each element, so each metal emits its own wavelengths (colours).' }
@@ -3281,16 +3370,16 @@ const TEMPLATES = [
   generate: function () {
     const ctx = rnd.pick(['magnesium and acid', 'marble chips and acid', 'sodium thiosulfate and acid', 'hydrogen peroxide decomposition']);
     const items = [
-      { s:`Why does increasing the temperature increase the rate of the reaction between ${ctx}?`, c:'A greater proportion of particles have energy equal to or greater than the activation energy', d:['The activation energy decreases', 'The particles become larger and collide more often', 'The total number of particles increases'], why:'The main effect of temperature is that more collisions have E ≥ Ea; collision frequency also rises slightly.' },
-      { s:'How does a catalyst increase the rate of a reaction?', c:'It provides an alternative reaction pathway with a lower activation energy', d:['It increases the kinetic energy of the particles', 'It shifts the equilibrium towards the products', 'It increases the enthalpy change of the reaction'], why:'A lower Ea means more particles have enough energy to react; the catalyst is not used up and ΔH is unchanged.' },
+      { s:`Why does increasing the temperature increase the rate of the reaction between ${ctx}?`, c:'A greater proportion of particles have energy equal to or greater than the activation energy', d:['The activation energy decreases, so more of the collisions are successful', 'The particles expand when heated, so they collide with each other more often', 'The total number of particles increases, so there are more collisions'], why:'The main effect of temperature is that more collisions have E ≥ Ea; collision frequency also rises slightly.' },
+      { s:'How does a catalyst increase the rate of a reaction?', c:'It provides an alternative reaction pathway with a lower activation energy', d:['It increases the kinetic energy of the particles, so they move faster', 'It shifts the position of equilibrium towards the products of the reaction', 'It increases the enthalpy change, so each collision releases more energy'], why:'A lower Ea means more particles have enough energy to react; the catalyst is not used up and ΔH is unchanged.' },
       { s:`Why does using powdered solid instead of large lumps speed up the reaction of ${ctx.indexOf('peroxide') > -1 ? 'marble chips and acid' : ctx}?`, c:'The greater surface area increases the frequency of collisions', d:['Powder particles have more energy than lumps', 'Powder lowers the activation energy', 'Powder increases the concentration of the acid'], why:'More exposed particles means more frequent collisions per second.' },
-      { s:'Why does increasing the concentration of a reactant in solution increase the rate?', c:'There are more particles per unit volume, so collisions happen more frequently', d:['Each collision has more energy', 'The activation energy decreases', 'The particles move faster'], why:'Concentration affects collision frequency, not collision energy.' },
-      { s:'How does the Maxwell–Boltzmann distribution curve change when the temperature of a gas is increased?', c:'The peak moves to higher energy and becomes lower; the area under the curve is unchanged', d:['The peak moves to higher energy and becomes taller', 'The peak moves to lower energy and the area increases', 'The whole curve shifts upwards without changing shape'], why:'The same number of particles is spread over a wider range of higher energies.' },
-      { s:'On a Maxwell–Boltzmann distribution, what is the effect of adding a catalyst?', c:'The curve is unchanged, but the activation energy marked on it moves to a lower energy', d:['The curve shifts to the right', 'The curve becomes taller and narrower', 'The area under the curve increases'], why:'A catalyst does not change particle energies; it lowers Ea, so a larger area lies beyond it.' },
+      { s:'Why does increasing the concentration of a reactant in solution increase the rate?', c:'There are more particles per unit volume, so collisions happen more frequently', d:['Each collision has more energy, so a greater proportion are successful', 'The activation energy decreases, so more of the collisions are successful', 'The particles move faster, so they collide with each other more often'], why:'Concentration affects collision frequency, not collision energy.' },
+      { s:'How does the Maxwell–Boltzmann distribution curve change when the temperature of a gas is increased?', c:'The peak moves to higher energy and becomes lower; the area under the curve is unchanged', d:['The peak moves to higher energy and becomes taller; the area increases', 'The peak moves to lower energy and becomes taller; the area is unchanged', 'The whole curve shifts upwards without changing shape; the area increases'], why:'The same number of particles is spread over a wider range of higher energies.' },
+      { s:'On a Maxwell–Boltzmann distribution, what is the effect of adding a catalyst?', c:'The curve is unchanged, but the activation energy marked on it moves to a lower energy', d:['The curve shifts to higher energy, and the activation energy stays where it is', 'The curve becomes taller and narrower, but the activation energy is unchanged', 'The area under the curve increases, because more particles have enough energy'], why:'A catalyst does not change particle energies; it lowers Ea, so a larger area lies beyond it.' },
       { s:'Why do most collisions between reactant particles not lead to a reaction?', c:'They do not have enough energy and/or the correct orientation', d:['The particles are moving too slowly to collide', 'Only collisions with a catalyst lead to reaction', 'The products immediately react back'], why:'Successful collisions need E ≥ Ea and a suitable geometry (orientation).' },
       { s:'Which is a suitable unit for the rate of a reaction followed by measuring the change in concentration?', c:'mol dm<sup>−3</sup> s<sup>−1</sup>', d:['mol dm<sup>−3</sup>', 'mol s', 's mol<sup>−1</sup> dm<sup>3</sup>'], why:'Rate = change in concentration ÷ time.' },
-      { s:'What is meant by activation energy?', c:'The minimum energy that colliding particles need for a reaction to occur', d:['The energy released when bonds form', 'The average kinetic energy of the particles', 'The energy difference between reactants and products'], why:'Ea is the energy barrier from reactants to the transition state.' },
-      { s:'Why does the rate of a reaction usually decrease as the reaction proceeds?', c:'The concentration of reactants falls, so collisions become less frequent', d:['The activation energy increases over time', 'The products act as a catalyst', 'The temperature always rises'], why:'As reactants are used up there are fewer particles per unit volume.' }
+      { s:'What is meant by activation energy?', c:'The minimum energy that colliding particles need for a reaction to occur', d:['The energy released when the new bonds form in the products', 'The average kinetic energy of all the particles in the mixture', 'The overall energy difference between the reactants and the products'], why:'Ea is the energy barrier from reactants to the transition state.' },
+      { s:'Why does the rate of a reaction usually decrease as the reaction proceeds?', c:'The concentration of reactants falls, so collisions become less frequent', d:['The activation energy increases over time, so fewer collisions succeed', 'The products block the reactants, so the particles stop colliding', 'The temperature always rises, so the particles spread out and collide less'], why:'As reactants are used up there are fewer particles per unit volume.' }
     ];
     const it = rnd.pick(items);
     const c = choiceItem(it.c, it.d);
@@ -3403,7 +3492,7 @@ const TEMPLATES = [
 },
 /* ---------------------------- EXPLAIN / OUTLINE (conceptual multiple choice) ---------------------------- */
 concept('s1-gas-explain', 'S1', 's1-gases', 'Explain: gas behaviour, the ideal gas model and real gases', 'Explain', [
-  ['Which statement is an assumption of the ideal gas model?', 'The volume of the gas particles is negligible compared with the volume of the container', ['Gas particles attract one another strongly', 'Collisions between particles cause a loss of kinetic energy', 'All gas particles move at the same speed'], 'The ideal gas model assumes point-like particles with no intermolecular forces and perfectly elastic collisions.'],
+  ['Which statement is an assumption of the ideal gas model?', 'The volume of the gas particles is negligible compared with the volume of the container', ['Gas particles attract one another strongly, especially when they are close together', 'Collisions between particles cause a loss of kinetic energy from the gas', 'All gas particles in a sample move at the same speed at a given temperature'], 'The ideal gas model assumes point-like particles with no intermolecular forces and perfectly elastic collisions.'],
   ['Under which conditions does a real gas deviate most from ideal behaviour?', 'High pressure and low temperature', ['Low pressure and high temperature', 'High pressure and high temperature', 'Low pressure and low temperature'], 'At high pressure particles are close together, and at low temperature they move slowly, so particle volume and attractions both matter.'],
   ['Explain why a real gas deviates from ideal behaviour at very high pressure.', 'The particles are forced close together, so their own volume is no longer negligible', ['The particles move faster, so their collisions with each other become inelastic', 'The particles are squeezed so hard that they break apart into separate atoms', 'The temperature always rises at high pressure, so the particles gain extra energy'], 'Compressing a gas reduces the empty space, so the space taken up by the particles themselves becomes significant.'],
   ['Explain why a real gas deviates from ideal behaviour at low temperature.', 'The particles move more slowly, so intermolecular attractions have a greater effect', ['The particles become larger when cooled, so they take up more of the container', 'The particles stop hitting the walls, so the gas no longer exerts any pressure', 'Some particles are lost when cooled, so the gas contains fewer particles than expected'], 'Slow particles spend longer near one another, so attractive forces pull them together and reduce the pressure.'],
@@ -3433,7 +3522,7 @@ concept('s1-atom-explain', 'S1', 's1-atom', 'Explain: isotopes and relative atom
   ['Explain why isotopes of the same element have the same chemical properties.', 'They have the same number of electrons and so the same electron configuration', ['They have the same number of neutrons and so the same nuclear stability', 'They have the same mass number and so the same number of nucleons', 'They have the same mass and so react at the same rate as each other'], 'Chemical reactions involve electrons, and isotopes differ only in their number of neutrons.'],
   ['Which property differs between isotopes of the same element?', 'Their mass, and so physical properties such as density', ['Their number of protons, and so their atomic number', 'The way they form bonds, and so their chemical reactions', 'Their electron configuration, and so their valence electrons'], 'Different numbers of neutrons change the mass but not the electron arrangement.'],
   ['Explain why the relative atomic mass of chlorine is not a whole number.', 'It is a weighted mean of the masses of its naturally occurring isotopes', ['Some chlorine atoms contain fractions of a neutron', 'Electrons add a significant fraction to the mass', 'It is rounded from the mass of the most common isotope'], 'Chlorine is about three-quarters ³⁵Cl and one-quarter ³⁷Cl, giving a mean between 35 and 37.'],
-  ['Outline why the mass number of an atom equals the number of protons plus neutrons.', 'Electrons have a negligible mass compared with protons and neutrons', ['Electrons have no charge', 'Electrons are found in the nucleus', 'Protons and electrons cancel each other’s mass'], 'An electron’s relative mass is about 1/2000 of a proton’s.'],
+  ['Outline why the mass number of an atom equals the number of protons plus neutrons.', 'Electrons have a negligible mass compared with protons and neutrons', ['Electrons have no charge, so they are not counted', 'Electrons are found in the nucleus with the protons', 'Protons and electrons cancel out each other’s mass'], 'An electron’s relative mass is about 1/2000 of a proton’s.'],
   ['A mass spectrum of an element shows two peaks. What does this indicate?', 'The element has two isotopes', ['The element forms two different ions', 'The element has two electrons in its outer shell', 'The element is a mixture of two compounds'], 'Each peak corresponds to atoms of a particular mass, i.e. a particular isotope; the heights show relative abundance.'],
   () => { const e = rnd.pick([['Cl', 35, 37, 35.45], ['Br', 79, 81, 79.90], ['Cu', 63, 65, 63.55], ['B', 10, 11, 10.81]]); const heavier = e[3] > (e[1] + e[2]) / 2; return [`${e[0]} has isotopes of mass number ${e[1]} and ${e[2]}, and <i>A</i><sub>r</sub> = ${e[3]}. Deduce which isotope is more abundant.`, heavier ? `${e[2]}${e[0]}` : `${e[1]}${e[0]}`, [heavier ? `${e[1]}${e[0]}` : `${e[2]}${e[0]}`, 'They are equally abundant', 'It cannot be deduced without a mass spectrum'], `A<sub>r</sub> lies closer to ${heavier ? e[2] : e[1]}, so the weighted mean is dominated by that isotope.`]; },
   ['In Rutherford’s gold foil experiment, most alpha particles passed straight through the foil. What did this show?', 'Most of the atom is empty space', ['The nucleus is positively charged', 'Electrons orbit in fixed energy levels', 'Atoms are solid, indivisible spheres'], 'If atoms were solid, almost all the alpha particles would have been stopped or deflected.'],
@@ -3446,14 +3535,14 @@ concept('s1-mole-explain', 'S1', 's1-amount', 'Explain: the mole and molar mass'
   ['What does the Avogadro constant represent?', 'The number of particles in one mole of a substance', ['The mass of one mole of a substance', 'The volume occupied by one mole of gas', 'The number of atoms in one gram of any element'], 'N<sub>A</sub> = 6.02 × 10²³ particles per mole.'],
   ['One mole of water and one mole of carbon dioxide are weighed. Explain why their masses differ.', 'They contain the same number of molecules, but a CO<sub>2</sub> molecule is heavier', ['They contain different numbers of molecules, because the molecules differ in size', 'Water is a liquid and carbon dioxide is a gas, so their molecules are spaced apart', 'The Avogadro constant is different for each compound, so the moles are not equal'], 'Equal amounts (mol) mean equal numbers of particles; mass depends on the molar mass.'],
   ['Which quantity has the unit g mol<sup>−1</sup>?', 'Molar mass', ['Amount of substance', 'Relative atomic mass', 'The Avogadro constant'], 'Molar mass is the mass per mole. Relative atomic mass has no unit.'],
-  ['Explain why chemists count particles in moles rather than individually.', 'Particles are so small that any measurable sample contains an enormous number of them', ['Particles cannot be counted because they are always moving', 'Moles make masses whole numbers', 'Moles are needed only for gases'], 'The mole links a countable number of particles to a mass we can weigh.']
+  ['Explain why chemists count particles in moles rather than individually.', 'Particles are so small that any measurable sample contains an enormous number of them', ['Particles cannot be counted because they are always moving around', 'Moles turn every mass into a whole number, which is easier to use', 'Moles are needed only for gases, whose particles are too spread out to count'], 'The mole links a countable number of particles to a mass we can weigh.']
 ], 'A mole is a number of particles (6.02 × 10²³), just as a dozen is 12. Molar mass converts that number into grams.', 'Equal amounts in mol mean equal numbers of particles — but not equal masses, because molar masses differ.'),
 
 concept('s1-solution-explain', 'S1', 's1-solutions', 'Explain: concentration, standard solutions and dilution', 'Explain', [
   ['Explain why volumes in cm<sup>3</sup> are divided by 1000 when using <i>n</i> = <i>cV</i>.', 'Concentration is in mol dm<sup>−3</sup>, so the volume must be in dm<sup>3</sup>', ['1000 is the density of water, so dividing gives the mass of the solution', 'It converts the amount of solute from millimoles into moles of solute', 'Volumes in cm<sup>3</sup> are always too large, so they must be made smaller'], '1 dm³ = 1000 cm³.'],
-  ['After a solution is made up to the mark in a volumetric flask, the flask is stoppered and inverted several times. Outline why.', 'To make sure the solution has a uniform concentration throughout', ['To dissolve any air in the solution', 'To check the flask is not leaking', 'To cool the solution down to room temperature'], 'Without mixing, the solution near the top would be more dilute than near the bottom.'],
+  ['After a solution is made up to the mark in a volumetric flask, the flask is stoppered and inverted several times. Outline why.', 'To make sure the solution has a uniform concentration throughout', ['To dissolve any air that is trapped in the solution', 'To check that the stopper and flask are not leaking', 'To cool the solution down to room temperature quickly'], 'Without mixing, the solution near the top would be more dilute than near the bottom.'],
   ['When a solution is diluted with water, which quantity stays the same?', 'The amount (mol) of solute', ['The concentration of the solute', 'The volume of the solution', 'The mass of the solution'], 'Dilution adds solvent only: c₁V₁ = c₂V₂ because n is unchanged.'],
-  ['When making a standard solution, the beaker used to dissolve the solid is rinsed with distilled water and the rinsings are added to the volumetric flask. Explain why.', 'So that all of the weighed solute ends up in the flask and the concentration is correct', ['To cool the solution before it is made up to the mark', 'To dilute the solution to the correct concentration in the beaker', 'To remove any impurities from the solid'], 'Any solute left behind in the beaker would make the solution less concentrated than calculated.'],
+  ['When making a standard solution, the beaker used to dissolve the solid is rinsed with distilled water and the rinsings are added to the volumetric flask. Explain why.', 'So that all of the weighed solute ends up in the flask', ['To cool the solution before it is made up to the mark', 'To dilute the solution to the correct concentration in the beaker', 'To wash any impurities out of the solid before it is used'], 'Any solute left behind in the beaker would make the solution less concentrated than calculated.'],
   ['Which piece of glassware should be used to make up exactly 250.0 cm<sup>3</sup> of a standard solution?', 'A volumetric flask', ['A beaker', 'A measuring cylinder', 'A conical flask'], 'A volumetric (graduated) flask is calibrated to contain one precise volume when filled to the mark.'],
   ['A 25.0 cm<sup>3</sup> sample of solution is diluted with water to 100.0 cm<sup>3</sup>. How does the concentration change?', 'It becomes one quarter of the original concentration', ['It becomes four times the original concentration', 'It stays the same, because the amount of solute is unchanged', 'It becomes three quarters of the original concentration'], 'The volume increases by a factor of 4 while the amount (mol) of solute stays the same, so c falls to ¼ of its value (c₁V₁ = c₂V₂).'],
 ], 'Think about which quantity really matters: the number of moles of solute. What does each step change, or not change?', 'n = cV with V in dm³. Adding water (dilution) changes the concentration but not the amount of solute; losing solute changes both.'),
@@ -3468,7 +3557,7 @@ concept('s1-formula-explain', 'S1', 's1-formula', 'Explain: empirical and molecu
 
 concept('r1-calorimetry-explain', 'R1', 'r1-calorimetry', 'Explain: calorimetry methods, assumptions and errors', 'Explain', [
   ['Explain why a polystyrene cup is used as the calorimeter for reactions in solution.', 'It is a good insulator with a low heat capacity, so little heat is lost to or absorbed by the cup', ['It does not react with acids or bases, so no extra heat is released by the cup during the reaction', 'It is transparent, so the reaction can be watched and the temperature read more accurately', 'It speeds up the reaction, so the maximum temperature is reached before any heat can escape'], 'Insulation reduces heat exchange with the surroundings.'],
-  ['A student’s experimental ΔH of neutralisation is less exothermic than the literature value. Suggest the main reason.', 'Heat was lost to the surroundings, so the measured temperature rise was too small', ['Too much indicator was added, so some heat was used to warm the indicator instead', 'The thermometer read too high, so the calculated temperature rise was too large', 'The solutions were too concentrated, so the reaction released less heat than expected'], 'Heat loss is the largest systematic error in simple calorimetry.'],
+  ['A student’s experimental ΔH of neutralization is less exothermic than the literature value. Suggest the main reason.', 'Heat was lost to the surroundings, so the measured temperature rise was too small', ['Too much indicator was added, so some heat was used to warm the indicator instead', 'The thermometer read too high, so the calculated temperature rise was too large', 'The solutions were too concentrated, so the reaction released less heat than expected'], 'Heat loss is the largest systematic error in simple calorimetry.'],
   ['Outline why a temperature–time graph is extrapolated back to the time of mixing.', 'To estimate the maximum temperature change if no heat had been lost during the reaction', ['To find the exact time at which the reaction finished and the temperature stopped rising', 'To calculate the rate of reaction from the gradient of the line at the time of mixing', 'To check that the thermometer was calibrated by comparing it with the starting temperature'], 'Extrapolation compensates for heat lost while the reaction was taking place.'],
   ['Why is it reasonable to use the specific heat capacity of water (4.18 J g<sup>−1</sup> K<sup>−1</sup>) for a dilute aqueous solution?', 'Dilute solutions are mostly water, so their heat capacity is very close to that of water', ['The solute has no heat capacity of its own, so only the water absorbs any of the heat', 'All liquids have the same specific heat capacity, so any liquid would give the same value', 'It is the value printed on the calorimeter, so it already allows for heat lost to the cup'], 'This is an assumption; it introduces a small error.'],
   () => { const v = rnd.pick([25, 50]); return [`An experiment mixing ${v} cm<sup>3</sup> of 1.00 mol dm<sup>−3</sup> HCl with ${v} cm<sup>3</sup> of 1.00 mol dm<sup>−3</sup> NaOH is repeated using ${2 * v} cm<sup>3</sup> of each solution. Predict the effect on the temperature rise.`, 'It stays about the same', ['It doubles', 'It halves', 'It increases by a factor of four'], 'Twice as much heat is released, but it is shared by twice the mass of solution, so ΔT is unchanged.']; },
@@ -3476,26 +3565,25 @@ concept('r1-calorimetry-explain', 'R1', 'r1-calorimetry', 'Explain: calorimetry 
   ['In a calorimetry calculation, explain why the amount of the limiting reactant is used to find ΔH per mole.', 'Only that amount has reacted, so the heat released corresponds to that number of moles', ['The limiting reactant has the larger molar mass, so it gives the larger number of moles', 'The excess reactant does not change temperature, so only the limiting one releases heat', 'It always gives a more exothermic value, so it allows for heat lost to the surroundings'], 'The excess reactant is left over and released no energy.']
 ], 'Ask where the heat goes: into the solution (measured), or into the cup and air (lost). Then ask how much reaction actually happened.', 'q = mcΔT: doubling the amount reacting doubles q; doubling the mass that absorbs it halves ΔT. Heat loss always makes ΔH less exothermic.'),
 
-concept('r1-combustion-explain', 'R1', 'r1-combustion', 'Explain: errors and trends in combustion experiments', 'Explain', [
-  ['Explain why the cap is replaced on a spirit burner as soon as the flame is put out.', 'To stop the volatile fuel evaporating, which would make the mass burned seem too large', ['To stop the burner catching fire again, which would heat the water for a second time', 'To keep the wick dry, which would stop the fuel burning properly in the next experiment', 'To trap the carbon dioxide produced, which is weighed to find the amount of fuel burned'], 'Evaporated fuel is counted as burned, so ΔHc per mole appears less exothermic.'],
-  ['Black soot forms on the bottom of the can during a spirit-burner experiment. Outline what this suggests about the result.', 'Combustion was incomplete, so ΔH<sub>c</sub> will be less exothermic than the true value', ['Combustion was complete, so the soot shows that the result will be accurate and reliable', 'More energy was released than expected, so ΔH<sub>c</sub> will be more exothermic than the true value', 'The soot insulates the can, so the thermometer reading and the calculated ΔH<sub>c</sub> will be too high'], 'Incomplete combustion releases less energy than burning fully to CO₂ and H₂O.'],
-  ['Suggest one improvement that reduces heat loss in a spirit-burner experiment.', 'Use a draught shield and place the can close to the flame', ['Use a larger volume of water', 'Use a more concentrated fuel', 'Stir the fuel during the experiment'], 'Shielding and reducing the gap mean more of the heat reaches the water.'],
+concept('r1-combustion-explain', 'R1', 'r1-combustion', 'Explain: trends in enthalpy of combustion', 'Explain', [
   ['The enthalpies of combustion of consecutive alcohols (methanol, ethanol, propan-1-ol…) become more negative by a roughly constant amount. Explain why.', 'Each extra CH<sub>2</sub> adds the same bonds broken and formed, so a similar extra energy is released', ['Larger molecules have stronger intermolecular forces, so more energy is released when they burn', 'Larger alcohols contain more oxygen atoms, so each one releases more energy when it is burned', 'Larger molecules burn faster, so the same extra energy is released in each extra second of burning'], 'Each –CH₂– adds roughly the same net energy change, about −650 kJ mol⁻¹.'],
-  ['Explain why a copper can, rather than a glass beaker, is used to hold the water.', 'Copper is a good thermal conductor, so heat passes quickly from the flame to the water', ['Copper does not expand when heated, so the volume of water in the can stays the same', 'Copper catalyses the combustion, so the fuel burns completely and releases more energy', 'Glass would react with the hot water, so it would release extra heat into the water'], 'Faster heat transfer means less heat lost to the surroundings.']
-], 'Think about every route by which energy or fuel escapes without being measured.', 'Heat loss and incomplete combustion both make the measured ΔHc less exothermic; evaporation makes the mass burned look too big.'),
+  ['Why are enthalpies of combustion, ΔH<sub>c</sub>, always negative?', 'More energy is released forming bonds in CO<sub>2</sub> and H<sub>2</sub>O than is absorbed breaking bonds', ['More energy is absorbed breaking bonds in the fuel than is released forming the products', 'The fuel must be heated to start burning, so energy is taken in from the surroundings', 'Combustion always produces gases, and gases have a lower enthalpy than liquids'], 'Combustion is exothermic: bond formation in the products releases more energy than bond breaking absorbs.'],
+  ['Which alcohol releases the most heat per mole when it burns completely?', 'Butan-1-ol, C<sub>4</sub>H<sub>9</sub>OH', ['Methanol, CH<sub>3</sub>OH', 'Ethanol, C<sub>2</sub>H<sub>5</sub>OH', 'Propan-1-ol, C<sub>3</sub>H<sub>7</sub>OH'], 'The longest chain has the most C–C and C–H bonds, so it forms the most CO₂ and H₂O per mole and releases the most energy.'],
+  ['The same mass of water is heated by burning 1.00 g of ethanol and then 1.00 g of octane. Octane gives a larger temperature rise. What does this show?', 'Octane releases more energy per gram than ethanol', ['Octane releases less energy per mole than ethanol', 'Ethanol has a higher specific heat capacity than octane', 'Ethanol releases more energy per gram than octane'], 'For the same mass of water, a larger ΔT means a larger q, so octane releases more energy per gram (higher specific energy).']
+], 'Each extra CH₂ adds one C–C and two C–H bonds to break, and forms one more CO₂ and H₂O.', 'Larger q (for the same water) means more energy released. ΔH<sub>c</sub> is negative because bond formation releases more energy than bond breaking absorbs.'),
 
 concept('r1-bonds-explain', 'R1', 'r1-bonds', 'Explain: bond breaking, bond forming and average bond enthalpies', 'Explain', [
   ['Which statement about bond breaking and bond forming is correct?', 'Bond breaking is endothermic and bond forming is exothermic', ['Bond breaking is exothermic and bond forming is endothermic', 'Both bond breaking and bond forming are exothermic', 'Both bond breaking and bond forming are endothermic'], 'Energy must be supplied to separate bonded atoms; energy is released when bonds form.'],
-  ['Explain why a reaction is exothermic overall.', 'More energy is released when the new bonds form than is absorbed to break the old bonds', ['Bonds are only formed, not broken, in exothermic reactions', 'The reactants have stronger bonds than the products', 'Exothermic reactions do not need activation energy'], 'ΔH = Σ(broken) − Σ(formed) is negative when the bonds formed are stronger in total.'],
+  ['Explain why a reaction is exothermic overall.', 'More energy is released when the new bonds form than is absorbed to break the old bonds', ['Bonds are only formed, never broken, in an exothermic reaction', 'The reactants have stronger bonds than the products, so energy is released', 'Exothermic reactions do not need any activation energy to get started'], 'ΔH = Σ(broken) − Σ(formed) is negative when the bonds formed are stronger in total.'],
   ['Explain why ΔH calculated from average bond enthalpies differs from the experimental value.', 'Bond enthalpies are averages from many compounds, so they are not exact for these bonds', ['Bond enthalpy data are always measured incorrectly, so every calculated value is too large', 'Experimental values ignore bond breaking, so they include only the energy of bonds formed', 'Bond enthalpies only apply to solids, so they cannot be used for reactions between gases'], 'A C–H bond in methane is not identical to one in ethanol.'],
   ['Why do bond enthalpy calculations require all species to be gaseous?', 'In liquids or solids, extra energy is needed to overcome intermolecular forces', ['In liquids or solids there are no bonds, so no energy is needed to break them', 'In gases the molecules react faster, so the bond enthalpies can be measured', 'In gases the bonds are measured at high pressure, so the values are more exact'], 'Bond enthalpy is defined for breaking one mole of bonds in gaseous molecules.'],
   ['Which bond is the strongest?', 'C≡C', ['C=C', 'C–C', 'C–H'], 'A triple bond has three shared pairs of electrons holding the nuclei together (839 kJ mol⁻¹).']
 ], 'Breaking needs energy in; forming gives energy out. The overall sign depends on which is larger.', 'Average bond enthalpies are approximate and apply only to gaseous species.'),
 
 concept('r1-hess-explain', 'R1', 'r1-hess', 'Explain: Hess’s law and energy cycles', 'Outline', [
-  ['Which statement is Hess’s law?', 'The enthalpy change of a reaction depends only on the initial and final states, not on the route taken', ['The enthalpy change of a reaction depends on the speed of the reaction', 'Energy is released only when bonds form', 'The enthalpy change is always equal to the bond enthalpies'], 'Hess’s law follows from the conservation of energy.'],
+  ['Which statement is Hess’s law?', 'The enthalpy change of a reaction depends only on the initial and final states, not on the route taken', ['The enthalpy change of a reaction depends on how fast it goes, not on the route taken', 'Energy is released only when bonds form, so ΔH depends on the number of bonds made', 'The enthalpy change is always equal to the sum of the bond enthalpies of the products'], 'Hess’s law follows from the conservation of energy.'],
   ['Outline why Hess’s law is needed for some enthalpy changes.', 'Some reactions are too slow, cannot be done directly or form side products', ['Hess’s law makes reactions go faster, so their ΔH can be measured quickly', 'Calorimetry only works for endothermic reactions, so exothermic ones need it', 'Hess’s law gives more significant figures than a calorimetry experiment does'], 'An indirect route of measurable reactions gives the same overall ΔH.'],
-  ['An equation is reversed when building a Hess cycle. What happens to its ΔH?', 'It changes sign but keeps the same magnitude', ['It stays exactly the same', 'It doubles', 'It becomes zero'], 'Going backwards along the same route reverses the energy change.'],
+  ['An equation is reversed when building a Hess cycle. What happens to its ΔH?', 'It changes sign but keeps the same size', ['It keeps the same size and the same sign', 'It doubles in size and keeps the same sign', 'It becomes zero, as the steps cancel out'], 'Going backwards along the same route reverses the energy change.'],
   () => { const k = rnd.pick([2, 3, 0.5]); return [`An equation with ΔH = −${rnd.int(80, 400)} kJ mol<sup>−1</sup> is multiplied by ${k === 0.5 ? '½' : k}. What happens to ΔH?`, `It is multiplied by ${k === 0.5 ? '½' : k}`, ['It stays the same', `It is divided by ${k === 0.5 ? '½' : k}`, 'It changes sign'], 'ΔH is per mole of reaction as written, so scaling the equation scales ΔH.']; },
   ['Which principle is Hess’s law based on?', 'Conservation of energy', ['Conservation of charge', 'Le Châtelier’s principle', 'Avogadro’s law'], 'If two routes gave different ΔH values, energy could be created by going round the cycle.']
 ], 'Think of ΔH like a change in altitude between two places: it does not matter which road you take.', 'Reverse an equation → change the sign of ΔH. Multiply an equation → multiply ΔH by the same factor.'),
@@ -3503,7 +3591,7 @@ concept('r1-hess-explain', 'R1', 'r1-hess', 'Explain: Hess’s law and energy cy
 concept('r2-masses-explain', 'R2', 'r2-masses', 'Explain: what a balanced equation tells you', 'Explain', [
   ['What do the coefficients in a balanced equation show?', 'The ratio of the amounts (mol) of the substances that react and form', ['The ratio of the masses (g) of the substances that react and form', 'The number of grams of each substance needed for the reaction to occur', 'The order in which the substances react and the products are formed'], '2H₂ + O₂ → 2H₂O means 2 mol H₂ react with 1 mol O₂.'],
   ['Explain why the masses of reactants cannot be read directly from the coefficients in an equation.', 'Different substances have different molar masses, so equal moles do not have equal masses', ['Mass is not conserved in chemical reactions, so the masses change as the reaction happens', 'Coefficients only apply to gases, so the masses of solids and liquids must be found separately', 'Masses change during a reaction, so the coefficients only show the masses at the very start'], 'Mole ratios must be converted to masses using M.'],
-  ['Explain why the total mass of products equals the total mass of reactants in a closed system.', 'Atoms are rearranged, not created or destroyed, in a chemical reaction', ['The number of molecules always stays the same', 'Gases have no mass', 'Energy is converted into mass'], 'This is the law of conservation of mass.'],
+  ['Explain why the total mass of products equals the total mass of reactants in a closed system.', 'Atoms are rearranged, not created or destroyed, in a chemical reaction', ['The number of molecules always stays the same in a reaction', 'Gases have no mass, so they never change the total', 'Energy is converted into mass, which balances any losses'], 'This is the law of conservation of mass.'],
   ['A reaction is done in an open flask and the mass of the flask decreases. Suggest why.', 'A gaseous product escaped from the flask', ['Mass was destroyed in the reaction', 'The reactants evaporated before reacting', 'The balance is always inaccurate for reactions'], 'Mass is still conserved; some of it left as gas.']
 ], 'Coefficients count particles (moles), not grams.', 'Always convert mass → moles → mole ratio → moles → mass.'),
 
@@ -3515,7 +3603,7 @@ concept('r2-yield-explain', 'R2', 'r2-limiting', 'Explain: limiting reactants an
 ], 'Only one reactant can run out first, and it controls everything that follows.', 'Percentage yield = actual ÷ theoretical × 100; real processes lose product along the way.'),
 
 concept('r2-economy-explain', 'R2', 'r2-economy', 'Explain: atom economy and green chemistry', 'Explain', [
-  ['Which type of reaction always has an atom economy of 100%?', 'An addition reaction with a single product', ['A substitution reaction', 'A decomposition that releases a gas', 'A neutralisation reaction that forms a salt and water'], 'All reactant atoms end up in the one product.'],
+  ['Which type of reaction always has an atom economy of 100%?', 'An addition reaction with a single product', ['A substitution reaction', 'A decomposition that releases a gas', 'A neutralization reaction that forms a salt and water'], 'All reactant atoms end up in the one product.'],
   ['Explain why a high atom economy is important for sustainable (green) chemistry.', 'Less of the starting materials is turned into waste by-products', ['The reaction is always faster, so less energy is needed to run it', 'The percentage yield is always 100%, so no product is ever lost', 'Less energy is released, so the reaction is safer to carry out'], 'High atom economy uses resources efficiently and produces less waste.'],
   ['How does atom economy differ from percentage yield?', 'Atom economy comes from the balanced equation; percentage yield from the product actually obtained', ['They are two names for the same thing; both compare the product obtained with the maximum possible', 'Atom economy depends on experimental losses; percentage yield depends only on the balanced equation', 'Percentage yield is calculated from molar masses only; atom economy needs the mass of product obtained'], 'A reaction can have a high yield but a low atom economy, or the reverse.'],
   ['Suggest how a company could improve the overall atom economy of a process that forms a by-product.', 'Find a use for or sell the by-product', ['Increase the temperature', 'Use a catalyst', 'Use more of the limiting reactant'], 'If the by-product is useful, fewer atoms are wasted.']
@@ -3531,7 +3619,7 @@ concept('r2-gases-explain', 'R2', 'r2-gases', 'Explain: Avogadro’s law and rea
 concept('r2-rates-explain', 'R2', 'r2-rates', 'Explain: interpreting rate graphs and choosing methods', 'Explain', [
   ['A graph of volume of gas against time is steepest at the start and then levels off. Explain why it levels off.', 'The limiting reactant has been used up, so no more gas is produced', ['The gas syringe is full, so no more of the gas can be collected', 'The catalyst has been used up, so the reaction stops producing gas', 'The temperature has fallen to zero, so the particles stop colliding'], 'When one reactant is exhausted, the reaction stops.'],
   ['Explain why the rate of reaction is greatest at the start.', 'The concentration of reactants is highest, so collisions are most frequent', ['The activation energy is lowest at the start, so more collisions succeed', 'The products catalyse the reaction, so it is fastest before they build up', 'The temperature is always highest at the start, so particles move fastest'], 'As reactants are used up, collision frequency falls.'],
-  ['How is the rate at a particular time found from a graph of concentration against time?', 'Draw a tangent to the curve at that time and find its gradient', ['Read the concentration value at that time', 'Divide the concentration by the time', 'Find the area under the curve'], 'The gradient of the tangent gives the instantaneous rate.'],
+  ['How is the rate at a particular time found from a graph of concentration against time?', 'Draw a tangent to the curve at that time and find its gradient', ['Read the concentration value off the curve at that time', 'Divide the concentration at that time by the time', 'Find the area under the curve up to that time'], 'The gradient of the tangent gives the instantaneous rate.'],
   ['Explain why measuring the loss of mass is suitable for following the reaction of marble chips with acid, but not for magnesium with acid.', 'The CO<sub>2</sub> from marble gives a measurable mass loss; the H<sub>2</sub> from magnesium is too light', ['Magnesium does not react with acid, so there is no mass loss to measure in that reaction at all', 'Hydrogen is not released as a gas, so it stays in the flask and the mass does not change', 'Mass loss can only be measured for endothermic reactions, and magnesium with acid is exothermic'], 'M(CO₂) = 44.01 g mol⁻¹; M(H₂) = 2.02 g mol⁻¹.'],
   ['Two experiments use the same mass of the same limiting reactant, but one is at a higher temperature. Outline how their volume–time graphs compare.', 'The hotter one is steeper at first, but both level off at the same final volume', ['The hotter one is steeper at first and also levels off at a higher final volume', 'Both graphs are identical, because the same mass of limiting reactant is used', 'The hotter one is steeper at first but produces less gas overall by the end'], 'Temperature changes the rate, not the amount of product.']
 ], 'Rate is the gradient of the graph. The final value depends only on how much limiting reactant there is.', 'Steeper = faster. Levelling off = a reactant has run out. Same limiting reactant = same final amount.'),
@@ -3540,7 +3628,7 @@ concept('r2-equilibrium-explain', 'R2', 'r2-equilibrium', 'Explain: dynamic equi
   ['Which statement describes a system at dynamic equilibrium?', 'The forward and reverse rates are equal, and concentrations remain constant', ['The concentrations of reactants and products are equal, and both rates are zero', 'Both the forward and reverse reactions have stopped, so nothing is changing', 'Only the forward reaction is occurring, so the concentrations stay constant'], 'Both reactions continue at the same rate, so there is no overall change.'],
   ['Explain why an equilibrium can only be established in a closed system.', 'No reactants or products can escape, so the reverse reaction can continue', ['A closed system keeps the temperature fixed at zero, so no reaction escapes', 'Catalysts only work in closed systems, so equilibrium needs a catalyst inside', 'Open systems react too slowly, so equilibrium would take too long to reach'], 'If a product escapes, the reverse reaction cannot occur.'],
   ['What is the effect of a catalyst on a reaction at equilibrium?', 'Equilibrium is reached faster, but the position and K<sub>c</sub> do not change', ['Equilibrium is reached faster, and the position shifts towards the products', 'The forward rate increases more than the reverse rate, so K<sub>c</sub> increases', 'Equilibrium is reached more slowly, and the position shifts towards the reactants'], 'A catalyst speeds up the forward and reverse reactions equally.'],
-  ['At equilibrium, what can be said about the concentrations of the reactants and products?', 'They are constant, but not necessarily equal', ['They are always equal', 'They are both zero', 'They change continuously'], 'Constant does not mean equal.'],
+  ['At equilibrium, what can be said about the concentrations of the reactants and products?', 'They are constant, but not necessarily equal', ['They are always equal to each other', 'They have both fallen to zero', 'They keep changing continuously'], 'Constant does not mean equal.'],
   ['Which is the only change that alters the value of K<sub>c</sub> for a given reaction?', 'A change in temperature', ['A change in pressure', 'Adding a catalyst', 'Adding more reactant'], 'Other changes may move the position of equilibrium, but K stays the same.']
 ], 'Dynamic means both reactions are still happening — at the same rate.', 'At equilibrium: rates equal, concentrations constant (not equal). Only temperature changes K.'),
 /* ---------------------------- BALANCING EQUATIONS (R2.1) ---------------------------- */
@@ -3581,10 +3669,9 @@ concept('r2-equilibrium-explain', 'R2', 'r2-equilibrium', 'Explain: dynamic equi
 },
 concept('r2-balancing-explain', 'R2', 'r2-balancing', 'Explain: what balancing means', 'Explain', [
   ['Explain why chemical equations must be balanced.', 'Atoms are not created or destroyed, so each element needs the same number of atoms on both sides', ['Molecules are not created or destroyed, so each side needs the same total number of molecules', 'Each substance keeps its mass, so every reactant must have the same mass as one of the products', 'The equation shows how fast the reaction happens, so the coefficients must match the rate'], 'Balancing applies the law of conservation of mass.'],
-  ['When balancing an equation, what may be changed?', 'Only the coefficients in front of the formulas', ['The subscripts in the formulas', 'Both the coefficients and the subscripts', 'The state symbols'], 'Changing a subscript changes the substance itself (H₂O → H₂O₂ is a different compound).'],
   ['In a balanced equation, which quantity is always the same on both sides?', 'The number of atoms of each element', ['The number of molecules', 'The number of moles of substances', 'The volume of gas'], 'Molecules and moles can change (for example 2H₂ + O₂ → 2H₂O: 3 mol → 2 mol).'],
   ['What does the state symbol (aq) mean?', 'Dissolved in water', ['A liquid', 'A gas dissolved in a solvent other than water', 'An acid'], '(s) solid, (l) liquid, (g) gas, (aq) aqueous solution.']
-], 'Balancing is counting: the same atoms must appear on both sides.', 'Only coefficients may change; subscripts define the substance.'),
+], 'Balancing is counting: the same atoms must appear on both sides.', 'Atoms are conserved; molecules and moles need not be.'),
 
 /* ---------------------------- S1.3 ORBITALS ---------------------------- */
 {
@@ -3720,7 +3807,7 @@ concept('s1-orbital-explain', 'S1', 's1-orbitals', 'Explain: orbital diagrams, H
     do { Z = rnd.int(5, 34); cfg = electronConfig(Z, 0); last = ORB.filter(o => cfg[o] && (o.slice(-1) === 'p' || o.slice(-1) === 'd')).find(o => cfg[o] >= 2 && cfg[o] <= 2 * ORB_BOXES[o.slice(-1)] - 2); } while (!last || Z === 24 || Z === 29);
     return [`A student draws this orbital diagram for ${ELNAMES[Z - 1]}: ${orbitalDiagramHTML(cfg, { [last]: 'pairFirst' })}<br>Identify the rule it breaks.`, 'Hund’s rule: electrons should occupy separate orbitals singly before pairing', ['The Pauli exclusion principle: two electrons in one orbital must have opposite spins', 'The aufbau principle: a lower sub-level is left empty', 'It breaks no rule'], `In the ${last} sub-level the electrons have been paired while other orbitals are still empty.`];
   },
-  ['State Hund’s rule.', 'Electrons fill orbitals of the same sub-level singly, with parallel spins, before pairing up', ['Each orbital holds a maximum of two electrons with opposite spins', 'Electrons fill the lowest-energy sub-levels first', 'Each main energy level holds 2n² electrons'], 'The other options are the Pauli principle, the aufbau principle and the 2n² rule.'],
+  ['State Hund’s rule.', 'Electrons fill orbitals of the same sub-level singly, with parallel spins, before pairing up', ['Each orbital holds a maximum of two electrons, and they must have opposite spins', 'Electrons fill the lowest-energy sub-levels first, before any higher ones', 'Each main energy level n holds a maximum of 2n² electrons in total'], 'The other options are the Pauli principle, the aufbau principle and the 2n² rule.'],
   ['Describe the shape of an s orbital.', 'Spherical', ['Dumbbell-shaped', 'Flat and circular', 'Four-lobed'], 's orbitals are spheres centred on the nucleus; p orbitals are dumbbells.'],
   ['How many p orbitals are there in a p sub-level, and how are they arranged?', 'Three dumbbell-shaped orbitals at right angles (along x, y and z)', ['One spherical orbital centred on the nucleus of the atom', 'Five dumbbell-shaped orbitals lying flat in the same plane', 'Two dumbbell-shaped orbitals pointing in opposite directions'], 'p<sub>x</sub>, p<sub>y</sub> and p<sub>z</sub> are mutually perpendicular.'],
   ['Explain why the 4s sub-level fills before the 3d sub-level.', 'The 4s sub-level is lower in energy than 3d in these atoms', ['The 4s sub-level is closer to the nucleus than 3d in these atoms', 'The 3d orbitals can only hold electrons once the atom is an ion', 'The 4s sub-level has fewer orbitals, so it fills more quickly'], 'The aufbau principle fills sub-levels in order of increasing energy.'],
@@ -3749,10 +3836,7 @@ concept('s1-orbital-explain', 'S1', 's1-orbitals', 'Explain: orbital diagrams, H
     };
   }
 },
-concept('r1-fuels-explain', 'R1', 'r1-fuels', 'Explain: combustion of elements and comparing fuels', 'Outline', [
-  ['Which product forms when sulfur burns in excess oxygen, and why is it an environmental problem?', 'Sulfur dioxide, which dissolves in rainwater to form acid rain', ['Sulfur trioxide, which depletes the ozone layer', 'Hydrogen sulfide, which is a greenhouse gas', 'Sulfur dioxide, which causes global dimming only'], 'Burning sulfur-containing fuels releases SO₂; it forms acidic solutions in water.'],
-  ['What is formed when magnesium burns in oxygen?', 'Magnesium oxide, a white ionic solid', ['Magnesium hydroxide', 'Magnesium carbonate', 'Magnesium peroxide gas'], '2Mg(s) + O₂(g) → 2MgO(s).'],
-  ['Explain why nitrogen oxides form in a car engine even though petrol contains no nitrogen.', 'The very high temperature allows nitrogen and oxygen from the air to react', ['Petrol additives contain nitrogen, which is oxidised when the fuel burns', 'Nitrogen is released by the catalytic converter as the exhaust passes through', 'Carbon monoxide in the engine reacts with nitrogen to form nitrogen oxides'], 'N₂(g) + O₂(g) → 2NO(g) only happens at high temperature.'],
+concept('r1-fuels-explain', 'R1', 'r1-fuels', 'Explain: comparing fuels, specific energy and energy density', 'Outline', [
   ['For the same amount of energy released, which fossil fuel produces the least carbon dioxide?', 'Natural gas (methane)', ['Coal', 'Crude-oil-based diesel', 'They all produce the same amount'], 'Methane has the highest H : C ratio, so more energy comes from forming water rather than CO₂.'],
   ['Which is an advantage of coal as a fuel?', 'It is abundant and relatively cheap to extract in many countries', ['It produces the least carbon dioxide per unit of energy', 'It burns without producing sulfur dioxide', 'It is easy to transport as a gas'], 'Coal releases the most CO₂ per unit of energy and often contains sulfur.'],
   ['Explain the difference between specific energy and energy density.', 'Specific energy is energy per unit mass; energy density is energy per unit volume', ['They are the same quantity, measured in different units in different countries', 'Specific energy is energy per mole; energy density is energy per gram of fuel', 'Specific energy applies to liquid fuels; energy density applies only to gases'], 'Energy density matters when storage space is limited; specific energy matters when mass is limited.'],
@@ -3808,11 +3892,10 @@ concept('r1-fuels-explain', 'R1', 'r1-fuels', 'Explain: combustion of elements a
   id: 'xp-percent-error',
   unit: 'XP', skill: 'xp-errors', title: 'Percentage error and comparing it with uncertainty', command: 'Calculate',
   verified: false,
-  originalityNote: 'Original generator: experimental results for enthalpy of combustion, neutralisation, gas molar mass and relative atomic mass with randomized deviations.',
+  originalityNote: 'Original generator: experimental results for enthalpy of neutralization, gas molar mass and relative atomic mass with randomized deviations.',
   generate: function () {
     const C = [
-      () => { const F = rnd.pick(FUELS.filter(f => f.z === 1)); const e = Math.round(F.dHc * rnd.float(0.45, 0.8)); return [`A spirit-burner experiment gave ΔH<sub>c</sub>(${F.name}) = ${minus(e)} ${U.kJmol}. The data booklet value is ${minus(F.dHc)} ${U.kJmol}.`, e, F.dHc]; },
-      () => { const e = round(-57.2 * rnd.float(0.80, 0.97), 1); return [`A student’s value for the enthalpy change of neutralisation was ${fx(e, 1)} ${U.kJmol}. The literature value is −57.2 ${U.kJmol}.`, e, -57.2]; },
+      () => { const e = round(-57.2 * rnd.float(0.80, 0.97), 1); return [`A student’s value for the enthalpy change of neutralization was ${fx(e, 1)} ${U.kJmol}. The literature value is −57.2 ${U.kJmol}.`, e, -57.2]; },
       () => { const g = rnd.pick([['carbon dioxide', 44.01], ['propane', 44.11], ['butane', 58.14], ['methane', 16.05]]); const e = round(g[1] * rnd.float(0.90, 1.12), 1); return [`Using pV = nRT, a student found the molar mass of ${g[0]} to be ${e.toFixed(1)} g mol<sup>−1</sup>. The accepted value is ${g[1]} g mol<sup>−1</sup>.`, e, g[1]]; },
       () => { const e = round(24.31 * rnd.float(0.92, 1.08), 1); return [`An experiment reacting magnesium with acid gave a relative atomic mass for magnesium of ${e.toFixed(1)}. The accepted value is 24.31.`, e, 24.31]; }
     ];
@@ -3827,7 +3910,7 @@ concept('r1-fuels-explain', 'R1', 'r1-fuels', 'Explain: combustion of elements a
   }
 },
 concept('xp-errors-explain', 'XP', 'xp-errors', 'Explain: random and systematic errors, accuracy and precision', 'Explain', [
-  ['Which is an example of a systematic error?', 'Heat lost to the surroundings in every trial of a calorimetry experiment', ['Small variations when reading a burette scale', 'Slightly different reaction times between trials', 'A thermometer reading that fluctuates by ±0.1 °C'], 'A systematic error pushes every result in the same direction.'],
+  ['Which is an example of a systematic error?', 'Heat lost to the surroundings in every trial of a calorimetry experiment', ['Small variations each time the burette scale is read', 'Slightly different reaction times from one trial to the next', 'A thermometer reading that fluctuates up and down by ±0.1 °C'], 'A systematic error pushes every result in the same direction.'],
   ['How can the effect of random errors be reduced?', 'Repeat the measurement and calculate a mean', ['Calibrate the instrument', 'Use the same faulty equipment every time', 'Change the independent variable'], 'Averaging reduces random scatter, but does not remove systematic error.'],
   ['Repeated results are very close together but all far from the accepted value. How are they best described?', 'Precise but not accurate', ['Accurate but not precise', 'Both accurate and precise', 'Neither accurate nor precise'], 'Precision = close agreement; accuracy = closeness to the true value.'],
   ['A balance reads 0.03 g with nothing on it. What type of error is this?', 'A systematic (zero) error', ['A random error', 'A parallax error', 'It is not an error'], 'Every mass will be 0.03 g too high; tare the balance first.'],
@@ -3874,7 +3957,7 @@ concept('xp-errors-explain', 'XP', 'xp-errors', 'Explain: random and systematic 
     const pts = times.map(t => [t, t <= tm ? round(T0 + rnd.float(-0.1, 0.1), 1) : round(T0 + rise - cool * (t - tm) + rnd.float(-0.1, 0.1), 1)]);
     const after = pts.filter(p => p[0] > tm), fit = linFit(after), Tmax = fit.m * tm + fit.c, dT = Tmax - T0;
     return { inputs: { T0, mixAt_s: tm }, absTol: 0.5,
-      html: `<p>In a neutralisation experiment, the temperature of the acid was recorded every 30 s. The alkali was added at <b>${tm} s</b>, and readings continued as the mixture cooled.</p>${plotSVG({ points: pts, xMin: 0, xMax: 360, xStep: 60, yMin: Math.floor(T0 - 1), yMax: Math.ceil(T0 + rise + 2), yStep: 2, lines: [[tm, Math.floor(T0 - 1), tm, Math.ceil(T0 + rise + 2), '#b4324a', true]], xLabel: 'Time / s', yLabel: 'Temperature / °C' })}
+      html: `<p>In a neutralization experiment, the temperature of the acid was recorded every 30 s. The alkali was added at <b>${tm} s</b>, and readings continued as the mixture cooled.</p>${plotSVG({ points: pts, xMin: 0, xMax: 360, xStep: 60, yMin: Math.floor(T0 - 1), yMax: Math.ceil(T0 + rise + 2), yStep: 2, lines: [[tm, Math.floor(T0 - 1), tm, Math.ceil(T0 + rise + 2), '#b4324a', true]], xLabel: 'Time / s', yLabel: 'Temperature / °C' })}
         <table><tr><th>t / s</th>${pts.map(p => '<td>' + p[0] + '</td>').join('')}</tr><tr><th>T / °C</th>${pts.map(p => '<td>' + p[1].toFixed(1) + '</td>').join('')}</tr></table>
         <p>${cmd('Determine')} the temperature change, ΔT, by extrapolating the cooling line back to the time of mixing.</p>`,
       answerType: 'numeric', answer: dT, answerUnit: '°C', sf: 2, tolerance: 0.05, absTol: 0.5,
@@ -3887,7 +3970,6 @@ concept('xp-design-explain', 'XP', 'xp-design', 'Explain: variables, method and 
   () => { const X = rnd.pick([
       { d:'how the concentration of hydrochloric acid affects the time taken for a piece of magnesium ribbon to disappear', iv:'Concentration of the hydrochloric acid', dv:'Time taken for the magnesium to disappear', cv:['Length of magnesium ribbon', 'Volume of acid', 'Temperature of the acid'] },
       { d:'how temperature affects the rate at which marble chips react with acid, by measuring the volume of CO<sub>2</sub> in 60 s', iv:'Temperature of the acid', dv:'Volume of carbon dioxide collected in 60 s', cv:['Mass and size of the marble chips', 'Concentration of the acid', 'Volume of the acid'] },
-      { d:'how the length of the carbon chain in an alcohol affects its enthalpy of combustion, using a spirit burner', iv:'Number of carbon atoms in the alcohol', dv:'Temperature rise of the water (used to find ΔH<sub>c</sub>)', cv:['Volume of water heated', 'Distance between the flame and the can', 'Heating time'] },
       { d:'how the mass of ammonium nitrate dissolved in 50.0 cm<sup>3</sup> of water affects the temperature change', iv:'Mass of ammonium nitrate', dv:'Temperature change of the solution', cv:['Volume of water', 'Initial temperature of the water', 'Type of container'] },
       { d:'how the concentration of copper(II) sulfate affects the absorbance of light in a colorimeter', iv:'Concentration of copper(II) sulfate', dv:'Absorbance', cv:['Wavelength (filter) used', 'Width of the cuvette', 'Temperature of the solution'] }
     ]);
@@ -3898,11 +3980,11 @@ concept('xp-design-explain', 'XP', 'xp-design', 'Explain: variables, method and 
     return [`A student investigates ${X.d}. Identify the ${ask === 'iv' ? 'independent variable' : ask === 'dv' ? 'dependent variable' : 'variable that should be controlled'}.`, correct, d, 'The independent variable is deliberately changed; the dependent variable is measured; controlled variables are kept the same so the test is fair.']; },
   ['Which piece of equipment gives the most precise measurement of 25.00 cm<sup>3</sup> of solution?', 'A 25.00 cm<sup>3</sup> volumetric pipette', ['A 50 cm<sup>3</sup> measuring cylinder', 'A 100 cm<sup>3</sup> beaker', 'A 250 cm<sup>3</sup> conical flask'], 'Pipettes are calibrated to deliver one volume with a small uncertainty (about ±0.06 cm³).'],
   ['One result in a set of repeats is very different from the others. What should be done?', 'Treat it as an anomaly, leave it out of the mean and repeat the trial if possible', ['Include it in the mean, because every result must be used in the final calculation', 'Change the other results so that they match it, because it is the most recent one', 'Report only that result, because it is the one that is most likely to be correct'], 'Anomalous results are identified and excluded from averages, with a reason given.'],
-  ['Suggest why the temperature of the acid is recorded for a few minutes before the alkali is added in a calorimetry experiment.', 'To establish a steady starting temperature for extrapolation', ['To let the acid react with the air', 'To heat the acid up', 'To measure the rate of the reaction'], 'A stable baseline gives an accurate initial temperature.'],
+  ['Suggest why the temperature of the acid is recorded for a few minutes before the alkali is added in a calorimetry experiment.', 'To establish a steady starting temperature for extrapolation', ['To let the acid react fully with the air first', 'To heat the acid up to a higher starting temperature', 'To measure the rate of the reaction before mixing'], 'A stable baseline gives an accurate initial temperature.'],
   ['A student finds that the gas syringe sometimes sticks. Which type of error does this introduce, and what improvement is suggested?', 'A random error; lubricate the syringe or collect the gas in an inverted burette', ['A systematic error; use more concentrated acid so the gas forms more quickly', 'No error at all; the final volume is the same whether or not the syringe sticks', 'A parallax error; read the scale on the syringe from directly above the plunger'], 'A sticking plunger causes unpredictable readings.'],
-  ['Explain why a pH meter is calibrated with buffer solutions of known pH before use.', 'To check and adjust its readings against known values so that results are accurate', ['To make the readings more precise than the number of decimal places on the display', 'To neutralise the sample before measuring so that it does not damage the probe', 'To clean the probe before use so that no solution from earlier is left behind'], 'Calibration removes systematic error from the meter.'],
+  ['Explain why a pH meter is calibrated with buffer solutions of known pH before use.', 'To check and adjust its readings against known values so that results are accurate', ['To make the readings more precise than the number of decimal places on the display', 'To neutralize the sample before measuring so that it does not damage the probe', 'To clean the probe before use so that no solution from earlier is left behind'], 'Calibration removes systematic error from the meter.'],
   ['What should be done to the pH probe between measurements of different solutions?', 'Rinse it with distilled water to avoid contaminating the next sample', ['Rinse it with the previous sample so that the reading stays the same', 'Dry it in a hot oven so that no water dilutes the next sample', 'Store it in hydrochloric acid so that the probe is recalibrated'], 'Carry-over of solution would change the next reading.'],
-  ['Explain why results are repeated at least three times.', 'To check that results are consistent and to calculate a reliable mean', ['To remove systematic errors', 'To make the results more accurate in every case', 'Because the data booklet requires it'], 'Repeats reveal anomalies and reduce the effect of random error.']
+  ['Explain why results are repeated at least three times.', 'To check that results are consistent and to calculate a reliable mean', ['To remove systematic errors from the measurements', 'To make every single result more accurate than before', 'Because the data booklet requires three trials for all work'], 'Repeats reveal anomalies and reduce the effect of random error.']
 ], 'Independent variable = what you change. Dependent = what you measure. Controlled = what you keep the same.', 'In evaluations, link each weakness to its effect on the result and to a specific improvement.'),
 /* ======================= ADAPTED FROM TEACHER'S AP MATERIALS ======================= */
 /* ---------- R2.1 / S1.5 stoichiometry extensions (AP Unit 4 quizzes; AP3 notes) ---------- */
@@ -3981,7 +4063,7 @@ concept('xp-design-explain', 'XP', 'xp-design', 'Explain: variables, method and 
 },
 concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemical change', 'Identify', [
   ['A disposable hand warmer contains iron powder. When the packet is opened it gets warm and its mass slowly increases. Which observations are evidence of a chemical change?', 'The temperature change and the increase in mass', ['Only the change in mass', 'Only that the contents were mixed', 'None — these are physical changes'], 'Energy is released and oxygen from the air combines with iron, so new substances form.'],
-  ['Which of these is a chemical change?', 'Magnesium ribbon burning to form a white powder', ['Ice melting on a bench', 'Sugar dissolving in tea', 'Iodine subliming when warmed'], 'A new substance (magnesium oxide) is formed.'],
+  ['Which of these is a chemical change?', 'Magnesium ribbon burning to form a white powder', ['Ice melting on a laboratory bench', 'Sugar dissolving in a cup of hot tea', 'Iodine crystals subliming when warmed'], 'A new substance (magnesium oxide) is formed.'],
   ['Which observation would NOT by itself prove a chemical reaction has occurred?', 'A solid dissolving to form a colourless solution', ['A gas being produced when two solutions are mixed', 'A precipitate forming when two solutions are mixed', 'A permanent colour change'], 'Dissolving is usually a physical change; the others indicate new substances.'],
   ['When two clear solutions are mixed, a yellow solid appears. What is this solid called?', 'A precipitate', ['A solvent', 'A solute', 'An alloy'], 'An insoluble product forming from aqueous reactants is a precipitate, shown with the state symbol (s).']
 ], 'In a chemical change new substances form; in a physical change the substances stay the same.', 'Evidence of chemical change: gas, precipitate, colour change, energy change (with new substances formed).'),
@@ -4004,7 +4086,25 @@ concept('s1-change-explain', 'S1', 's1-particles', 'Explain: physical and chemic
     ];
     const ionStr = (sym, q) => `${sym}<sup>${Math.abs(q) === 1 ? '' : Math.abs(q)}${q > 0 ? '+' : '−'}</sup>`;
     const NOBLE = [[2, 'helium (He)'], [10, 'neon (Ne)'], [18, 'argon (Ar)'], [36, 'krypton (Kr)'], [54, 'xenon (Xe)']];
-    const kind = rnd.pick(['element', 'element', 'group', 'electrons', 'config', 'noble']);
+    const kind = rnd.pick(['element', 'element', 'group', 'electrons', 'config', 'noble', 'transition']);
+    if (kind === 'transition') {
+      /* [compound html, metal symbol, metal name, metal charge, anion html, anion charge, anion count] */
+      const TM = [['FeCl<sub>2</sub>', 'Fe', 'iron', 2, 'Cl<sup>−</sup>', -1, 2], ['FeCl<sub>3</sub>', 'Fe', 'iron', 3, 'Cl<sup>−</sup>', -1, 3], ['FeO', 'Fe', 'iron', 2, 'O<sup>2−</sup>', -2, 1], ['Fe<sub>2</sub>O<sub>3</sub>', 'Fe', 'iron', 3, 'O<sup>2−</sup>', -2, 3],
+        ['CuO', 'Cu', 'copper', 2, 'O<sup>2−</sup>', -2, 1], ['Cu<sub>2</sub>O', 'Cu', 'copper', 1, 'O<sup>2−</sup>', -2, 1], ['CuCl<sub>2</sub>', 'Cu', 'copper', 2, 'Cl<sup>−</sup>', -1, 2], ['CrCl<sub>3</sub>', 'Cr', 'chromium', 3, 'Cl<sup>−</sup>', -1, 3],
+        ['MnO<sub>2</sub>', 'Mn', 'manganese', 4, 'O<sup>2−</sup>', -2, 2], ['Co(NO<sub>3</sub>)<sub>2</sub>', 'Co', 'cobalt', 2, 'NO<sub>3</sub><sup>−</sup>', -1, 2], ['Ni(OH)<sub>2</sub>', 'Ni', 'nickel', 2, 'OH<sup>−</sup>', -1, 2], ['Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>', 'Fe', 'iron', 3, 'SO<sub>4</sub><sup>2−</sup>', -2, 3]];
+      const t = rnd.pick(TM), nM = (t[0].match(/^[A-Z][a-z]?<sub>(\d)<\/sub>/) || [0, 1])[1] * 1;
+      const qs = [1, 2, 3, 4].filter(q => q !== t[3]);
+      const c2 = choiceItem(ionStr(t[1], t[3]), qs.map(q => ionStr(t[1], q)));
+      const neg = Math.abs(t[5]) * t[6];
+      return {
+        inputs: { compound: plain(t[0]), ask: 'transition' },
+        html: `<p>Transition elements such as ${t[2]} (${t[1]}) can form ions with different charges.</p><p>${cmd('Deduce')} the charge on the ${t[2]} ion in the ionic compound <b>${t[0]}</b>.</p>`,
+        answerType: 'choice', options: c2.options, answer: c2.answer, answerText: plain(ionStr(t[1], t[3])),
+        hint1: 'An ionic compound is neutral: the total positive charge equals the total negative charge. You know the charge on the anion, so work back to the metal ion.',
+        hint2: `The anion is ${t[4]}. There ${t[6] === 1 ? 'is 1' : 'are ' + t[6]} of them, giving a total charge of ${neg}−. ${nM > 1 ? `This is shared between ${nM} ${t[2]} ions.` : `This is balanced by one ${t[2]} ion.`}`,
+        solution: `<p>Total negative charge = ${t[6]} × ${Math.abs(t[5])}− = ${neg}−, balanced by ${nM} ${t[2]} ion${nM > 1 ? 's' : ''}: ${neg} ÷ ${nM} = ${t[3]}+. The ion is <b>${ionStr(t[1], t[3])}</b>, so the compound is named ${t[2]}(${['', 'I', 'II', 'III', 'IV'][t[3]]}) …</p>`
+      };
+    }
     let e = rnd.pick(E);
     const metal = e[4] > 0;
     const ion = ionStr(e[0], e[4]);
@@ -4193,7 +4293,7 @@ concept('s2-naming-explain', 'S2', 's2-ionic-names', 'Explain: naming ionic comp
 concept('s2-ionic-explain', 'S2', 's2-ionic', 'Explain: ionic lattices and their properties', 'Explain', [
   ['Explain why a solid ionic compound such as sodium chloride (NaCl) is brittle.', 'When layers shift, ions of the same charge line up and repel, so the lattice splits', ['The ions are held only by weak intermolecular forces, so the lattice breaks easily', 'The electrons in the lattice are delocalised, so they move away when it is struck', 'The covalent bonds between the ions break easily, so the crystal splits apart'], 'Ionic lattices shatter rather than bend.'],
   ['Explain why ionic compounds conduct electricity when molten but not when solid.', 'When molten the ions can move and carry charge; in the solid they are fixed in place', ['When molten electrons are released and carry charge; in the solid they are held tightly', 'When molten the compound becomes charged; in the solid it contains no charged particles', 'When molten the ionic bonds become metallic bonds; in the solid they are still ionic'], 'Mobile ions are needed for conduction in an ionic compound.'],
-  ['Which statement best explains the arrangement of ions in an ionic lattice?', 'Each ion is surrounded by ions of opposite charge, maximising attractions and minimising repulsions', ['Cations and anions are arranged randomly', 'All the cations are on the inside and all the anions on the outside', 'Ions of the same charge sit next to each other to share electrons'], 'The regular 3D lattice maximises electrostatic attraction.'],
+  ['Which statement best explains the arrangement of ions in an ionic lattice?', 'Each ion is surrounded by ions of opposite charge, maximising attractions and minimising repulsions', ['Cations and anions are arranged randomly, so the attractions and repulsions balance out', 'All the cations are on the inside and the anions on the outside, holding them in place', 'Ions of the same charge sit next to each other to share electrons'], 'The regular 3D lattice maximises electrostatic attraction.'],
   ['Explain why the formula of an ionic compound is an empirical formula.', 'It shows the simplest ratio of ions in a giant lattice, not the number in a molecule', ['It shows the number of ions in one small molecule, because ionic compounds are molecular', 'It shows the number of electrons transferred between the ions when the compound forms', 'It shows the actual number of ions in a single crystal of the compound, however large'], 'There are no discrete molecules in an ionic lattice.'],
   () => { const S = rnd.pick([[['MgO', 'NaCl', 'KBr', 'KI'], 0, 'greatest', 'Mg²⁺ and O²⁻ have the highest charges and are small.'], [['NaF', 'NaCl', 'NaBr', 'NaI'], 0, 'greatest', 'F⁻ is the smallest anion, so the ions are closest together.'], [['LiCl', 'NaCl', 'KCl', 'RbCl'], 3, 'smallest', 'Rb⁺ is the largest cation, so the ions are furthest apart.'], [['CaO', 'KCl', 'KBr', 'CsI'], 3, 'smallest', 'Cs⁺ and I⁻ are large ions with single charges.'], [['MgCl2', 'NaCl', 'KCl', 'KBr'], 0, 'greatest', 'Mg²⁺ has a higher charge and smaller radius than Na⁺ or K⁺.']]); return [`Which compound has the ${S[2]} lattice enthalpy?`, chem(S[0][S[1]]), S[0].filter((x, i) => i !== S[1]).map(chem), `Lattice enthalpy increases with higher ionic charge and smaller ionic radius. ${S[3]}`]; },
   ['Explain why potassium chloride (KCl) has a lower lattice enthalpy than sodium chloride (NaCl).', 'K⁺ is larger than Na⁺, so the ions are further apart and the attraction is weaker', ['K⁺ has a higher charge than Na⁺, so the ions repel each other more strongly', 'The chloride ions are smaller in KCl, so the ions are packed less closely', 'KCl is covalent and NaCl is ionic, so KCl has weaker forces between particles'], 'Same charges, larger cation → weaker attraction.'],
@@ -4313,7 +4413,7 @@ concept('s2-polarity-explain', 'S2', 's2-polarity', 'Explain: bond polarity and 
   ['CO<sub>2</sub> and SO<sub>2</sub> both contain polar bonds. Explain why only SO<sub>2</sub> is a polar molecule.', 'SO<sub>2</sub> is bent, so its dipoles do not cancel; CO<sub>2</sub> is linear, so they cancel', ['Sulfur is more electronegative than carbon, so only the S=O bonds are polar enough', 'CO<sub>2</sub> has no polar bonds, because carbon and oxygen have equal electronegativity', 'SO<sub>2</sub> has more atoms than CO<sub>2</sub>, so its bond dipoles add up to a larger total'], 'Molecular polarity depends on bond polarity and shape.'],
   () => { const S = rnd.pick([['H2O', ['CO2', 'CCl4', 'CH4']], ['CHCl3', ['CCl4', 'CO2', 'BF3']], ['NH3', ['BF3', 'CH4', 'CO2']], ['HCN', ['CO2', 'CS2', 'CH4']], ['CH2Cl2', ['CCl4', 'SO3', 'CO2']]]); return ['Which of these molecules is polar?', chem(S[0]), S[1].map(chem), `In ${chem(S[0])} the bond dipoles do not cancel because of its shape or its different surrounding atoms; the others are symmetrical.`]; },
   ['Explain why carbon tetrachloride, CCl<sub>4</sub>, is non-polar even though each C–Cl bond is polar.', 'The tetrahedral shape is symmetrical, so the four bond dipoles cancel', ['Chlorine and carbon have the same electronegativity, so no dipoles form', 'There are lone pairs on the carbon atom, so they cancel the bond dipoles', 'The bonds are ionic, so there are no shared electrons to form dipoles'], 'Symmetry makes the overall dipole zero.'],
-  ['The water molecule has a bent shape. Which statement is correct?', 'It is a polar molecule because the bond dipoles do not cancel', ['It is non-polar because the O–H bonds are identical', 'It is linear and non-polar', 'It is linear and polar'], 'The two lone pairs on oxygen give a bent shape, so water has a net dipole.'],
+  ['The water molecule has a bent shape. Which statement is correct?', 'It is polar, because the two O–H bond dipoles do not cancel out', ['It is non-polar, because the two O–H bond dipoles cancel out', 'It is non-polar, because both O–H bonds are identical', 'It is polar, because the lone pairs make the oxygen atom δ+'], 'The two lone pairs on oxygen give a bent shape, so water has a net dipole.'],
   ['What does a large difference in electronegativity between two atoms suggest about their bonding?', 'The bonding has a high ionic character', ['The bonding is non-polar covalent', 'The bonding is metallic', 'The bond is very long'], 'On the bonding triangle, large ΔEN corresponds to ionic bonding.']
 ], 'Bond polarity comes from an electronegativity difference. Molecular polarity also depends on the 3D shape.', 'If the polar bonds are arranged symmetrically, their dipoles cancel and the molecule is non-polar.'),
 {
@@ -4367,6 +4467,9 @@ concept('s2-imf-explain', 'S2', 's2-imf', 'Explain: intermolecular forces and ph
     const eth = BIG_MOLS.find(m => m.name === 'ethanol');
     return ['The Lewis structures of ethanol and hexane are shown.<div class="lewis-pair"><figure>' + bigLewisSVG(eth) + '<figcaption>ethanol</figcaption></figure><figure>' + bigLewisSVG(hex) + '<figcaption>hexane</figcaption></figure></div>Why is ethanol soluble in water but hexane is not?', 'Ethanol forms hydrogen bonds with water; non-polar hexane cannot replace them', ['Hexane molecules are too large to fit into the spaces between water molecules', 'Ethanol reacts with water to form a new compound that dissolves completely', 'Hexane is denser than water, so it sinks and cannot mix with the water'], '“Like dissolves like”: similar intermolecular forces allow mixing.'];
   },
+  ['What is a dipole–induced dipole force?', 'A polar molecule’s permanent dipole distorts the electron cloud of a nearby non-polar molecule, and the two attract', ['A temporary dipole in one molecule causes a temporary dipole in a neighbouring molecule, and the two attract', 'Two polar molecules line up so that the δ+ end of one attracts the δ− end of the other molecule', 'A hydrogen atom bonded to N, O or F is attracted to a lone pair on a neighbouring molecule'], 'Dipole–induced dipole: a permanent dipole (polar molecule) induces a temporary dipole in a non-polar molecule. London forces need no permanent dipole at all.'],
+  ['Which forces are included in the term “van der Waals forces”?', 'London, dipole–induced dipole and dipole–dipole forces', ['London forces, dipole–dipole forces and hydrogen bonding', 'Dipole–dipole forces and hydrogen bonding only', 'Covalent bonds, ionic bonds and London forces'], 'IB uses “van der Waals forces” as the inclusive term for London (dispersion), dipole–induced dipole and dipole–dipole forces. Hydrogen bonding is treated separately.'],
+  ['Oxygen, O<sub>2</sub>, dissolves slightly in water, H<sub>2</sub>O. Which attraction forms between O<sub>2</sub> and H<sub>2</sub>O molecules?', 'Dipole–induced dipole: polar H<sub>2</sub>O molecules induce a temporary dipole in non-polar O<sub>2</sub>', ['Hydrogen bonding: the O<sub>2</sub> molecule has an H atom bonded to O that bonds to water', 'Dipole–dipole: both O<sub>2</sub> and H<sub>2</sub>O are polar, so their permanent dipoles line up', 'Ionic: H<sub>2</sub>O molecules pull electrons off O<sub>2</sub> to form oxide ions in solution'], 'O₂ is non-polar and has no H. Water’s permanent dipole induces a dipole in O₂, giving a weak dipole–induced dipole attraction (plus London forces).'],
   ['At room temperature chlorine is a gas but iodine is a solid. Which statement explains this?', 'Iodine molecules have more electrons, so the London forces between them are much stronger', ['The I–I bond is stronger than the Cl–Cl bond, so iodine molecules are harder to separate', 'Iodine molecules are polar, so dipole–dipole forces hold them together in a solid lattice', 'Iodine molecules form hydrogen bonds, which are much stronger than the forces in chlorine'], 'Physical state depends on the forces between molecules, not on the bond inside each molecule.']
 ], 'Intermolecular forces act between molecules; covalent bonds act within them.', 'Stronger intermolecular forces → higher melting and boiling points and lower vapour pressure.'),
 concept('s2-metallic-explain', 'S2', 's2-metallic', 'Explain: metallic bonding', 'Explain', [
@@ -4392,7 +4495,7 @@ concept('r3-bronsted', 'R3', 'r3-bronsted', 'Brønsted–Lowry acids, bases and 
   verified: false,
   originalityNote: 'Adapted from the teacher’s AP Unit 8 test and quizzes (pH of HBr and NaOH solutions, mixing strong acids, mixing acid with excess base), rewritten for IB SL (Kw at 298 K, no pOH) with randomized values.',
   generate: function () {
-    const kind = rnd.pick(['acid', 'base', 'h', 'mixAcids', 'neutralise', 'neutralise']);
+    const kind = rnd.pick(['acid', 'base', 'h', 'mixAcids', 'neutralize', 'neutralize']);
     const KW = '<p class="note"><i>K</i><sub>w</sub> = 1.00 × 10<sup>−14</sup> at 298 K</p>';
     const ph = h => -Math.log10(h);
     if (kind === 'acid') {
@@ -4446,16 +4549,16 @@ concept('r3-ph-explain', 'R3', 'r3-ph', 'Explain: the pH scale and Kw', 'Explain
 concept('r3-strength', 'R3', 'r3-strength', 'Strong and weak acids and bases', 'Explain', [
   ['Which acid or base is incorrectly classified?', 'Al(OH)<sub>3</sub> — strong base', ['HBr — strong acid', 'KOH — strong base', 'CH<sub>3</sub>COOH — weak acid'], 'Strong bases are Group 1 hydroxides and Ba(OH)₂; Al(OH)₃ is insoluble and only weakly basic.'],
   ['Solutions of HCl and CH<sub>3</sub>COOH have the same concentration. Which statement is correct?', 'The HCl solution has the lower pH, because HCl ionizes completely', ['Both solutions have the same pH, because their concentrations are equal', 'The CH<sub>3</sub>COOH solution has the lower pH, because it has more H atoms', 'The CH<sub>3</sub>COOH solution conducts better, because it has larger ions'], 'Strong acids ionize completely, giving more H⁺ and more ions.'],
-  ['Equal volumes of 0.10 mol dm<sup>−3</sup> HCl and 0.10 mol dm<sup>−3</sup> CH<sub>3</sub>COOH are each neutralised with NaOH. What volume of NaOH does each need?', 'The same volume, because they contain the same amount of acid', ['HCl needs more because it is stronger', 'CH<sub>3</sub>COOH needs more because it is weaker', 'CH<sub>3</sub>COOH needs none'], 'As OH⁻ removes H⁺, the weak acid keeps ionizing until all of it has reacted.'],
+  ['Equal volumes of 0.10 mol dm<sup>−3</sup> HCl and 0.10 mol dm<sup>−3</sup> CH<sub>3</sub>COOH are each neutralized with NaOH. What volume of NaOH does each need?', 'The same volume, because they contain the same amount of acid', ['HCl needs more, because it releases more H⁺ ions', 'CH<sub>3</sub>COOH needs more, because it is weaker', 'CH<sub>3</sub>COOH needs less, because it is only partly ionized'], 'As OH⁻ removes H⁺, the weak acid keeps ionizing until all of it has reacted.'],
   ['Magnesium ribbon is added to equal concentrations of hydrochloric acid and ethanoic acid. What is observed?', 'Bubbles form faster in hydrochloric acid', ['Bubbles form faster in ethanoic acid', 'Only hydrochloric acid reacts', 'Both react at the same rate'], 'The higher [H⁺] in the strong acid gives a faster rate.'],
-  () => { const pA = rnd.dp(3.2, 3.8, 1), pB = rnd.dp(4.5, 5.8, 1); const weakIsA = Math.random() < 0.5; const w = weakIsA ? 'A' : 'B', s = weakIsA ? 'B' : 'A'; return [`Two acid solutions, A and B, both have pH 3.0. The same amount of NaOH is added to each. Acid ${w}’s pH rises to ${weakIsA ? pA.toFixed(1) : pA.toFixed(1)}, while acid ${s}’s rises to ${pB.toFixed(1)}. Deduce which statement is correct.`, `Acid ${w} is weak: it has a higher concentration of acid, and more molecules ionize to replace the H⁺ removed`, [`Acid ${w} is strong, because its pH changed less`, `Acid ${s} is weak, because its pH changed more`, 'Both acids are equally strong because their starting pH was the same'], 'For the same pH, a weak acid must have a much higher concentration; its reservoir of un-ionized molecules replaces H⁺ that the base removes.']; },
+  () => { const pA = rnd.dp(3.2, 3.8, 1), pB = rnd.dp(4.5, 5.8, 1); const weakIsA = Math.random() < 0.5; const w = weakIsA ? 'A' : 'B', s = weakIsA ? 'B' : 'A'; return [`Two acid solutions, A and B, both have pH 3.0. The same amount of NaOH is added to each. Acid ${w}’s pH rises to ${weakIsA ? pA.toFixed(1) : pA.toFixed(1)}, while acid ${s}’s rises to ${pB.toFixed(1)}. Deduce which statement is correct.`, `Acid ${w} is weak: its concentration is higher, so more molecules ionize to replace the H⁺`, [`Acid ${w} is strong: its pH changed less, so its H⁺ ions are held more tightly`, `Acid ${s} is weak: its pH changed more, so fewer of its molecules ionize`, 'Both acids are equally strong: they started at the same pH, so their [H⁺] is equal'], 'For the same pH, a weak acid must have a much higher concentration; its reservoir of un-ionized molecules replaces H⁺ that the base removes.']; },
   ['Which equation shows the behaviour of ethanoic acid in water?', 'CH<sub>3</sub>COOH(aq) + H<sub>2</sub>O(l) ⇌ CH<sub>3</sub>COO<sup>−</sup>(aq) + H<sub>3</sub>O<sup>+</sup>(aq)', ['CH<sub>3</sub>COOH(aq) + H<sub>2</sub>O(l) → CH<sub>3</sub>COO<sup>−</sup>(aq) + H<sub>3</sub>O<sup>+</sup>(aq)', 'CH<sub>3</sub>COOH(aq) → CH<sub>3</sub><sup>+</sup>(aq) + COOH<sup>−</sup>(aq)', 'CH<sub>3</sub>COOH(aq) + OH<sup>−</sup>(aq) → CH<sub>3</sub>COOH<sub>2</sub><sup>+</sup>(aq)'], 'A weak acid only partially ionizes, so an equilibrium (⇌) is used.']
-], 'Strength = extent of ionization (complete vs partial), not concentration.', 'At the same concentration a strong acid has lower pH, higher conductivity and reacts faster, but needs the same amount of base to neutralise.'),
+], 'Strength = extent of ionization (complete vs partial), not concentration.', 'At the same concentration a strong acid has lower pH, higher conductivity and reacts faster, but needs the same amount of base to neutralize.'),
 {
   id: 'r3-neutralisation',
-  unit: 'R3', skill: 'r3-neutralisation', title: 'Neutralisation: volume or concentration needed', command: 'Calculate',
+  unit: 'R3', skill: 'r3-neutralisation', title: 'Neutralization: volume or concentration needed', command: 'Calculate',
   verified: false,
-  originalityNote: 'Adapted from the teacher’s AP Unit 4 quizzes and Unit 8 test (HCl titrated with Ba(OH)2; neutralising H2SO4 with NaOH), rewritten in IB style with five acid–base pairs and randomized values.',
+  originalityNote: 'Adapted from the teacher’s AP Unit 4 quizzes and Unit 8 test (HCl titrated with Ba(OH)2; neutralizing H2SO4 with NaOH), rewritten in IB style with five acid–base pairs and randomized values.',
   generate: function () {
     const P = rnd.pick([
       { a:'HCl', b:'Ba(OH)2', ka:2, kb:1, eq:'2HCl(aq) + Ba(OH)2(aq) → BaCl2(aq) + 2H2O(l)' },
@@ -4469,7 +4572,7 @@ concept('r3-strength', 'R3', 'r3-strength', 'Strong and weak acids and bases', '
     const nA = ca * Va / 1000, nB = nA * P.kb / P.ka, Vb = nB / cb * 1000;
     if (askVol) return {
       inputs: { acid: P.a, Va, ca, base: P.b, cb },
-      html: `<p>${fx(Va, 1)} ${U.cm3} of ${fmt(ca, 2)} ${U.moldm3} ${chem(P.a)}(aq) is to be neutralised exactly by ${fmt(cb, 2)} ${U.moldm3} ${chem(P.b)}(aq).</p><div class="eq">${chem(P.eq)}</div><p>${cmd('Calculate')} the volume, in ${U.cm3}, of ${chem(P.b)} needed.</p>`,
+      html: `<p>${fx(Va, 1)} ${U.cm3} of ${fmt(ca, 2)} ${U.moldm3} ${chem(P.a)}(aq) is to be neutralized exactly by ${fmt(cb, 2)} ${U.moldm3} ${chem(P.b)}(aq).</p><div class="eq">${chem(P.eq)}</div><p>${cmd('Calculate')} the volume, in ${U.cm3}, of ${chem(P.b)} needed.</p>`,
       answerType: 'numeric', answer: Vb, answerUnit: U.cm3, sf: 2,
       hint1: 'Find the moles of acid (<i>n</i> = <i>cV</i>), use the <b>mole ratio</b> from the equation to get moles of base, then <i>V</i> = <i>n</i> ÷ <i>c</i> (and convert dm<sup>3</sup> to cm<sup>3</sup>).',
       hint2: `<i>n</i>(${chem(P.a)}) = ${fmt(ca, 2)} × ${fx(Va / 1000, 4)} = ${fmt(nA, 3)} mol<br><i>n</i>(${chem(P.b)}) = ${fmt(nA, 3)} × ${P.kb}/${P.ka} = ${fmt(nB, 3)} mol<br><i>V</i> = ${fmt(nB, 3)} ÷ ${fmt(cb, 2)} = ? dm<sup>3</sup>`,
@@ -4485,16 +4588,16 @@ concept('r3-strength', 'R3', 'r3-strength', 'Strong and weak acids and bases', '
       solution: steps([`<i>n</i>(base) = ${fmt(cb * Vt / 1000, 3)} mol`, `<i>n</i>(acid) = ${fmt(cb * Vt / 1000 * P.ka / P.kb, 3)} mol`, `<i>c</i>(acid) = <b>${fmt(caCalc, 2)} ${U.moldm3}</b>`]) };
   }
 },
-concept('r3-ph-curves', 'R3', 'r3-neutralisation', 'Explain: neutralisation, titration technique and pH curves', 'Identify', [
+concept('r3-ph-curves', 'R3', 'r3-neutralisation', 'Explain: neutralization, titration technique and pH curves', 'Identify', [
   ['Which statement is true at the equivalence point of a titration of HA with NaOH?', 'The amount of OH<sup>−</sup> added equals the initial amount of HA', ['The concentrations of HA and A<sup>−</sup> are equal', 'Excess OH<sup>−</sup> is present', 'No ions are present in the solution'], 'Equivalence: stoichiometric amounts have reacted.'],
   ['What is the pH at the equivalence point when a strong acid is titrated with a strong base at 298 K?', '7', ['Below 7', 'Above 7', 'It depends on the indicator'], 'The salt formed (e.g. NaCl) does not react with water.'],
   ['Describe the shape of the pH curve when NaOH is added to HCl.', 'It starts low, rises slowly, then very steeply near equivalence, then levels off high', ['It starts high, falls slowly, then very steeply near equivalence, then levels off low', 'It rises in a straight line from pH 1 to pH 13 as each portion of NaOH is added', 'It starts low, rises steeply at once, then stays at pH 7 for the rest of the titration'], 'A small volume of base near equivalence causes a large pH jump.'],
   () => { const v = rnd.pick([[49.0, 'still acidic (pH about 3)'], [51.0, 'already basic (pH about 11)'], [70.0, 'strongly basic (pH above 12)'], [25.0, 'acidic (pH about 1.5)']]); return [`50.0 cm<sup>3</sup> of 0.100 mol dm<sup>−3</sup> HCl is titrated with 0.100 mol dm<sup>−3</sup> NaOH. After ${v[0].toFixed(1)} cm<sup>3</sup> of NaOH has been added, the mixture is…`, v[1], ['exactly neutral (pH 7)', ...['still acidic (pH about 3)', 'already basic (pH about 11)', 'strongly basic (pH above 12)', 'acidic (pH about 1.5)'].filter(x => x !== v[1]).slice(0, 2)], `Compare ${v[0].toFixed(1)} cm³ with the 50.0 cm³ needed for equivalence to see which reactant is in excess.`]; },
-  ['Which type of reaction is CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O?', 'Acid–base (neutralisation)', ['Redox', 'Precipitation', 'Combustion'], 'A proton is transferred from the acid to OH⁻.'],
+  ['Which type of reaction is CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O?', 'Acid–base (neutralization)', ['Redox', 'Precipitation', 'Combustion'], 'A proton is transferred from the acid to OH⁻.'],
   ['Explain why a burette is rinsed with the solution it will contain rather than with distilled water.', 'Water left in the burette would dilute the solution and change its concentration', ['The solution cleans the glass better than water, so no residue is left inside', 'Water left in the burette would react with the solution and form a precipitate', 'Rinsing with the solution removes air bubbles from the tip of the burette'], 'Any water droplets would lower the concentration of the titrant, giving a larger titre.'],
-  ['Explain why it does not matter if the conical flask is wet with distilled water before an aliquot is added.', 'Extra water does not change the amount (mol) of substance in the aliquot', ['The water evaporates before the titration', 'Water is neutral, so it cannot affect the end point', 'The indicator corrects for the extra water'], 'The titration depends on moles reacting, not on the concentration in the flask.'],
-  ['Explain why titrations are repeated until concordant titres are obtained.', 'To reduce the effect of random errors by averaging consistent results', ['To remove systematic errors from the burette', 'To use up all of the solution', 'To make the end point colour stronger'], 'Concordant titres (within about 0.10 cm³) show the readings are reliable before averaging.']
-], 'Neutralisation: H⁺ + OH⁻ → H₂O. At equivalence, amounts match the equation.', 'Strong acid + strong base: equivalence at pH 7 with a steep jump around it.'),
+  ['Explain why it does not matter if the conical flask is wet with distilled water before an aliquot is added.', 'Extra water does not change the amount (mol) of substance in the aliquot', ['The water evaporates before the titration starts, so none is left', 'Water is neutral, so it cannot affect the end point at all', 'The indicator corrects for the extra water by changing colour later'], 'The titration depends on moles reacting, not on the concentration in the flask.'],
+  ['Explain why titrations are repeated until concordant titres are obtained.', 'To reduce the effect of random errors by averaging consistent results', ['To remove systematic errors from the burette readings', 'To use up all of the solution in the burette', 'To make the colour at the end point much stronger'], 'Concordant titres (within about 0.10 cm³) show the readings are reliable before averaging.']
+], 'Neutralization: H⁺ + OH⁻ → H₂O. At equivalence, amounts match the equation.', 'Strong acid + strong base: equivalence at pH 7 with a steep jump around it.'),
 {
   id: 'r3-oxidation-state',
   unit: 'R3', skill: 'r3-oxidation', title: 'Oxidation states', command: 'Deduce',
@@ -4530,7 +4633,7 @@ concept('r3-ph-curves', 'R3', 'r3-neutralisation', 'Explain: neutralisation, tit
 },
 concept('r3-redox-explain', 'R3', 'r3-oxidation', 'Explain: oxidation, reduction and reaction types', 'Identify', [
   ['Which reaction is incorrectly matched with its type?', 'HF + CH<sub>3</sub>NH<sub>2</sub> → F<sup>−</sup> + CH<sub>3</sub>NH<sub>3</sub><sup>+</sup> — precipitation', ['C<sub>3</sub>H<sub>8</sub> + 5O<sub>2</sub> → 3CO<sub>2</sub> + 4H<sub>2</sub>O — redox', 'Zn + Cu<sup>2+</sup> → Zn<sup>2+</sup> + Cu — redox', 'CH<sub>3</sub>COOH + OH<sup>−</sup> → CH<sub>3</sub>COO<sup>−</sup> + H<sub>2</sub>O — acid–base'], 'HF + CH₃NH₂ is a proton transfer (acid–base); no solid forms.'],
-  ['Which statement defines oxidation?', 'Loss of electrons, or an increase in oxidation state', ['Gain of electrons', 'A decrease in oxidation state', 'Gain of hydrogen'], 'OIL RIG: oxidation is loss, reduction is gain (of electrons).'],
+  ['Which statement defines oxidation?', 'Loss of electrons, or an increase in oxidation state', ['Gain of electrons, or a fall in oxidation state', 'Gain of oxygen, or a decrease in oxidation state', 'Gain of hydrogen, or loss of oxygen atoms'], 'OIL RIG: oxidation is loss, reduction is gain (of electrons).'],
   () => { const R = rnd.pick([['Zn + Cu^2+ → Zn^2+ + Cu', 'Cu^2+', 'Zn'], ['Mg + 2H^+ → Mg^2+ + H2', 'H^+', 'Mg'], ['Cl2 + 2Br^- → 2Cl^- + Br2', 'Cl2', 'Br^-'], ['Fe + Cu^2+ → Fe^2+ + Cu', 'Cu^2+', 'Fe'], ['2Na + Cl2 → 2NaCl', 'Cl2', 'Na']]); const askOx = Math.random() < 0.5; return [`In ${chem(R[0])}, identify the ${askOx ? 'oxidising' : 'reducing'} agent.`, chem(askOx ? R[1] : R[2]), [chem(askOx ? R[2] : R[1]), ...rnd.shuffle(R[0].split(/ → | \+ /).map(s => s.trim().replace(/^\d+/, '')).filter(s => s !== R[1] && s !== R[2])).slice(0, 2).map(chem)].concat(['Neither: this is not a redox reaction']).slice(0, 3), `The oxidising agent (${chem(R[1])}) gains electrons and is reduced; the reducing agent (${chem(R[2])}) loses electrons and is oxidised.`]; },
   ['Which half-equation shows a reduction?', 'Cu<sup>2+</sup>(aq) + 2e<sup>−</sup> → Cu(s)', ['Zn(s) → Zn<sup>2+</sup>(aq) + 2e<sup>−</sup>', 'Fe<sup>2+</sup>(aq) → Fe<sup>3+</sup>(aq) + e<sup>−</sup>', '2Cl<sup>−</sup>(aq) → Cl<sub>2</sub>(g) + 2e<sup>−</sup>'], 'Electrons are gained (on the left) in a reduction.'],
   ['Which metal is the strongest reducing agent?', 'Potassium', ['Sodium', 'Lithium', 'Copper'], 'Reactivity of Group 1 metals increases down the group: they lose their outer electron more easily.'],
@@ -4547,7 +4650,7 @@ concept('r3-redox-explain', 'R3', 'r3-oxidation', 'Explain: oxidation, reduction
     const why = { lower: 'they have a lower enthalpy (they are lower in energy)', higher: 'they have a higher enthalpy' };
     let more, html, expl, inputs;
     if (kind === 'diagram') {
-      const hR = rnd.int(4, 60) * 5, dH = (Math.random() < 0.5 ? -1 : 1) * rnd.int(6, 50) * 5, hP = hR + dH, hT = Math.max(hR, hP) + rnd.int(6, 40) * 5;
+      const dH = (Math.random() < 0.5 ? -1 : 1) * rnd.int(6, 50) * 5, hR = rnd.int(4, 60) * 5 + (dH < 0 ? -dH : 0), hP = hR + dH, hT = Math.max(hR, hP) + rnd.int(6, 40) * 5;
       more = dH < 0 ? 'products' : 'reactants';
       inputs = { H_reactants: hR, H_transition: hT, H_products: hP };
       html = `<p>The energy profile below is for a reaction ${rnd.pick(['studied in a catalysis lab', 'used in an industrial process', 'modelled by computer simulation'])}.</p>${profileSVG(hR, hT, hP)}<p>${cmd('Deduce')} whether the reactants or the products are more stable, giving a reason.</p>`;
@@ -4652,7 +4755,7 @@ concept('r3-redox-explain', 'R3', 'r3-oxidation', 'Explain: oxidation, reduction
 },
 concept('r1-thermochem-explain', 'R1', 'r1-thermochem', 'Explain: what ΔH in a thermochemical equation means', 'Explain', [
   ['For 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(l), ΔH = −572 kJ mol<sup>−1</sup>. What is ΔH for H<sub>2</sub>(g) + ½O<sub>2</sub>(g) → H<sub>2</sub>O(l)?', '−286 kJ mol<sup>−1</sup>', ['−572 kJ mol<sup>−1</sup>', '−1144 kJ mol<sup>−1</sup>', '+286 kJ mol<sup>−1</sup>'], 'Halving the equation halves ΔH; the sign stays the same.'],
-  ['The equation in the previous question is reversed: 2H<sub>2</sub>O(l) → 2H<sub>2</sub>(g) + O<sub>2</sub>(g). What is ΔH?', '+572 kJ mol<sup>−1</sup>', ['−572 kJ mol<sup>−1</sup>', '+286 kJ mol<sup>−1</sup>', '0 kJ mol<sup>−1</sup>'], 'Reversing a reaction reverses the sign of ΔH: the energy released going forward must be absorbed going back.'],
+  ['For 2H<sub>2</sub>(g) + O<sub>2</sub>(g) → 2H<sub>2</sub>O(l), ΔH = −572 kJ mol<sup>−1</sup>. What is ΔH for the reverse reaction, 2H<sub>2</sub>O(l) → 2H<sub>2</sub>(g) + O<sub>2</sub>(g)?', '+572 kJ mol<sup>−1</sup>', ['−572 kJ mol<sup>−1</sup>', '+286 kJ mol<sup>−1</sup>', '−286 kJ mol<sup>−1</sup>'], 'Reversing a reaction reverses the sign of ΔH: the energy released going forward must be absorbed going back.'],
   () => { const k = rnd.pick([2, 3, 0.5]); return [`The amount of methane burned is multiplied by ${k === 0.5 ? '½' : k}. What happens to the amount of heat released?`, `It is multiplied by ${k === 0.5 ? '½' : k}`, ['It stays the same', `It is divided by ${k === 0.5 ? '½' : k}`, 'It changes sign'], 'The heat released is directly proportional to the amount that reacts.']; },
   ['Why is ΔH for the combustion of methane given in kJ mol<sup>−1</sup>?', 'It is the enthalpy change per mole of reaction, as written in the equation', ['It is the heat released per gram of methane, as measured in a calorimeter', 'It is the heat released per mole of oxygen only, as oxygen is in excess', 'It is the energy needed to start the reaction, per mole of methane burned'], '“Per mole” refers to one mole of the reaction exactly as the balanced equation is written.'],
   ['A reaction has ΔH = +131 kJ mol<sup>−1</sup>. Which statement is correct?', 'The reaction absorbs 131 kJ of heat for every mole of reaction as written', ['The reaction releases 131 kJ of heat for every mole of reaction as written', 'The reaction cannot happen, because the products have more energy than reactants', 'The temperature of the surroundings rises by 131 K for every mole of reaction'], 'A positive ΔH means heat is taken in from the surroundings (endothermic).']
@@ -4824,10 +4927,10 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
   ['What is a coordination (dative) bond?', 'A covalent bond in which both shared electrons come from the same atom', ['A bond between two ions', 'A bond in which electrons are transferred from one atom to another', 'A bond formed only between two metal atoms'], 'Example: NH₃ donates its lone pair to H⁺ to form NH₄⁺.'],
   ['Which species contains a coordination bond?', 'NH<sub>4</sub><sup>+</sup>', ['NH<sub>3</sub>', 'CH<sub>4</sub>', 'H<sub>2</sub>O'], 'In NH₄⁺, the fourth N–H bond forms when NH₃’s lone pair bonds to H⁺.'],
   ['Explain why boron in BF<sub>3</sub> does not obey the octet rule.', 'Boron has only three valence electrons, so it has six electrons after forming three bonds', ['Boron has too many valence electrons, so it has ten electrons after forming three bonds', 'Fluorine atoms take electrons away from boron, so it is left with only two electrons', 'BF<sub>3</sub> is an ionic compound, so boron loses all its electrons to the fluorine atoms'], 'B and Be are stable with incomplete octets (6 and 4 electrons).'],
-  ['Why can hydrogen never have a lone pair in a Lewis structure?', 'Its outer shell is full with only 2 electrons, which it gets from one bond', ['Hydrogen has no electrons', 'Hydrogen always forms ionic bonds', 'Hydrogen atoms are too small to be drawn with lone pairs'], 'The first shell holds a maximum of 2 electrons.'],
+  ['Why can hydrogen never have a lone pair in a Lewis structure?', 'Its outer shell is full with only 2 electrons, which it gets from one bond', ['Hydrogen has no electrons of its own, so it cannot have any pairs', 'Hydrogen always forms ionic bonds, so it has no electrons left to pair', 'Hydrogen atoms are too small, so lone pairs cannot be drawn on them'], 'The first shell holds a maximum of 2 electrons.'],
   ['Which molecule contains a triple bond?', 'N<sub>2</sub>', ['O<sub>2</sub>', 'F<sub>2</sub>', 'CO<sub>2</sub>'], 'Each N needs 3 more electrons, so the atoms share three pairs: N≡N.'],
   ['In CO<sub>2</sub>, why does carbon form double bonds rather than single bonds to oxygen?', 'With single bonds carbon would have only 4 electrons around it; double bonds give each atom an octet', ['Oxygen can only ever form double bonds, so it cannot make a single bond to the carbon atom', 'Single bonds would use too few atoms, so the molecule would need a third oxygen atom', 'Double bonds are always more stable than single bonds, so carbon forms them wherever it can'], 'O=C=O: carbon shares four pairs, each oxygen shares two and has two lone pairs.'],
-  ['What is a lone pair?', 'A pair of valence electrons on one atom that is not shared in a bond', ['A pair of electrons shared between two atoms', 'An unpaired electron', 'A pair of electrons in an inner shell'], 'Lone pairs count toward an atom’s octet but are not part of any bond.']
+  ['What is a lone pair?', 'A pair of valence electrons on one atom that is not shared in a bond', ['A pair of electrons that is shared between two bonded atoms', 'A single unpaired electron in the outer shell of an atom', 'A pair of electrons in an inner shell of the atom, not the outer shell'], 'Lone pairs count toward an atom’s octet but are not part of any bond.']
 ], 'Each atom (except H, Be and B) ends up with 8 electrons around it — bonding pairs plus lone pairs.', 'A coordination bond is still a shared pair; the only difference is where both electrons came from.'),
 /* ---------------------------- S1.1: particle diagrams ---------------------------- */
 {
@@ -4855,7 +4958,7 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
     }
     const correct = isChem ? chemR : physR;
     const c = choiceItem(correct, isChem
-      ? [physR.replace('the same molecules are present before and after; only their arrangement and spacing have changed', 'the total number of atoms is the same before and after'), 'Physical — the substances are still gases', 'Chemical — the particles have moved further apart']
+      ? [physR.replace('the same molecules are present before and after; only their arrangement and spacing have changed', 'the total number of atoms is the same before and after'), 'Physical — the substances are still gases, so no new substance has formed', 'Chemical — the particles have moved further apart, so the substances have changed']
       : [chemR, 'Chemical — the state of the substance has changed', 'Physical — the number of atoms has decreased']);
     const desc = isChem ? `Before: ${sc.before.map(([m, n]) => n + ' ' + chem(m)).join(', ')}. After: ${sc.after.map(([m, n]) => n + ' ' + chem(m)).join(', ')}${sc.ex ? ` (the ${sc.nEx} ${chem(sc.ex)} left over were in excess)` : ''}.` : `The same ${sc.before.map(([m, n]) => n + ' ' + chem(m)).join(' and ')} molecules are in both boxes${sc.states[0] !== sc.states[1] ? ', but they have changed from ' + PD_STATE_WORD[sc.states[0]] + ' to ' + PD_STATE_WORD[sc.states[1]] : ''}.`;
     return {
@@ -5187,7 +5290,7 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
       const t1 = rnd.pick([20, 25, 30, 50]), t2 = 2 * t1, r = (t2 + 273) / (t1 + 273);
       const ok = `It increases by a factor of about ${r.toFixed(2)}, because the kelvin temperature does not double`;
       return mk(`<p>A sealed rigid container of gas is warmed from ${t1} °C to ${t2} °C.</p><p>${cmd('Predict')} the effect on the pressure of the gas.</p>`,
-        ok, ['It doubles, because the temperature doubles', 'It stays the same, because the volume is fixed', 'It halves, because the particles spread out'],
+        ok, ['It doubles, because pressure is proportional to the Celsius temperature', 'It stays the same, because the volume of the container is fixed', 'It halves, because the particles spread out as the temperature rises'],
         'At constant volume, <i>p</i> ∝ <i>T</i> only when <i>T</i> is in <b>kelvin</b>.', `${t1} °C = ${t1 + 273} K and ${t2} °C = ${t2 + 273} K. Ratio = ${t2 + 273} ÷ ${t1 + 273}.`,
         `<p>${t2 + 273} ÷ ${t1 + 273} = ${r.toFixed(2)} → <b>${ok}</b>.</p>`, { t1, t2 });
     }
@@ -5218,16 +5321,16 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
       const t1 = rnd.pick([20, 25, 40, 50, 100]), t2 = 2 * t1, r = (t2 + 273) / (t1 + 273);
       const ok = `It increases by a factor of about ${r.toFixed(2)}, because the kelvin temperature does not double`;
       return mk(`<p>A gas at constant pressure is heated from ${t1} °C to ${t2} °C.</p><p>${cmd('Predict')} the effect on its volume.</p>`,
-        ok, ['It doubles, because the temperature doubles', 'It halves, because the temperature doubles', 'It stays the same, because the pressure is constant'],
+        ok, ['It doubles, because volume is proportional to the Celsius temperature', 'It halves, because the particles spread out as the temperature doubles', 'It stays the same, because the pressure is held constant throughout'],
         'Gas-law proportions only work with <b>absolute (kelvin)</b> temperatures: <i>V</i> ∝ <i>T</i> in K.', `Convert: ${t1} °C = ${t1 + 273} K and ${t2} °C = ${t2 + 273} K. Ratio = ${t2 + 273} ÷ ${t1 + 273}.`,
         `<p>${t2 + 273} K ÷ ${t1 + 273} K = ${r.toFixed(2)}, so <b>${ok}</b>.</p>`, { t1, t2 });
     }
     const items = [
-      ['The volume of a gas is halved at constant temperature. Explain why the pressure doubles.', 'The particles hit the walls twice as often, because the same particles are in half the space', ['The particles move twice as fast', 'The particles become larger', 'The number of particles doubles'], 'Same speed (same T), twice the particle density → twice the collision frequency with the walls.'],
+      ['The volume of a gas is halved at constant temperature. Explain why the pressure doubles.', 'The particles hit the walls twice as often, because the same particles are in half the space', ['The particles move twice as fast, so each one hits the walls harder', 'The particles become larger, so they hit the walls more often', 'The number of particles doubles, so there are more collisions'], 'Same speed (same T), twice the particle density → twice the collision frequency with the walls.'],
       ['Which graph shows a straight line through the origin for a fixed amount of gas at constant temperature?', '<i>p</i> against 1/<i>V</i>', ['<i>p</i> against <i>V</i>', '<i>V</i> against <i>T</i> in °C', '<i>pV</i> against <i>p</i>'], 'p ∝ 1/V, so p against 1/V is a straight line through the origin (p against V is a curve).'],
       ['The pressure of a gas is tripled and its kelvin temperature is tripled. What happens to the volume?', 'It stays the same', ['It triples', 'It increases by a factor of nine', 'It becomes one-third'], 'Tripling T multiplies V by 3; tripling p divides it by 3 — the effects cancel.'],
-      ['A sealed can of gas is heated. Explain why the pressure inside increases.', 'The particles move faster, so they hit the walls more often and with more force', ['The particles get bigger and take up more space', 'More gas particles are produced when it is heated', 'The particles attract each other more strongly'], 'Higher T → higher average kinetic energy → more frequent and more forceful wall collisions (Gay-Lussac’s law).'],
-      ['A balloon is placed in a freezer. Explain why it shrinks.', 'The particles slow down and hit the balloon wall less often and less hard, so the outside air pushes it in until the pressures balance', ['The gas particles shrink in the cold', 'Gas particles escape through the balloon', 'The gas turns into a liquid inside the balloon'], 'At constant (atmospheric) pressure, V ∝ T: lower T → smaller volume (Charles’s law).'],
+      ['A sealed can of gas is heated. Explain why the pressure inside increases.', 'The particles move faster, so they hit the walls more often and with more force', ['The particles get bigger, so they take up more space and push on the walls', 'More gas particles are produced, so they hit the walls more often', 'The particles attract each other more strongly, so they pull on the walls'], 'Higher T → higher average kinetic energy → more frequent and more forceful wall collisions (Gay-Lussac’s law).'],
+      ['A balloon is placed in a freezer. Explain why it shrinks.', 'The particles slow down, so they hit the balloon wall less often and with less force', ['The gas particles shrink in the cold, so they take up less space', 'Gas particles escape through the balloon, so fewer are left inside', 'The gas turns into a liquid, so it fills less of the balloon'], 'At constant (atmospheric) pressure, V ∝ T: lower T → smaller volume (Charles’s law).'],
       ['A graph of volume against temperature (in °C) for a gas at constant pressure is a straight line. Where does the line meet the temperature axis when extended?', 'At about −273 °C (absolute zero)', ['At 0 °C', 'At 273 °C', 'It never meets the axis'], 'V ∝ T in kelvin, so V would be zero at 0 K = −273 °C.'],
       ['Which graph is a straight line through the origin for a fixed amount of gas in a rigid container?', 'Pressure against temperature in kelvin', ['Pressure against temperature in °C', 'Pressure against volume', 'Volume against temperature in kelvin'], 'Gay-Lussac’s law: p ∝ T(K) at constant volume — a straight line through the origin.']
     ];
@@ -5449,9 +5552,9 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
       if (qa !== qb) { const which = I[A[1]][1] > I[B[1]][1] && I[A[2]][1] > I[B[2]][1] ? 'both ions' : I[A[1]][1] > I[B[1]][1] ? 'the cation' : 'the anion'; ok = `${which === 'both ions' ? 'Both ions' : which[0].toUpperCase() + which.slice(1)} in ${chem(A[0])} ${which === 'both ions' ? 'have' : 'has'} a higher charge, so the electrostatic attraction between the ions is stronger`; why = 'charge'; }
       else if (A[1] !== B[1]) { ok = `${I[A[1]][0]} is smaller than ${I[B[1]][0]}, so the ions in ${chem(A[0])} are closer together and attract each other more strongly`; why = 'cation'; }
       else { ok = `${I[A[2]][0]} is smaller than ${I[B[2]][0]}, so the ions in ${chem(A[0])} are closer together and attract each other more strongly`; why = 'anion'; }
-      const ds = [`${chem(A[0])} has stronger covalent bonds between its atoms`, `${chem(A[0])} contains more electrons, so its London forces are stronger`,
-        why === 'charge' ? `The ions in ${chem(A[0])} are larger, so they attract each other more strongly` : `${why === 'cation' ? I[A[1]][0] : I[A[2]][0]} has a higher charge than ${why === 'cation' ? I[B[1]][0] : I[B[2]][0]}`,
-        `${chem(A[0])} has a greater molar mass`, `The anion in ${chem(A[0])} is more electronegative`];
+      const ds = [`${chem(A[0])} has stronger covalent bonds between its atoms, so more energy is needed to separate them`, `${chem(A[0])} contains more electrons, so the London forces between its ions are stronger`,
+        why === 'charge' ? `The ions in ${chem(A[0])} are larger, so they are further apart and attract each other more strongly` : `${why === 'cation' ? I[A[1]][0] : I[A[2]][0]} has a higher charge than ${why === 'cation' ? I[B[1]][0] : I[B[2]][0]}, so the ions in ${chem(A[0])} attract more strongly`,
+        `${chem(A[0])} has a greater molar mass, so its ions are heavier and harder to pull apart`, `The anion in ${chem(A[0])} is more electronegative, so it holds the cation more tightly`];
       const c = choiceItem(ok, rnd.shuffle(ds).slice(0, 3));
       return {
         inputs: { pair: [A[0], B[0]], reason: why },
@@ -5548,8 +5651,8 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
     if (terms.length === 1) { neg = EN[C] > EN[terms[0]] ? [C] : [terms[0]]; pos = neg[0] === C ? [terms[0]] : [C]; if (C === 'O' && row[0] === 'SO2') { neg = ['O']; pos = ['S']; } }
     else { const sorted = terms.slice().sort((a, b) => EN[b] - EN[a]); neg = [sorted[0]]; pos = [sorted[sorted.length - 1]]; if (EN[C] < EN[pos[0]]) pos = [C]; if (row[0] === 'HCN') { neg = ['N']; pos = ['H']; } if (row[0] === 'HOCl') { neg = ['O']; pos = ['H']; } }
     if (row[0] === 'SO2') { neg = ['O']; pos = ['S']; }
-    const ok = np ? 'There is no overall δ+ or δ− pole: the bond dipoles cancel because the molecule is symmetrical' : `δ− at ${desc(neg)}; δ+ at ${desc(pos)}`;
-    const ds = np ? [`δ− at the ${terms[0]} atoms; δ+ at the ${C} atom, so the molecule is polar`, `δ− at the ${C} atom; δ+ at the ${terms[0]} atoms`, 'There are no polar bonds in this molecule']
+    const ok = np ? 'No overall pole: the bond dipoles cancel because the molecule is symmetrical' : `δ− at ${desc(neg)}; δ+ at ${desc(pos)}`;
+    const ds = np ? [`δ− at the ${terms[0]} atoms; δ+ at the ${C} atom, so the molecule is polar`, `δ− at the ${C} atom; δ+ at the ${terms[0]} atoms, so the molecule is polar`, 'No overall pole: none of the bonds are polar, because the electronegativities are equal']
       : [`δ− at ${desc(pos)}; δ+ at ${desc(neg)}`, 'There is no overall pole because all the bonds are the same type', `δ− at ${desc(neg)} and δ− at ${desc(pos)}`];
     const c = choiceItem(ok, ds);
     return {
@@ -5567,11 +5670,11 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
   id: 'r2-bca-table',
   unit: 'R2', skill: 'r2-bca', title: 'Complete a BCA (Before–Change–After) table', command: 'Determine',
   verified: false,
-  originalityNote: 'Original generator for R2.1: 12 balanced equations; starting amounts given in moles or grams (either reactant may be limiting), or a reaction stopped part-way with a known amount of product. Student fills in every Before, Change and After cell (in mol).',
+  originalityNote: 'Original generator for R2.1: balanced equations with two reactants; starting amounts in moles or grams (either reactant may be limiting) and the reaction runs until the limiting reactant is used up, or the reaction is stopped once a given amount of product has formed. Student fills in every Before, Change and After cell (in mol).',
   generate: function () {
-    const X = rnd.pick(RXN.filter(x => x.r.length + x.p.length <= 4));
+    const X = rnd.pick(RXN.filter(x => x.r.length === 2 && x.r.length + x.p.length <= 4));   // always two reactants: find the limiting one
     const sp = X.r.concat(X.p), nR = X.r.length;
-    const kind = rnd.pick(['mol', 'mol', 'mass', 'mass', 'partial']);
+    const kind = rnd.pick(['mol', 'mol', 'mass', 'mass', 'partial']);   // partial: stopped once a set amount of product has formed
     const NICE = [0.20, 0.25, 0.30, 0.40, 0.45, 0.50, 0.60, 0.75, 0.80, 0.90, 1.00, 1.20, 1.50, 2.00];
     let before;
     for (let t = 0; t < 50; t++) {
@@ -5617,7 +5720,7 @@ concept('s2-lewis-explain', 'S2', 's2-lewis', 'Explain: octets, exceptions and c
     return {
       inputs: { equation: plain(rxnEq(X)), kind, before: B.map(v => Number(v.toPrecision(4))) },
       html: `<p>${intro}</p><div class="eq">${rxnEq(X)}</div><p>${cmd('Complete')} the BCA table. Give every amount in <b>mol</b>; use a minus sign for amounts that decrease.</p>`,
-      answerType: 'table', cols: sp.map(s => chem(s.f)), rows: ['Before', 'Change', 'After'], given, answer: [B, C, A], sf: 3, tolerance: 0.02, absTol: 0.003,
+      answerType: 'table', cols: sp.map(s => chem(s.f)), rows: ['Before', 'Change', 'After'], given, answer: [B, C, A], sf: 3, tolerance: 0.04, absTol: 0.006,   // data given to 2 s.f.: accept 2-s.f. answers and rounded intermediates
       hint1: '<b>Before</b>: starting moles (convert grams with <i>n</i> = <i>m</i>/<i>M</i>; products usually start at 0). <b>Change</b>: find how many “moles of reaction” happen (the limiting reactant’s moles ÷ its coefficient), then multiply by each coefficient — negative for reactants, positive for products. <b>After</b> = Before + Change. The limiting reactant ends at 0.',
       hint2: steps_.slice(0, kind === 'mass' ? 2 : 1).join('<br>'),
       solution: `<div class="bca-wrap">${tbl([B, C, A], 'sol')}</div>` + steps(steps_) + (kind !== 'partial' && nR > 1 ? `<p class="note">${chem(L.f)} is the limiting reactant (After = 0); ${X.r.filter((s, i) => i !== limIdx).map(s => chem(s.f)).join(', ')} is in excess.</p>` : '')
@@ -6154,7 +6257,6 @@ concept('s2-chrom-explain', 'S2', 's2-chromatography', 'Explain: how chromatogra
   ['On what principle does chromatography separate the components of a mixture?', 'Components distribute differently between a stationary and a mobile phase, by affinity', ['Components have different masses, so the heavier ones move more slowly up the paper', 'Components react with the solvent at different rates, so they move different distances', 'Components boil at different temperatures, so they evaporate from the paper in turn'], 'Separation is based on differences in attraction (often polarity) for the two phases.'],
   ['Why is the baseline drawn in pencil, not ink?', 'Ink would dissolve and separate, adding extra spots; pencil graphite does not dissolve', ['Pencil lines are easier to see, so the baseline can be found after the paper dries', 'Ink would stop the solvent rising, so the spots would stay on the baseline', 'Pencil graphite speeds up the separation, so the spots move further up the paper'], 'The baseline must not interfere with the chromatogram.'],
   ['Why must the baseline be above the level of the solvent in the tank?', 'Otherwise the spots would dissolve into the solvent instead of moving up the paper', ['Otherwise the solvent would evaporate too slowly and the paper would not dry', 'Otherwise the R<sub>F</sub> values would be greater than 1 and could not be used', 'Otherwise the solvent front would be too high to see when the run is finished'], 'The sample must be carried up by the mobile phase, not washed into it.'],
-  ['Why is a lid placed on the chromatography tank?', 'To keep the tank saturated with vapour, so solvent does not evaporate from the paper', ['To keep light out of the tank, so that the coloured spots do not fade during the run', 'To stop the spots evaporating, so that they all stay on the paper until the end', 'To increase the pressure on the paper, so that the solvent rises up it more quickly'], 'Evaporation from the paper would change how far the solvent travels.'],
   ['Two spots in different lanes have the same R<sub>F</sub> value under the same conditions. What can be concluded?', 'They are probably the same substance', ['They definitely have the same molar mass', 'They are different substances with equal masses', 'Nothing — R<sub>F</sub> values cannot be compared'], 'Same conditions + same R<sub>F</sub> strongly suggests the same compound (confirm with another solvent).'],
   ['Why can an R<sub>F</sub> value never be greater than 1?', 'A spot cannot travel further than the solvent that carries it', ['R<sub>F</sub> values are always given as percentages', 'The stationary phase stops all spots halfway', 'The baseline is always at the top of the paper'], 'R<sub>F</sub> = spot distance ÷ solvent-front distance.'],
   ['The components of a mixture are colourless. How can their spots be located?', 'Use a locating agent (such as ninhydrin) or view the plate under UV light', ['Measure the R<sub>F</sub> value of each component before the chromatogram is run', 'Add more of the mixture to the baseline so that the spots become darker', 'Draw the baseline in pen instead of pencil so that the spots show up clearly'], 'Locating agents react to form coloured spots; some TLC plates glow under UV except where spots are.'],
@@ -6178,23 +6280,27 @@ concept('s2-chrom-explain', 'S2', 's2-chromatography', 'Explain: how chromatogra
     if (kind === 'explain') {
       const [A, B] = set.length === 2 ? byStrength : [byStrength[0], byStrength[byStrength.length - 1]];
       const charge = A[2] !== B[2];
-      const ok = charge ? `${A[1][0].toUpperCase() + A[1].slice(1)} forms ${A[2]}+ ions and contributes more delocalized electrons per atom, and its ions are smaller, so the metallic bonding is stronger` : `${A[1][0].toUpperCase() + A[1].slice(1)} ions are smaller, so the delocalized electrons are closer to the nuclei and attracted more strongly`;
-      const ds = [`${A[1][0].toUpperCase() + A[1].slice(1)} has a larger atomic mass`, `${A[1][0].toUpperCase() + A[1].slice(1)} has stronger intermolecular forces between its atoms`, charge ? `${A[1][0].toUpperCase() + A[1].slice(1)} ions are larger, so they attract the electrons more strongly` : `${A[1][0].toUpperCase() + A[1].slice(1)} forms ions with a higher charge`, `${A[1][0].toUpperCase() + A[1].slice(1)} has covalent bonds between its atoms`];
+      const nm = m => `${m[1][0].toUpperCase() + m[1].slice(1)} (${m[0]})`;
+      const ok = charge ? `${nm(A)} forms ${A[2]}+ ions that are smaller, so the metallic bonding is stronger` : `${nm(A)} forms smaller ions, so the delocalized electrons are held more strongly`;
+      const ds = [`${nm(A)} has heavier atoms, so more energy is needed to move them apart`,
+        `${nm(A)} has stronger intermolecular forces between its separate atoms`,
+        charge ? `${nm(A)} forms larger ions, so they attract the delocalized electrons more` : `${nm(A)} forms ions with a higher charge, so its metallic bonding is stronger`,
+        `${nm(A)} has covalent bonds between its atoms, which are harder to break`];
       const c = choiceItem(ok, rnd.shuffle(ds).slice(0, 3));
       return {
         inputs: { pair: [A[0], B[0]] },
-        html: `<p>${A[1][0].toUpperCase() + A[1].slice(1)} melts at ${A[4]} °C; ${B[1]} melts at ${B[4]} °C.</p><p>${cmd('Explain')} why ${A[1]} has the higher melting point.</p>`,
+        html: `<p>${nm(A)} melts at ${A[4]} °C; ${B[1]} (${B[0]}) melts at ${B[4]} °C.</p><p>${cmd('Explain')} why ${A[1]} has the higher melting point.</p>`,
         answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(ok),
         hint1: key + ' Metals have no molecules, so “intermolecular forces” do not apply.', hint2: `${A[0]} forms ${A[0]}<sup>${A[2] > 1 ? A[2] : ''}+</sup> (${A[3]} pm); ${B[0]} forms ${B[0]}<sup>${B[2] > 1 ? B[2] : ''}+</sup> (${B[3]} pm). Which differs — charge, size, or both?`,
-        solution: `<p><b>${ok}</b>.</p>`
+        solution: `<p><b>${ok}</b>. ${charge ? `${A[0]}<sup>${A[2]}+</sup> has a higher charge than ${B[0]}<sup>${B[2] > 1 ? B[2] : ''}+</sup>, so each atom contributes more delocalized electrons, and the smaller ions (${A[3]} pm vs ${B[3]} pm) attract them more strongly.` : `Both form ${A[2]}+ ions, but ${A[0]}<sup>${A[2] > 1 ? A[2] : ''}+</sup> is smaller (${A[3]} pm vs ${B[3]} pm), so the attraction to the delocalized electrons is stronger.`} Metals have no separate molecules, so intermolecular forces do not apply.</p>`
       };
     }
     if (kind === 'extreme') {
       const hi = Math.random() < 0.6, ok = hi ? byStrength[0] : byStrength[byStrength.length - 1];
-      const c = choiceItem(ok[1], set.filter(m => m !== ok).map(m => m[1]));
+      const c = choiceItem(`${ok[1]} (${ok[0]})`, set.filter(m => m !== ok).map(m => `${m[1]} (${m[0]})`));
       return {
         inputs: { metals: set.map(m => m[0]), ask: hi ? 'highest' : 'lowest' },
-        html: `<p>${cmd('Deduce')} which metal has the <b>${hi ? 'highest' : 'lowest'}</b> melting point: ${set.map(m => m[1]).join(', ')}.</p>`,
+        html: `<p>${cmd('Deduce')} which metal has the <b>${hi ? 'highest' : 'lowest'}</b> melting point: ${set.map(m => `${m[1]} (${m[0]})`).join(', ')}.</p>`,
         answerType: 'choice', options: c.options, answer: c.answer, answerText: ok[1],
         hint1: key, hint2: data,
         solution: `<p>${byStrength.map(m => `${m[1]} (${m[4]} °C)`).join(' &gt; ')}: <b>${ok[1]}</b>.</p>`
@@ -6260,6 +6366,8 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
   ['Explain why alloys are usually harder than the pure metal.', 'Atoms of different sizes disrupt the layers, so they cannot slide as easily', ['Alloys contain ionic bonds, so the layers are held in place much more strongly', 'Alloys have no delocalised electrons, so the atoms are fixed in their positions', 'Alloys are always denser, so the atoms are packed too tightly to move at all'], 'Distorted layers resist slipping, so the alloy is harder and stronger.'],
   ['What is a polymer?', 'A very large molecule made of many repeating units joined together', ['A small molecule that contains a carbon–carbon double bond', 'A mixture of many different small molecules mixed together', 'A giant ionic lattice built from many repeating ions'], 'Polymers (macromolecules) are made from many monomers.'],
   ['Which feature must a monomer have to form an addition polymer?', 'A carbon–carbon double bond (C=C)', ['A carbon–carbon single bond (C–C)', 'A hydroxyl group on every carbon atom', 'A metal atom at the centre of the molecule'], 'In addition polymerization the C=C opens up so monomers join into a chain.'],
+  ['Explain why many plastics stay in the environment for a very long time.', 'Their long chains are held together by strong C–C and C–H covalent bonds that microorganisms cannot easily break', ['Their chains are held together by weak ionic bonds, which re-form quickly after they are broken', 'Their chains contain C=C double bonds, which react with oxygen to build up more plastic', 'Their molecules are small and non-polar, so they dissolve in rainwater and soak into the soil'], 'Most plastics are non-biodegradable: the strong covalent bonds in their long chains are not broken down by microorganisms.'],
+  ['Poly(ethene) softens when heated and does not conduct electricity. Which statement explains both properties?', 'Its chains are held together by weak intermolecular forces, and it has no ions or delocalized electrons', ['Its chains are held together by strong ionic bonds, and all its electrons are held in lone pairs', 'Its chains are held together by metallic bonding, and its delocalized electrons are fixed in place', 'Its chains are held together by covalent bonds between chains, and it has no ions free to move'], 'Plastics are molecular: weak forces between chains let them soften; there are no mobile charged particles, so they insulate.'],
   ['Explain why alloys still conduct electricity.', 'They still contain metallic bonding with delocalized electrons that can move', ['They contain ions that are free to move through the solid lattice structure', 'They contain shared pairs of electrons that can pass between the atoms', 'They contain small non-metal atoms that carry the charge across the solid'], 'Delocalized electrons carry the current, as in a pure metal.']
 ], 'Bonding triangle: ΔEN up the side, average EN along the bottom. Alloys: mixtures that keep metallic bonding. Polymers: many monomers joined.', 'Interstitial alloys have small atoms in the gaps; substitutional alloys have atoms of similar size swapped in. Addition polymers form from C=C monomers.'),
 {
@@ -6330,12 +6438,12 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
   id: 's2-addition-polymers',
   unit: 'S2', skill: 's2-materials', title: 'Addition polymers: repeating units and monomers', command: 'Deduce',
   verified: false,
-  originalityNote: 'Original generator for S2.4: eight common alkene monomers; students choose the repeating unit of the polymer formed from a monomer, or the monomer that formed a given polymer section.',
+  originalityNote: 'Original generator for S2.4: seven common alkene monomers; students choose the repeating unit of the polymer formed from a monomer, or the monomer that formed a given polymer section.',
   generate: function () {
     /* [monomer name, polymer name, substituents on C1 (two), substituents on C2 (two)] */
     const P = [['ethene', 'poly(ethene)', ['H', 'H'], ['H', 'H']], ['propene', 'poly(propene)', ['H', 'H'], ['H', 'CH₃']], ['chloroethene', 'poly(chloroethene) (PVC)', ['H', 'H'], ['H', 'Cl']],
       ['tetrafluoroethene', 'poly(tetrafluoroethene) (PTFE)', ['F', 'F'], ['F', 'F']], ['phenylethene', 'poly(phenylethene) (polystyrene)', ['H', 'H'], ['H', 'C₆H₅']], ['but-2-ene', 'poly(but-2-ene)', ['H', 'CH₃'], ['H', 'CH₃']],
-      ['1,1-dichloroethene', 'poly(1,1-dichloroethene)', ['H', 'H'], ['Cl', 'Cl']], ['ethenyl ethanoate', 'poly(ethenyl ethanoate)', ['H', 'H'], ['H', 'OCOCH₃']]];
+      ['1,1-dichloroethene', 'poly(1,1-dichloroethene)', ['H', 'H'], ['Cl', 'Cl']]];
     const pick = rnd.pick(P);
     // draw a monomer (C=C) or repeating unit (–C–C– with bonds out) as SVG
     const draw = (sub1, sub2, poly, n, keepDouble) => {
@@ -6372,15 +6480,80 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
         solution: `<p>The C=C opens and the monomers join into a chain. The repeating unit keeps every substituent of ${pick[0]} in place, with a C–C single bond and continuation bonds through the brackets:</p><div class="lewis-wrap">${draw(pick[2], pick[3], true)}</div>`
       };
     }
-    const opts = [pick, ...others].map(o => o[0]);
-    const mix = rnd.shuffle(opts);
+    const monoOpt = o => `<span class="opt-fig" style="display:inline-flex;flex-direction:column;align-items:center">${draw(o[2], o[3], false)}<span style="font-size:.9rem">${o[0]}</span></span>`;
+    const mix = rnd.shuffle([pick, ...others]);
     return {
       inputs: { polymer: pick[1], ask: 'monomer' },
       html: `<p>The repeating unit of an addition polymer is shown.</p><div class="lewis-wrap">${draw(pick[2], pick[3], true)}</div><p>${cmd('Identify')} the monomer used to make this polymer.</p>`,
-      answerType: 'choice', options: mix, answer: mix.indexOf(pick[0]), answerText: pick[0],
+      answerType: 'choice', options: mix.map(monoOpt), answer: mix.indexOf(pick), answerText: pick[0],
       hint1: 'Remove the brackets and the continuation bonds, then put back a C=C double bond between the two carbon atoms.',
       hint2: 'Match the groups attached to the two carbons (H, CH₃, Cl, F, C₆H₅…) to a monomer name.',
       solution: `<p>Putting the double bond back gives <b>${pick[0]}</b>, which forms ${pick[1]}.</p><div class="lewis-wrap">${draw(pick[2], pick[3], false)}</div>`
+    };
+  }
+},
+{
+  id: 's2-imf-between',
+  unit: 'S2', skill: 's2-imf', title: 'Forces between two different molecules (incl. dipole–induced dipole)', command: 'Deduce',
+  verified: false,
+  originalityNote: 'Original generator for S2.2.8: pairs of different molecules (non-polar, polar, hydrogen-bonding); students deduce the strongest intermolecular force between them, including dipole–induced dipole.',
+  generate: function () {
+    const M = { N: [['CH4', 'methane'], ['CCl4', 'tetrachloromethane'], ['I2', 'iodine'], ['C6H14', 'hexane'], ['CO2', 'carbon dioxide'], ['O2', 'oxygen'], ['Br2', 'bromine'], ['N2', 'nitrogen']],
+      P: [['HCl', 'hydrogen chloride'], ['CH3COCH3', 'propanone'], ['CHCl3', 'trichloromethane'], ['SO2', 'sulfur dioxide'], ['CH3Cl', 'chloromethane']],
+      H: [['H2O', 'water'], ['C2H5OH', 'ethanol'], ['NH3', 'ammonia'], ['CH3OH', 'methanol'], ['HF', 'hydrogen fluoride']] };
+    const pair = rnd.pick([['N', 'N'], ['N', 'P'], ['N', 'H'], ['N', 'H'], ['N', 'P'], ['P', 'P'], ['H', 'H']]);
+    let a = rnd.pick(M[pair[0]]), b; do { b = rnd.pick(M[pair[1]]); } while (b === a);
+    if (Math.random() < 0.5) [a, b] = [b, a];
+    const key = pair.slice().sort().join('');
+    const F = { NN: 'London (dispersion) forces', NP: 'Dipole–induced dipole forces', HN: 'Dipole–induced dipole forces', PP: 'Dipole–dipole forces', HH: 'Hydrogen bonding' };
+    const ok = F[key];
+    const c = choiceItem(ok, ['London (dispersion) forces', 'Dipole–induced dipole forces', 'Dipole–dipole forces', 'Hydrogen bonding'].filter(x => x !== ok));
+    const desc = t => t === 'N' ? 'non-polar' : t === 'P' ? 'polar (no H on N, O or F)' : 'polar, with H bonded to N, O or F';
+    const ta = Object.keys(M).find(k => M[k].includes(a)), tb = Object.keys(M).find(k => M[k].includes(b));
+    return {
+      inputs: { a: a[0], b: b[0] },
+      html: `<p>A molecule of <b>${a[1]}</b>, ${chem(a[0])}, is next to a molecule of <b>${b[1]}</b>, ${chem(b[0])}.</p><p>${cmd('Deduce')} the strongest type of intermolecular force between these two molecules.</p>`,
+      answerType: 'choice', options: c.options, answer: c.answer, answerText: ok,
+      hint1: 'Decide whether each molecule is non-polar, polar, or has H bonded to N, O or F. The force between them depends on what <i>both</i> molecules can do.',
+      hint2: 'Both non-polar → London only. One polar + one non-polar → the polar molecule induces a dipole: dipole–induced dipole. Both polar → dipole–dipole. Both with H on N, O or F → hydrogen bonding.',
+      solution: `<p>${a[1][0].toUpperCase() + a[1].slice(1)} is ${desc(ta)}; ${b[1]} is ${desc(tb)}. Strongest force between them: <b>${ok.toLowerCase().replace('london', 'London')}</b>${key === 'NP' || key === 'HN' ? ': the permanent dipole of the polar molecule distorts the electron cloud of the non-polar one, inducing a temporary dipole.' : '.'} London forces are also present between any two molecules.</p>`
+    };
+  }
+},
+{
+  id: 's2-covalent-networks',
+  unit: 'S2', skill: 's2-materials', title: 'Covalent network structures: carbon allotropes, silicon and SiO₂ (with reference information)', command: 'Explain',
+  verified: false,
+  originalityNote: 'Original items for S2.2.7: a reference table of diamond, graphite, graphene, fullerene (C₆₀), silicon and silicon dioxide is shown with every question; students use it to identify and explain structures and properties.',
+  generate: function () {
+    const T = [['Diamond, C', '3D tetrahedral network', '4 C atoms', 'No — all four valence electrons are in bonds', 'Very hard; very high melting point'],
+      ['Graphite, C', 'Flat layers of hexagons; weak London forces between layers', '3 C atoms', 'Yes, along the layers — one delocalized electron per C', 'Soft and slippery; very high melting point'],
+      ['Graphene, C', 'A single layer of graphite, one atom thick', '3 C atoms', 'Yes, very well — one delocalized electron per C', 'Very strong and flexible; very high melting point'],
+      ['Fullerene, C<sub>60</sub>', 'Separate ball-shaped molecules of 60 C atoms; London forces between molecules', '3 C atoms', 'Poorly — electrons cannot move between molecules', 'Soft; much lower sublimation point than diamond'],
+      ['Silicon, Si', '3D tetrahedral network (like diamond)', '4 Si atoms', 'Slightly — a semiconductor', 'Hard; high melting point (1414 °C)'],
+      ['Silicon dioxide, SiO<sub>2</sub>', '3D network of Si and O atoms', '4 O atoms (each Si); 2 Si atoms (each O)', 'No', 'Hard; high melting point (1710 °C); insoluble in water']];
+    const card = `<div class="geo-ref" style="padding:.6rem .9rem;border:1px solid var(--line);border-radius:10px;background:#f7fbfe"><div style="font-weight:700;margin-bottom:.3rem">Reference: covalent network structures and carbon allotropes</div><ul style="margin:0;padding-left:1.1rem;line-height:1.5">${T.map(r => `<li><b>${r[0]}</b> — ${r[1]}. Each atom bonded to: ${r[2]}. Conducts electricity: ${r[3]}. ${r[4]}.</li>`).join('')}</ul></div>`;
+    const I = [
+      ['Which carbon allotrope consists of a single layer of carbon atoms?', 'Graphene', ['Graphite', 'Diamond', 'Fullerene, C<sub>60</sub>'], 'Graphene is one layer of graphite, one atom thick.'],
+      ['Which substance has a structure most like that of diamond?', 'Silicon, Si', ['Graphite, C', 'Graphene, C', 'Fullerene, C<sub>60</sub>'], 'Silicon forms the same 3D tetrahedral network as diamond, with each Si bonded to 4 others.'],
+      ['Which substance in the table is made of separate molecules rather than a continuous covalent network?', 'Fullerene, C<sub>60</sub>', ['Graphene, C', 'Silicon dioxide, SiO<sub>2</sub>', 'Diamond, C'], 'C₆₀ is a molecular form of carbon: each ball is a molecule, and only London forces act between them.'],
+      ['How many atoms is each carbon atom covalently bonded to in diamond and in graphite?', 'Diamond: 4; graphite: 3', ['Diamond: 3; graphite: 4', 'Diamond: 4; graphite: 4', 'Diamond: 2; graphite: 3'], 'In diamond all four valence electrons form bonds; in graphite each C forms three bonds and the fourth electron is delocalized.'],
+      ['In silicon dioxide, SiO<sub>2</sub>, how many oxygen atoms is each silicon atom bonded to?', '4', ['2', '1', '3'], 'Each Si is bonded to 4 O and each O to 2 Si, so the ratio is still 1 : 2. The formula shows the ratio, not the number of bonds.'],
+      ['Explain why graphite is soft and slippery.', 'Its layers are held together only by weak London forces, so they slide over each other', ['Each carbon atom forms only weak covalent bonds, so the atoms move apart easily', 'The delocalized electrons repel each other, so the layers push apart easily', 'It is made of separate C<sub>60</sub> molecules, which roll past each other easily'], 'The covalent bonds within each layer are strong; only the forces between layers are weak.'],
+      ['Explain why silicon dioxide has a very high melting point.', 'Melting breaks many strong Si–O covalent bonds throughout the network', ['Melting overcomes strong London forces between separate SiO<sub>2</sub> molecules', 'Melting breaks strong ionic bonds between Si<sup>4+</sup> and O<sup>2−</sup> ions', 'Melting must free the delocalized electrons that hold the network together'], 'SiO₂ has no separate molecules: to melt it, strong covalent bonds must be broken.'],
+      ['Explain why fullerene, C<sub>60</sub>, sublimes at a much lower temperature than diamond.', 'C<sub>60</sub> is made of molecules held by weak London forces, which need less energy to overcome', ['C<sub>60</sub> has weaker C–C covalent bonds, which break at a much lower temperature', 'C<sub>60</sub> contains fewer carbon atoms, so there is less mass to heat up', 'C<sub>60</sub> has delocalized electrons, which weaken the bonds in the network'], 'Subliming C₆₀ separates molecules (weak London forces); diamond requires breaking strong covalent bonds.'],
+      ['Explain why graphene conducts electricity.', 'Each carbon is bonded to three others, leaving one delocalized electron per atom that can move', ['Each carbon is bonded to four others, so electrons can pass along the covalent bonds', 'Graphene contains carbon ions, which are free to move through the layer', 'The layer is one atom thick, so electrons can jump easily from layer to layer'], 'Three bonds per carbon leave one electron per atom delocalized across the whole layer.'],
+      ['Explain why diamond does not conduct electricity but graphite does.', 'In diamond all four valence electrons are in bonds; graphite has one delocalized electron per carbon', ['In diamond the electrons are delocalized but held too tightly; graphite has free carbon ions', 'Diamond is made of separate molecules; graphite is a continuous network of bonded atoms', 'Diamond has weak bonds that trap electrons; graphite has stronger bonds that let them move'], 'Conduction needs mobile charged particles: graphite has delocalized electrons; diamond has none.']
+    ];
+    const it = rnd.pick(I), c = choiceItem(it[1], it[2]);
+    const stem = it[0].replace(/^(Explain|Identify|Deduce)\b/, m => cmd(m));
+    return {
+      inputs: { stem: plain(it[0]) },
+      html: `${card}<p>Use the reference information to answer.</p><p>${stem}</p>`,
+      answerType: 'choice', options: c.options, answer: c.answer, answerText: plain(it[1]),
+      hint1: 'Find the substance(s) in the reference list. Look at what each atom is bonded to and whether the structure is a continuous network or separate molecules.',
+      hint2: 'Strong covalent bonds throughout a network → high melting point. Delocalized electrons → conducts. Weak forces between layers or molecules → soft, lower melting or sublimation point.',
+      solution: `<p><b>${it[1]}</b>. ${it[3]}</p>`
     };
   }
 },
@@ -6525,7 +6698,7 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
         [`Which property is the <b>same</b> for both solutions?`, 'The volume of NaOH(aq) needed to neutralize equal volumes of each', ['The pH', 'The electrical conductivity', 'The initial rate of reaction with magnesium ribbon'], 'Both acids contain the same amount of acid (mol), and the weak acid keeps dissociating as OH<sup>−</sup> removes H<sup>+</sup>, so neutralization needs the same amount of base.'],
         [`Which statement about the solutions is correct?`, `The ${chem(s)} solution has the lower pH`, [`The ${chem(w)} solution has the lower pH`, 'Both solutions have the same pH because the concentrations are equal', `The ${chem(w)} solution has the higher [H<sup>+</sup>]`], `${chem(s)} dissociates completely, so [H<sup>+</sup>] is higher and pH lower.`],
         [`Which observation would distinguish the strong acid from the weak acid?`, `${chem(s)} conducts electricity better`, [`Only ${chem(s)} turns blue litmus red`, `Only ${chem(s)} reacts with sodium carbonate`, `${chem(w)} needs more NaOH to be neutralized`], 'The strong acid contains more ions, so it conducts better. Both acids turn litmus red and react with carbonates.'],
-        [`Equal masses of calcium carbonate are added to equal volumes of each acid. Which is correct?`, `Bubbles form faster in ${chem(s)}, but the same total volume of CO<sub>2</sub> is eventually produced (acid in excess or equal moles)`, [`Bubbles form faster in ${chem(w)}`, `Only ${chem(s)} produces CO<sub>2</sub>`, `Bubbles form at the same rate in both`], 'Rate depends on [H<sup>+</sup>], which is higher in the strong acid; the total amount of acid is the same.']
+        [`Equal masses of calcium carbonate are added to equal volumes of each acid. Which is correct?`, `Bubbles form faster in ${chem(s)}, but the same total volume of CO<sub>2</sub> is eventually produced`, [`Bubbles form faster in ${chem(w)}, but the same total volume of CO<sub>2</sub> is eventually produced`, `Bubbles form faster in ${chem(s)}, and more CO<sub>2</sub> is produced in total by the strong acid`, `Bubbles form at the same rate in both, and the same total volume of CO<sub>2</sub> is produced`], 'Rate depends on [H<sup>+</sup>], which is higher in the strong acid; the total amount of acid is the same.']
       ];
       const it = rnd.pick(items), c = choiceItem(it[1], it[2]);
       return {
@@ -6542,7 +6715,7 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
     const rows = [[strongLab, pHs, rnd.pick(['bright', 'bright'])], [lab[1], pHw, 'dim']].sort((a, b) => a[0] < b[0] ? -1 : 1);
     const tbl = `<table class="datatable"><tr><th>Acid</th><th>pH</th><th>Bulb in conductivity circuit</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1].toFixed(1)}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
     const ok = `${strongLab} is the strong acid: it has a lower pH and conducts better, so it is more fully dissociated`;
-    const c = choiceItem(ok, [`${lab[1]} is the strong acid: a higher pH means a stronger acid`, `${strongLab} is the strong acid because it is more concentrated`, 'Both acids are equally strong because they have the same concentration']);
+    const c = choiceItem(ok, [`${lab[1]} is the strong acid: a higher pH means it is more fully dissociated`, `${strongLab} is the strong acid: it conducts better because it is more concentrated`, 'Both acids are equally strong: they have the same concentration, so the same dissociation']);
     return {
       inputs: { data: rows },
       html: `<p>Two monoprotic acids, X and Y, were tested at the same concentration (${fmt(conc, 2)} mol dm<sup>−3</sup>) and temperature.</p>${tbl}<p>${cmd('Deduce')} which acid is strong.</p>`,
@@ -6565,7 +6738,6 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
       ['how temperature affects the rate of reaction between sodium thiosulfate and hydrochloric acid, timing how long until a cross under the flask disappears', 'temperature of the solutions', 'time for the cross to disappear', ['concentrations of both solutions', 'volumes of both solutions', 'the same cross and flask']],
       ['how the surface area of calcium carbonate (chips vs powder) affects the volume of carbon dioxide collected in the first minute', 'particle size of calcium carbonate', 'volume of CO<sub>2</sub> collected in one minute', ['mass of calcium carbonate', 'concentration and volume of acid', 'temperature']],
       ['how the mass of a manganese(IV) oxide catalyst affects the rate of oxygen production from hydrogen peroxide', 'mass of catalyst', 'volume of oxygen produced per minute', ['volume and concentration of hydrogen peroxide', 'temperature', 'particle size of the catalyst']],
-      ['how the number of carbon atoms in an alcohol affects its enthalpy of combustion, measured with a spirit burner and a copper can of water', 'number of carbon atoms in the alcohol', 'temperature rise of the water (used to calculate ΔH<sub>c</sub>)', ['mass of water', 'distance from flame to can', 'mass of alcohol burned']],
       ['how the concentration of copper(II) sulfate solution affects its absorbance in a colorimeter', 'concentration of copper(II) sulfate', 'absorbance', ['wavelength of light', 'path length of the cuvette', 'temperature']],
       ['how the temperature of water affects the mass of potassium nitrate that dissolves in 100 g of water', 'temperature of the water', 'mass of potassium nitrate that dissolves', ['mass of water', 'stirring time', 'particle size of the solid']],
       ['how the concentration of an acid affects the pH measured with a calibrated pH probe', 'concentration of the acid', 'pH', ['temperature', 'identity of the acid', 'calibration of the probe']],
@@ -6651,18 +6823,18 @@ concept('s2-materials-explain', 'S2', 's2-materials', 'Explain: the bonding cont
     ].filter(Boolean);
     const C = rnd.pick(CH);
     const R = {
-      freq: { up: 'The rate increases, because particles collide more frequently', down: 'The rate decreases, because particles collide less frequently' },
+      freq: { up: 'The rate increases, because the particles collide more frequently with each other', down: 'The rate decreases, because the particles collide less frequently with each other' },
       energy: { up: 'The rate increases, mainly because a greater proportion of collisions have energy ≥ the activation energy', down: 'The rate decreases, mainly because a smaller proportion of collisions have energy ≥ the activation energy' },
       cat: { up: 'The rate increases, because the catalyst provides an alternative pathway with a lower activation energy' }
     };
     const ok = R[C[2]][C[1]];
-    const pool = [R.freq.up, R.freq.down, R.energy.up, R.energy.down, R.cat.up, 'The rate increases, because the particles become larger and easier to hit', 'The rate does not change, because the same amount of reactant is present', C[2] === 'cat' ? 'The rate increases, because the catalyst gives the particles more kinetic energy' : 'The rate increases, because the activation energy is lowered'];
+    const pool = [R.freq.up, R.freq.down, R.energy.up, R.energy.down, R.cat.up, 'The rate increases, because the particles become larger and so are easier to hit', 'The rate does not change, because the same amount of reactant is present', C[2] === 'cat' ? 'The rate increases, because the catalyst gives the particles more kinetic energy' : 'The rate increases, because the activation energy of the reaction is lowered'];
     const sameDir = pool.filter(x => x !== ok && x.indexOf(C[1] === 'up' ? 'increases' : 'decreases') > -1);
     const opp = pool.filter(x => x !== ok && x.indexOf(C[1] === 'up' ? 'decreases' : 'increases') > -1);
     const ds = rnd.shuffle(sameDir).slice(0, 2).concat(rnd.shuffle(opp).slice(0, 1));
     if (Math.random() < 0.3 && X.solid && C[2] !== 'cat') {
       const ok2 = 'The same total volume of gas is produced, because the amount of the limiting reactant is unchanged';
-      const c2 = choiceItem(ok2, ['More gas is produced in total', 'Less gas is produced in total', 'No gas is produced']);
+      const c2 = choiceItem(ok2, ['More gas is produced in total, because the reaction rate has changed', 'Less gas is produced in total, because the reaction finishes sooner', 'More gas is produced in total, because more of the collisions are successful']);
       return {
         inputs: { reaction: X.d, change: C[0], ask: 'total' },
         html: `<p>In an experiment, ${X.d}. The experiment is repeated, but <b>${C[0]}</b>; the amounts of reactants are otherwise the same.</p><p>${cmd('Predict')} the effect on the <b>total volume of gas</b> collected when the reaction is complete.</p>`,
@@ -7161,14 +7333,17 @@ function startPractice(skillId) {
   current = makeQuestion(skillId, { templateId: activity.deck[0] });
   renderMain(true); window.scrollTo(0, 0);
 }
-/* Unit Test plan: 25–30 questions. Every skill appears; extra questions are spread round-robin so no skill gets
+/* Unit Test plan: 25–30 questions (or a fixed length from CONFIG.TEST_LENGTH_BY_UNIT). Every skill appears; extra questions are spread round-robin so no skill gets
    more than one extra. If the units have more than 30 skills, 30 skills are chosen at random (one question each). */
 function testPlan(units) {
   const skills = [];
   units.forEach(uid => visibleSkills(uid).forEach(s => skills.push({ unitId: uid, skillId: s.id })));
   const n = skills.length;
-  const total = Math.min(CONFIG.TEST_MAX_QUESTIONS, Math.max(CONFIG.TEST_MIN_QUESTIONS, n * 3));
-  const order = rnd.shuffle(skills.slice()).slice(0, Math.min(n, total));
+  const fixedCounts = units.length === 1 && (CONFIG.TEST_SKILL_COUNTS || {})[units[0]];
+  if (fixedCounts) return skills.map(s => Object.assign({ count: fixedCounts[s.skillId] || 3 }, s));
+  const total = testLength(units);
+  const order = rnd.shuffle(skills.slice()).slice(0, Math.min(n, total))
+    .sort((x, y) => templatesFor(y.skillId).length - templatesFor(x.skillId).length);   // extra questions go to skills with more question types
   const counts = order.map((_, i) => Math.floor(total / order.length) + (i < total % order.length ? 1 : 0));
   return order.map((s, i) => Object.assign({ count: counts[i] }, s));
 }
@@ -7258,6 +7433,10 @@ function nextStep() {
   renderMain(); window.scrollTo(0, 0);
 }
 function testLength(units) {
+  const counts = units.length === 1 && (CONFIG.TEST_SKILL_COUNTS || {})[units[0]];
+  if (counts) return visibleSkills(units[0]).reduce((a, s) => a + (counts[s.id] || 3), 0);
+  const fixed = CONFIG.TEST_LENGTH_BY_UNIT || {};
+  if (units.length === 1 && fixed[units[0]]) return fixed[units[0]];
   const n = units.reduce((a, uid) => a + visibleSkills(uid).length, 0);
   return Math.min(CONFIG.TEST_MAX_QUESTIONS, Math.max(CONFIG.TEST_MIN_QUESTIONS, n * 3));
 }
